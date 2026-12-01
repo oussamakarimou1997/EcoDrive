@@ -220,9 +220,7 @@ export default function App() {
                       <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight mt-1">
                         {tabDetails.title}
                       </h1>
-                      <p className="text-xs sm:text-sm text-emerald-100/80 mt-1 max-w-2xl">
-                        {tabDetails.description}
-                      </p>
+                      
                     </div>
                   </div>
 
