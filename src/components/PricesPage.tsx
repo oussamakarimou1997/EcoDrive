@@ -824,25 +824,7 @@ export const PricesPage: React.FC<PricesPageProps> = ({
       />
 
       {/* Top Admin Security & Database Sync Strip */}
-      <section className="bg-white dark:bg-[#0F172A] rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 text-xs">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F0FDF4] dark:bg-emerald-950/60 border border-[#D1FAE5] dark:border-emerald-800/70 text-[#064E3B] dark:text-emerald-200 font-semibold">
-            <Database className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400 shrink-0" />
-            <span>Cloudflare D1 Persistent Prices</span>
-          </div>
-
-          <div className="flex items-center gap-2 text-[#475569] dark:text-slate-300">
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#006B45] dark:text-emerald-400 shrink-0" />
-            <span className="font-semibold text-[#0F172A] dark:text-slate-100">
-              {dataset.fileName}
-            </span>
-            {dataset.importedAt && (
-              <span className="text-[11px] text-[#64748B] dark:text-slate-400">
-                · Updated {dataset.importedAt}
-              </span>
-            )}
-          </div>
-        </div>
+      <section className="bg-white dark:bg-[#0F172A] rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-end gap-3">
 
         <div className="flex flex-wrap items-center gap-2">
           {isAuthorized ? (
@@ -875,7 +857,7 @@ export const PricesPage: React.FC<PricesPageProps> = ({
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#F8FAFC] dark:bg-slate-800 hover:bg-[#F0FDF4] dark:hover:bg-emerald-950/60 text-[#0F172A] dark:text-slate-100 border border-[#CBD5E1] dark:border-slate-700 text-xs font-semibold transition-colors"
             >
               <Lock className="w-3.5 h-3.5 text-[#006B45] dark:text-emerald-400" />
-              <span>Unlock Admin Edit &amp; Import</span>
+              <span>Manage Prices</span>
             </button>
           )}
         </div>
