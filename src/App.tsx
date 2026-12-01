@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { Header, ActiveTab } from './components/Header';
+import { Header, ActiveTab, ThemeToggle } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { PricesPage, PricesSummaryStats } from './components/PricesPage';
 import { TransportationPage } from './components/TransportationPage';
@@ -187,6 +187,7 @@ export default function App() {
               </div>
             )}
 
+            <div className="sticky top-0 z-40 shrink-0 print:static">
             {/* Top Header */}
             <Header
               activeTab={activeTab}
@@ -219,28 +220,15 @@ export default function App() {
                       <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight mt-1">
                         {tabDetails.title}
                       </h1>
-                      <p className="text-xs sm:text-sm text-emerald-100/80 mt-1 max-w-2xl">
-                        {tabDetails.description}
-                      </p>
+                      
                     </div>
                   </div>
 
-                  {/* Status Pill */}
-                  <div className="flex items-center gap-3 shrink-0">
-                    <div className="bg-[#004d32]/80 backdrop-blur-xs px-3.5 py-2 rounded-xl text-xs text-emerald-100 flex items-center gap-2 border border-emerald-500/20 shadow-xs">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <div>
-                        <span className="block font-semibold text-white">Cloudflare D1 Active</span>
-                        <span className="text-[11px] text-emerald-200/70">
-                          {pricesStats.totalCount > 0
-                            ? `${pricesStats.validCount} Valid Prices · ${pricesStats.categoriesCount} Categories`
-                            : 'Ready for Excel Price Import'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                  <ThemeToggle />
                 </div>
               </div>
+            </div>
+
             </div>
 
             {/* Workspace Container */}

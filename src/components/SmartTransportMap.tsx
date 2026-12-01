@@ -95,11 +95,9 @@ export const SmartTransportMap: React.FC<SmartTransportMapProps> = ({
                 : 'Interactive Dubai Transit Map'}
             </h2>
           </div>
-          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
-            {isPickerMode
-              ? 'Click anywhere on the map, search a landmark below, or drag the blue pin to set your exact pickup starting point.'
-              : 'View your location, the nearest Eco Drive stop, walking route, nearby pickup stations, and Eco Drive training centres.'}
-          </p>
+          {isPickerMode && (
+            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">Click anywhere on the map, search a landmark below, or drag the blue pin to set your exact pickup starting point.</p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

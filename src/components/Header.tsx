@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Tag,
-  CheckCircle2,
   Bus,
   MapPin,
   Users,
@@ -32,10 +31,9 @@ export const Header: React.FC<HeaderProps> = ({
   setActiveTab,
   pricesStats,
 }) => {
-  const { isDark, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-40 bg-white dark:bg-[#0F172A] border-b border-[#E2E8F0] dark:border-slate-800 transition-colors duration-200">
+    <header className="lg:hidden sticky top-0 z-40 bg-white dark:bg-[#0F172A] border-b border-[#E2E8F0] dark:border-slate-800 transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4 sm:gap-6 h-16">
           {/* Zone 1: Official Logo in brand container on mobile/tablet */}
@@ -59,20 +57,6 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
               />
             </a>
-          </div>
-
-          {/* Breadcrumb / Title on Desktop */}
-          <div className="hidden lg:flex items-center gap-2 text-xs text-[#64748B] dark:text-slate-400">
-            <span className="font-semibold text-[#0F172A] dark:text-slate-100">Eco Drive</span>
-            <span>/</span>
-            <span className="text-[#006B45] dark:text-emerald-400 font-semibold">
-              {activeTab === 'prices' && 'Prices'}
-              {activeTab === 'transport' && 'Transportation'}
-              {activeTab === 'ai-transport-finder' && 'AI Smart Transportation Finder'}
-              {activeTab === 'branches' && 'Branch and Location'}
-              {activeTab === 'branch-info' && 'Branch Information'}
-              {activeTab === 'instructors' && 'Instructors'}
-            </span>
           </div>
 
           {/* Zone 2: Navigation links on tablet / medium screens */}
@@ -150,39 +134,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </nav>
 
-          {/* Zone 3: Theme Toggle + Live Verified Source Badge */}
-          <div className="flex items-center gap-2.5 shrink-0 ml-auto">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-pressed={isDark}
-              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CBD5E1] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[#0F172A] dark:text-slate-100 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#006B45]"
-            >
-              {isDark ? (
-                <>
-                  <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  <span className="hidden md:inline">Light Mode</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-3.5 h-3.5 text-[#064E3B] shrink-0" />
-                  <span className="hidden md:inline">Dark Mode</span>
-                </>
-              )}
-            </button>
 
-            <div className="flex items-center gap-2 bg-[#F0FDF4] dark:bg-emerald-950/60 border border-[#D1FAE5] dark:border-emerald-800/70 text-[#064E3B] dark:text-emerald-200 px-3 py-1.5 rounded-lg text-xs font-medium">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400 shrink-0" />
-              <span className="hidden sm:inline">Eco Drive Prices ·</span>
-              <span className="font-semibold">
-                {pricesStats.totalCount > 0
-                  ? `${pricesStats.totalCount} D1 Records`
-                  : 'D1 Ready'}
-              </span>
-            </div>
-          </div>
         </div>
 
         {/* Mobile Navigation Bar */}
@@ -256,5 +208,34 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
     </header>
+  );
+};
+
+export const ThemeToggle: React.FC = () => {
+  const { isDark, toggleTheme } = useTheme();
+  return (
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-pressed={isDark}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CBD5E1] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[#0F172A] dark:text-slate-100 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#006B45]"
+            >
+              {isDark ? (
+                <>
+                  <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span className="inline">Light Mode</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5 text-[#064E3B] shrink-0" />
+                  <span className="hidden md:inline">Dark Mode</span>
+                </>
+              )}
+            </button>
+
+          </div>
   );
 };
