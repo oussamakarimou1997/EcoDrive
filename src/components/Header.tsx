@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Tag,
-  CheckCircle2,
   Bus,
   MapPin,
   Users,
@@ -173,15 +172,6 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </button>
 
-            <div className="flex items-center gap-2 bg-[#F0FDF4] dark:bg-emerald-950/60 border border-[#D1FAE5] dark:border-emerald-800/70 text-[#064E3B] dark:text-emerald-200 px-3 py-1.5 rounded-lg text-xs font-medium">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400 shrink-0" />
-              <span className="hidden sm:inline">Eco Drive Prices ·</span>
-              <span className="font-semibold">
-                {pricesStats.totalCount > 0
-                  ? `${pricesStats.totalCount} D1 Records`
-                  : 'D1 Ready'}
-              </span>
-            </div>
           </div>
         </div>
 
