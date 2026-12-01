@@ -10,7 +10,6 @@ import {
   Users,
   Calendar,
   Compass,
-  AlertCircle,
   Building2,
   Printer,
   ChevronDown,
@@ -492,13 +491,6 @@ export const TransportationPage: React.FC = () => {
                 )}
               </div>
 
-              <p
-                className={`mt-3 text-xs leading-relaxed ${
-                  isSelected ? 'text-emerald-100/90' : 'text-[#64748B] dark:text-slate-400'
-                }`}
-              >
-                {center.description}
-              </p>
 
               <div
                 className={`mt-4 pt-3 border-t flex items-center justify-between text-xs ${
@@ -853,13 +845,6 @@ export const TransportationPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Advisory Notice */}
-      <div className="bg-[#F0FDF4] dark:bg-emerald-950/40 border border-[#D1FAE5] dark:border-emerald-800/70 rounded-xl p-3.5 flex items-start gap-3 text-xs text-[#064E3B] dark:text-emerald-200">
-        <AlertCircle className="w-4 h-4 text-[#059669] dark:text-emerald-400 shrink-0 mt-0.5" />
-        <div className="flex-1 leading-relaxed">
-          <span className="font-bold">Student Guidance:</span> Eco Drive provides complimentary transportation for registered students. Please arrive at your selected pickup point at least <strong>5 to 10 minutes</strong> before the scheduled departure time. Click the location links below to open the exact Google Maps navigation pin.
-        </div>
-      </div>
 
       {/* 4. Filtered Route Schedules */}
       {filteredRoutes.length === 0 ? (
