@@ -917,9 +917,6 @@ const AISmartTransportFinderContent: React.FC = () => {
               <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] dark:text-slate-100 mt-1">
                 Which Eco Drive Branch Do You Want to Attend?
               </h2>
-              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
-                Bus stations and schedules are strictly branch-specific. Select your destination training centre before searching.
-              </p>
             </div>
           </div>
 
@@ -984,10 +981,6 @@ const AISmartTransportFinderContent: React.FC = () => {
                   <p className="text-xs sm:text-sm font-semibold text-[#475569] dark:text-slate-300">
                     {meta.subtitle}
                   </p>
-                  <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#006B45] dark:text-emerald-400 shrink-0" />
-                    <span>{meta.locationArea}</span>
-                  </p>
                 </div>
 
                 <div className="pt-3 border-t border-[#E2E8F0]/80 dark:border-slate-800 flex items-center justify-between text-[11px]">
@@ -1044,11 +1037,6 @@ const AISmartTransportFinderContent: React.FC = () => {
               <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] dark:text-slate-100 mt-1">
                 Where Do You Live?
               </h2>
-              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
-                {selectedBranch
-                  ? `Enter your Dubai residential address, pick a spot on the map, or use your current location to find the nearest ${selectedBranchMeta?.title} pickup station.`
-                  : 'First select either DIC – Dubai Industrial City or Al Quoz in Step 1 above, then enter your residential area in Dubai.'}
-              </p>
             </div>
           </div>
         </div>
