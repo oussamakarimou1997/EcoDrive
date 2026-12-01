@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { Header, ActiveTab } from './components/Header';
+import { Header, ActiveTab, ThemeToggle } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { PricesPage, PricesSummaryStats } from './components/PricesPage';
 import { TransportationPage } from './components/TransportationPage';
@@ -226,6 +226,7 @@ export default function App() {
                     </div>
                   </div>
 
+                  <ThemeToggle />
                 </div>
               </div>
             </div>
