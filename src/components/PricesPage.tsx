@@ -93,9 +93,6 @@ export const PricesPage: React.FC<PricesPageProps> = ({
   const [sheetFilter, setSheetFilter] = useState('All');
   const [subCategoryFilter, setSubCategoryFilter] = useState('All');
   const [branchFilter, setBranchFilter] = useState('All');
-  const [priceStatusFilter, setPriceStatusFilter] = useState<'all' | 'valid' | 'flagged'>('all');
-  const [minPrice, setMinPrice] = useState('');
-  const [maxPrice, setMaxPrice] = useState('');
 
   // 3. Sorting & Pagination States
   const [sortMode, setSortMode] = useState<SortMode>('original');
@@ -264,6 +261,15 @@ export const PricesPage: React.FC<PricesPageProps> = ({
     return { categories, sheets, subCategories, branches };
   }, [dataset.records, cols]);
 
+  const productOptions = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const record of dataset.records) {
+      const name = record.productName.trim();
+      if (name && !names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
+    }
+    return Array.from(names.values()).sort((a, b) => a.localeCompare(b));
+  }, [dataset.records]);
+
   // Summary Stats
   const summaryStats = useMemo(() => {
     const total = dataset.records.length;
@@ -288,8 +294,6 @@ export const PricesPage: React.FC<PricesPageProps> = ({
   // Filtered Records
   const filteredRecords = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const minVal = minPrice.trim() !== '' ? Number(minPrice) : null;
-    const maxVal = maxPrice.trim() !== '' ? Number(maxPrice) : null;
 
     return dataset.records.filter((rec) => {
       if (categoryFilter !== 'All' && rec.category.trim() !== categoryFilter) {
@@ -303,19 +307,6 @@ export const PricesPage: React.FC<PricesPageProps> = ({
       }
       if (branchFilter !== 'All' && cols.branchCol) {
         if ((rec.fields[cols.branchCol] || '').trim() !== branchFilter) return false;
-      }
-      if (priceStatusFilter === 'valid' && rec.priceStatus !== 'valid') {
-        return false;
-      }
-      if (priceStatusFilter === 'flagged' && rec.priceStatus === 'valid') {
-        return false;
-      }
-
-      if (minVal !== null && Number.isFinite(minVal)) {
-        if (rec.priceNumeric === null || rec.priceNumeric < minVal) return false;
-      }
-      if (maxVal !== null && Number.isFinite(maxVal)) {
-        if (rec.priceNumeric === null || rec.priceNumeric > maxVal) return false;
       }
 
       if (q) {
@@ -342,9 +333,6 @@ export const PricesPage: React.FC<PricesPageProps> = ({
     sheetFilter,
     subCategoryFilter,
     branchFilter,
-    priceStatusFilter,
-    minPrice,
-    maxPrice,
   ]);
 
   // Sorted Records
@@ -410,9 +398,6 @@ export const PricesPage: React.FC<PricesPageProps> = ({
     setSheetFilter('All');
     setSubCategoryFilter('All');
     setBranchFilter('All');
-    setPriceStatusFilter('all');
-    setMinPrice('');
-    setMaxPrice('');
     setSortMode('original');
     setCurrentPage(1);
   };
@@ -423,9 +408,6 @@ export const PricesPage: React.FC<PricesPageProps> = ({
     sheetFilter !== 'All' ||
     subCategoryFilter !== 'All' ||
     branchFilter !== 'All' ||
-    priceStatusFilter !== 'all' ||
-    minPrice.trim() !== '' ||
-    maxPrice.trim() !== '' ||
     sortMode !== 'original';
 
   const handleColumnSort = (col: string) => {
@@ -1350,7 +1332,7 @@ export const PricesPage: React.FC<PricesPageProps> = ({
 
         {/* Main Search + Selectors */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-          <div className="lg:col-span-4 relative">
+          <div className="lg:col-span-8 relative">
             <Search className="w-4 h-4 text-[#006B45] dark:text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -1359,10 +1341,14 @@ export const PricesPage: React.FC<PricesPageProps> = ({
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              placeholder="Search product, offer, category, code, or price..."
-              className="w-full pl-10 pr-8 py-2.5 text-xs sm:text-sm bg-[#F8FAFC] dark:bg-slate-900 border border-[#CBD5E1] dark:border-slate-700 rounded-xl text-[#0F172A] dark:text-slate-100 placeholder-[#94A3B8] dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#006B45]"
-              aria-label="Search prices catalog"
+              list="price-product-options"
+              placeholder="Search or select product / service..."
+              className="w-full pl-10 pr-12 py-2.5 text-xs sm:text-sm bg-[#F8FAFC] dark:bg-slate-900 border border-[#CBD5E1] dark:border-slate-700 rounded-xl text-[#0F172A] dark:text-slate-100 placeholder-[#94A3B8] dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#006B45]"
+              aria-label="Search or select product or service"
             />
+            <datalist id="price-product-options">
+              {productOptions.map((name) => <option key={name} value={name} />)}
+            </datalist>
             {searchQuery && (
               <button
                 type="button"
@@ -1370,7 +1356,7 @@ export const PricesPage: React.FC<PricesPageProps> = ({
                   setSearchQuery('');
                   setCurrentPage(1);
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
+                className="absolute right-7 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
                 aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -1378,7 +1364,7 @@ export const PricesPage: React.FC<PricesPageProps> = ({
             )}
           </div>
 
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-4">
             <select
               value={categoryFilter}
               onChange={(e) => {
@@ -1397,52 +1383,9 @@ export const PricesPage: React.FC<PricesPageProps> = ({
             </select>
           </div>
 
-          <div className="lg:col-span-2">
-            <select
-              value={priceStatusFilter}
-              onChange={(e) => {
-                setPriceStatusFilter(e.target.value as 'all' | 'valid' | 'flagged');
-                setCurrentPage(1);
-              }}
-              aria-label="Filter by price validation status"
-              className="w-full px-3 py-2.5 text-xs sm:text-sm bg-[#F8FAFC] dark:bg-slate-900 border border-[#CBD5E1] dark:border-slate-700 rounded-xl text-[#0F172A] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#006B45]"
-            >
-              <option value="all">All Price Status</option>
-              <option value="valid">Valid Prices</option>
-              <option value="flagged">Missing / Flagged</option>
-            </select>
-          </div>
-
-          <div className="lg:col-span-3">
-            <select
-              value={typeof sortMode === 'string' ? sortMode : 'custom'}
-              onChange={(e) => {
-                const val = e.target.value;
-                if (val !== 'custom') {
-                  setSortMode(val as SortMode);
-                  setCurrentPage(1);
-                }
-              }}
-              aria-label="Sort prices"
-              className="w-full px-3 py-2.5 text-xs sm:text-sm bg-[#F8FAFC] dark:bg-slate-900 border border-[#CBD5E1] dark:border-slate-700 rounded-xl text-[#0F172A] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#006B45]"
-            >
-              <option value="original">Sort: Original Excel Order</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="product-asc">Product / Service: A – Z</option>
-              <option value="product-desc">Product / Service: Z – A</option>
-              <option value="category-asc">Category: A – Z</option>
-              <option value="category-desc">Category: Z – A</option>
-              {typeof sortMode === 'object' && (
-                <option value="custom">
-                  Column: {sortMode.column} ({sortMode.dir.toUpperCase()})
-                </option>
-              )}
-            </select>
-          </div>
         </div>
 
-        {/* Secondary Row: Worksheet / Subcategory / Branch / Min-Max Price */}
+        {/* Secondary Row: Worksheet / Subcategory / Branch */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {filterOptions.sheets.length > 1 && (
             <select
@@ -1501,33 +1444,6 @@ export const PricesPage: React.FC<PricesPageProps> = ({
             </select>
           )}
 
-          <input
-            type="number"
-            min="0"
-            step="any"
-            value={minPrice}
-            onChange={(e) => {
-              setMinPrice(e.target.value);
-              setCurrentPage(1);
-            }}
-            placeholder="Min Price"
-            aria-label="Minimum price filter"
-            className="px-3 py-2 text-xs bg-[#F8FAFC] dark:bg-slate-900 border border-[#CBD5E1] dark:border-slate-700 rounded-xl text-[#0F172A] dark:text-slate-100 placeholder-[#94A3B8] dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#006B45]"
-          />
-
-          <input
-            type="number"
-            min="0"
-            step="any"
-            value={maxPrice}
-            onChange={(e) => {
-              setMaxPrice(e.target.value);
-              setCurrentPage(1);
-            }}
-            placeholder="Max Price"
-            aria-label="Maximum price filter"
-            className="px-3 py-2 text-xs bg-[#F8FAFC] dark:bg-slate-900 border border-[#CBD5E1] dark:border-slate-700 rounded-xl text-[#0F172A] dark:text-slate-100 placeholder-[#94A3B8] dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#006B45]"
-          />
         </div>
 
         {/* Category Quick Pills when manageable count */}
@@ -1619,7 +1535,7 @@ export const PricesPage: React.FC<PricesPageProps> = ({
               No Matching Price Records Found
             </h3>
             <p className="text-xs text-[#64748B] dark:text-slate-400">
-              Try adjusting your search query, category filter, or price range.
+              Try adjusting your search query, category or plan filter.
             </p>
             <button
               type="button"
