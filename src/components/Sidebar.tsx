@@ -69,12 +69,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      className={`hidden lg:flex lg:flex-col bg-[#064E3B] dark:bg-[#042F24] text-white shrink-0 min-h-screen transition-all duration-300 relative border-r border-[#004d32] dark:border-emerald-950 ${
+      className={`hidden lg:flex lg:flex-col bg-[#064E3B] dark:bg-[#042F24] text-white shrink-0 sticky top-0 self-start h-screen h-dvh transition-[width] duration-300 border-r border-[#004d32] dark:border-emerald-950 ${
         isCollapsed ? 'w-20' : 'w-64'
       }`}
     >
       {/* Brand Header with Official Eco Drive Logo */}
-      <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between">
+      <div className="shrink-0 p-4 sm:p-5 border-b border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-3 overflow-hidden">
           {!isCollapsed ? (
             <div className="py-0.5">
@@ -117,7 +117,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Navigation Menu */}
-      <div className="p-3 flex-1 space-y-1.5">
+      <div className="p-3 flex-1 min-h-0 overflow-y-auto space-y-1.5">
         {!isCollapsed && (
           <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300/60">
             Navigation
@@ -175,7 +175,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Bottom Source Status Box */}
-      <div className="p-3 border-t border-white/10">
+      <div className="shrink-0 p-3 border-t border-white/10">
         {!isCollapsed ? (
           <div className="bg-black/20 rounded-xl p-3 border border-white/5 space-y-1.5">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-200">
