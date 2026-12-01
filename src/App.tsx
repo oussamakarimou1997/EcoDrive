@@ -187,6 +187,7 @@ export default function App() {
               </div>
             )}
 
+            <div className="sticky top-0 z-40 shrink-0 print:static">
             {/* Top Header */}
             <Header
               activeTab={activeTab}
@@ -227,6 +228,8 @@ export default function App() {
 
                 </div>
               </div>
+            </div>
+
             </div>
 
             {/* Workspace Container */}
