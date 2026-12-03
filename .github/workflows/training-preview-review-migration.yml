@@ -1,0 +1,42 @@
+name: Training preview review migration
+on:
+  push:
+    branches: [feature-training]
+    paths: ['.github/workflows/training-preview-review-migration.yml']
+permissions:
+  contents: read
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/feature-training'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Apply and verify advisory review schema
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/d1/database/a7351f8e-0ece-486e-8533-c3e987b6291c"
+          curl -fsS -H "Authorization: Bearer $CF_TOKEN" "$base" | jq -e '.success == true and .result.name == "ecodrive-preview-db"' >/dev/null
+          cat > /tmp/review.sql <<'SQL'
+          -- Advisory reviews are separate from human approval.
+          CREATE TABLE IF NOT EXISTS training_ai_reviews (
+           question_id TEXT PRIMARY KEY REFERENCES training_questions(id) ON DELETE CASCADE,
+           content_hash TEXT NOT NULL,
+           verdict TEXT NOT NULL CHECK(verdict IN ('supported','needs_review')),
+           reason TEXT NOT NULL,
+           duplicate_ids TEXT NOT NULL DEFAULT '[]',
+           reviewed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+          );
+          CREATE TRIGGER IF NOT EXISTS training_ai_review_invalidate
+          AFTER UPDATE OF question,option_a,option_b,option_c,option_d,correct_index,explanation,source_page,source_revision ON training_questions
+          BEGIN
+           DELETE FROM training_ai_reviews WHERE question_id=NEW.id;
+          END;
+          SQL
+          jq -Rs '{sql:.}' /tmp/review.sql > /tmp/review.json
+          curl -fsS -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data-binary @/tmp/review.json "$base/query" | jq -e '.success == true and (.result | all(.success == true))' >/dev/null
+          curl -fsS -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data '{"sql":"SELECT count(*) AS n FROM sqlite_master WHERE (type=\"table\" AND name=\"training_ai_reviews\") OR (type=\"trigger\" AND name=\"training_ai_review_invalidate\")"}' "$base/query" | jq -e '.success == true and .result[0].results[0].n == 2' >/dev/null
+          echo "Preview advisory review schema verified."
