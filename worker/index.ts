@@ -590,6 +590,29 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
 
   try {
 
+    // Training originals remain inaccessible until explicit publication approval.
+    if (pathname.startsWith('/api/training/')) {
+      if (method !== 'GET' && method !== 'HEAD') return jsonResponse({error:'Method not allowed'},405);
+      const files = ['Training Module - 1 v.1.pdf','Training Module - 2 v.1.pdf','Training Module - 3 v.1.pdf','Training Module - 4 v.1.pdf','RTA Test Booking Errors.pdf'];
+      if (pathname === '/api/training/status') return jsonResponse({available: env.TRAINING_PUBLIC_APPROVED === 'true' && !!env.TRAINING_PDFS});
+      if (env.TRAINING_PUBLIC_APPROVED !== 'true' || !env.TRAINING_PDFS) return jsonResponse({error:'Documents not available for public access'},403);
+      const match = pathname.match(/^\/api\/training\/pdf\/([1-5])$/);
+      if (!match) return jsonResponse({error:'Not found'},404);
+      const key = files[Number(match[1])-1];
+      const object = await env.TRAINING_PDFS.get(key);
+      if (!object) return jsonResponse({error:'Document not found'},404);
+      const headers = new Headers({
+        'Content-Type':'application/pdf',
+        'Content-Disposition': (url.searchParams.get('download') === '1' ? 'attachment' : 'inline') + '; filename="' + key + '"',
+        'Content-Length':String(object.size),
+        'Cache-Control':'private, no-store',
+        'X-Content-Type-Options':'nosniff',
+        'X-Robots-Tag':'noindex, nofollow',
+      });
+      if (method === 'HEAD') { await object.body.cancel(); return new Response(null,{headers}); }
+      return new Response(object.body,{headers});
+    }
+
     // Admin-only center replacement and rollback; D1 batch is transactional.
     const transportWrite = pathname.match(/^\/api\/transport\/admin\/(dic|al_quoz)(?:\/(backups|restore))?$/);
     if (transportWrite) {
