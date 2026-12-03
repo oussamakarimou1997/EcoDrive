@@ -9,13 +9,30 @@ export interface TrainingQuestion {
   explanation: string;
   page: number;
 }
+function shuffle<T>(items: readonly T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+export function randomizeTrainingQuestions(source: readonly TrainingQuestion[]): TrainingQuestion[] {
+  return shuffle(source).map(q => {
+    const order = shuffle(q.options.map((_, index) => index));
+    return {...q, options: order.map(index => q.options[index]), correctIndex: order.indexOf(q.correctIndex)};
+  });
+}
+
 interface Props {
   title: string;
   questions: readonly TrainingQuestion[];
   onClose: () => void;
-  onSubmit: (answers: Record<string, number>) => void;
+  onSubmit: (answers: Record<string, number>, attemptQuestions: readonly TrainingQuestion[]) => void;
 }
-export const TrainingQuiz: React.FC<Props> = ({title, questions, onClose, onSubmit}) => {
+export const TrainingQuiz: React.FC<Props> = ({title, questions: sourceQuestions, onClose, onSubmit}) => {
+  const [questions] = useState(() => randomizeTrainingQuestions(sourceQuestions));
   const [position, setPosition] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [confirmSubmit, setConfirmSubmit] = useState(false);
@@ -54,7 +71,7 @@ export const TrainingQuiz: React.FC<Props> = ({title, questions, onClose, onSubm
         <button type="button" disabled={answered!==total} onClick={()=>setConfirmSubmit(true)} className="flex items-center gap-2 bg-[#064E3B] text-white rounded-lg px-3 py-2 disabled:opacity-40"><ClipboardCheck className="w-4 h-4"/>Submit Quiz</button>
       </div>
       {answered!==total && <p className="text-xs text-slate-500 dark:text-slate-400">Answer all questions before submitting.</p>}
-      {confirmSubmit && answered===total && <div role="alert" className="border border-emerald-500 rounded-lg p-3 space-y-2"><p>Submit your answers? You cannot change them after submission.</p><div className="flex gap-2"><button type="button" onClick={()=>onSubmit({...answers})} className="bg-[#064E3B] text-white px-3 py-2 rounded-lg">Confirm submission</button><button type="button" onClick={()=>setConfirmSubmit(false)} className="border px-3 py-2 rounded-lg">Cancel</button></div></div>}
+      {confirmSubmit && answered===total && <div role="alert" className="border border-emerald-500 rounded-lg p-3 space-y-2"><p>Submit your answers? You cannot change them after submission.</p><div className="flex gap-2"><button type="button" onClick={()=>onSubmit({...answers}, questions)} className="bg-[#064E3B] text-white px-3 py-2 rounded-lg">Confirm submission</button><button type="button" onClick={()=>setConfirmSubmit(false)} className="border px-3 py-2 rounded-lg">Cancel</button></div></div>}
     </div>
   </section>;
 };
