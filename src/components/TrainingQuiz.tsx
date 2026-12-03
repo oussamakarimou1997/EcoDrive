@@ -25,6 +25,12 @@ export function randomizeTrainingQuestions(source: readonly TrainingQuestion[]):
   });
 }
 
+export function scoreTrainingQuiz(questions: readonly TrainingQuestion[], answers: Record<string, number>) {
+  const total = questions.length;
+  const correct = questions.filter(q => answers[q.id] === q.correctIndex).length;
+  return {total, correct, incorrect: total - correct, percentage: total ? correct / total * 100 : 0, passed: total > 0 && correct * 5 >= total * 4};
+}
+
 interface Props {
   title: string;
   questions: readonly TrainingQuestion[];
@@ -36,12 +42,29 @@ export const TrainingQuiz: React.FC<Props> = ({title, questions: sourceQuestions
   const [position, setPosition] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const total = questions.length;
   const current = questions[position];
   const answered = questions.filter(q => answers[q.id] !== undefined).length;
   const close = () => {
     if (!answered || window.confirm('Leave this quiz? Your answers will be lost.')) onClose();
   };
+  if (submitted) {
+    const result = scoreTrainingQuiz(questions, answers);
+    return <section className="max-w-3xl mx-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-8 space-y-5">
+      <div className="text-center space-y-2" role="status">
+        <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">Quiz Results</p>
+        <h2 className="text-xl font-bold">{title}</h2>
+        <p className={'text-4xl font-bold '+(result.passed?'text-emerald-600 dark:text-emerald-400':'text-rose-600 dark:text-rose-400')}>{result.percentage.toFixed(0)}%</p>
+        <p className={'text-xl font-bold '+(result.passed?'text-emerald-600 dark:text-emerald-400':'text-rose-600 dark:text-rose-400')}>{result.passed?'Passed':'Failed'}</p>
+        <p className="text-sm">Passing Score: 80%</p>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+        {[['Score',result.correct+'/'+result.total],['Correct Answers',result.correct],['Incorrect Answers',result.incorrect]].map(([label,value])=><div key={label} className="rounded-lg border border-slate-200 dark:border-slate-700 p-3"><p className="text-sm text-slate-500 dark:text-slate-400">{label}</p><p className="text-2xl font-bold">{value}</p></div>)}
+      </div>
+      <button type="button" onClick={onClose} className="w-full rounded-lg bg-[#064E3B] text-white py-3 font-semibold">Back to Training</button>
+    </section>;
+  }
   if (!current) return <section className="p-5 rounded-xl border border-slate-200 dark:border-slate-700">
     <p>This quiz is not available yet.</p><button type="button" onClick={onClose} className="underline mt-3">Back to Training</button>
   </section>;
@@ -71,7 +94,7 @@ export const TrainingQuiz: React.FC<Props> = ({title, questions: sourceQuestions
         <button type="button" disabled={answered!==total} onClick={()=>setConfirmSubmit(true)} className="flex items-center gap-2 bg-[#064E3B] text-white rounded-lg px-3 py-2 disabled:opacity-40"><ClipboardCheck className="w-4 h-4"/>Submit Quiz</button>
       </div>
       {answered!==total && <p className="text-xs text-slate-500 dark:text-slate-400">Answer all questions before submitting.</p>}
-      {confirmSubmit && answered===total && <div role="alert" className="border border-emerald-500 rounded-lg p-3 space-y-2"><p>Submit your answers? You cannot change them after submission.</p><div className="flex gap-2"><button type="button" onClick={()=>onSubmit({...answers}, questions)} className="bg-[#064E3B] text-white px-3 py-2 rounded-lg">Confirm submission</button><button type="button" onClick={()=>setConfirmSubmit(false)} className="border px-3 py-2 rounded-lg">Cancel</button></div></div>}
+      {confirmSubmit && answered===total && <div role="alert" className="border border-emerald-500 rounded-lg p-3 space-y-2"><p>Submit your answers? You cannot change them after submission.</p><div className="flex gap-2"><button type="button" onClick={()=>{if (answered===total && total>0 && !submitted) {setSubmitted(true);onSubmit({...answers}, questions);}}} className="bg-[#064E3B] text-white px-3 py-2 rounded-lg">Confirm submission</button><button type="button" onClick={()=>setConfirmSubmit(false)} className="border px-3 py-2 rounded-lg">Cancel</button></div></div>}
     </div>
   </section>;
 };
