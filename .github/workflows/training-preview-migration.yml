@@ -1,0 +1,52 @@
+name: Training preview migration
+on:
+  push:
+    branches: [feature-training]
+    paths: ['.github/workflows/training-preview-migration.yml']
+permissions:
+  contents: read
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/feature-training'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Apply and verify training schema
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/d1/database/a7351f8e-0ece-486e-8533-c3e987b6291c"
+          curl -fsS -H "Authorization: Bearer $CF_TOKEN" "$base" | jq -e '.success == true and .result.name == "ecodrive-preview-db"' >/dev/null
+          cat > /tmp/training.sql <<'SQL'
+          -- No employee identities or quiz attempts are stored.
+          CREATE TABLE IF NOT EXISTS training_questions (
+           id TEXT PRIMARY KEY,
+           module_id INTEGER NOT NULL CHECK(module_id BETWEEN 1 AND 5),
+           question TEXT NOT NULL CHECK(length(trim(question)) > 0),
+           option_a TEXT NOT NULL CHECK(length(trim(option_a)) > 0),
+           option_b TEXT NOT NULL CHECK(length(trim(option_b)) > 0),
+           option_c TEXT NOT NULL CHECK(length(trim(option_c)) > 0),
+           option_d TEXT NOT NULL CHECK(length(trim(option_d)) > 0),
+           correct_index INTEGER NOT NULL CHECK(correct_index BETWEEN 0 AND 3),
+           explanation TEXT NOT NULL CHECK(length(trim(explanation)) > 0),
+           source_page INTEGER NOT NULL CHECK(source_page BETWEEN 1 AND CASE module_id WHEN 1 THEN 15 WHEN 2 THEN 11 WHEN 3 THEN 9 WHEN 4 THEN 21 WHEN 5 THEN 3 END),
+           source_revision TEXT NOT NULL CHECK(length(trim(source_revision)) > 0),
+           status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','approved','rejected','archived')),
+           origin TEXT NOT NULL DEFAULT 'ai' CHECK(origin IN ('ai','manual')),
+           created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+           reviewed_at TEXT,
+           CHECK(status != 'approved' OR reviewed_at IS NOT NULL),
+           CHECK(lower(trim(option_a)) NOT IN (lower(trim(option_b)),lower(trim(option_c)),lower(trim(option_d)))),
+           CHECK(lower(trim(option_b)) NOT IN (lower(trim(option_c)),lower(trim(option_d)))),
+           CHECK(lower(trim(option_c)) != lower(trim(option_d)))
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS idx_training_question_unique ON training_questions(module_id,source_revision,lower(trim(question)));
+          CREATE INDEX IF NOT EXISTS idx_training_question_selection ON training_questions(module_id,status,source_revision);
+          SQL
+          jq -Rs '{sql:.}' /tmp/training.sql > /tmp/training.json
+          curl -fsS -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data-binary @/tmp/training.json "$base/query" | jq -e '.success == true and (.result | all(.success == true))' >/dev/null
+          curl -fsS -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data '{"sql":"SELECT count(*) AS n FROM sqlite_master WHERE name IN (\"training_questions\",\"idx_training_question_unique\",\"idx_training_question_selection\")"}' "$base/query" | jq -e '.success == true and .result[0].results[0].n == 3' >/dev/null
+          echo "Training preview schema verified."
