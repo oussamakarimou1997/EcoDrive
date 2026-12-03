@@ -1,0 +1,23 @@
+name: Training preview checks
+on:
+  push:
+    branches: [feature-training]
+    paths:
+      - '.github/workflows/training-preview-check.yml'
+      - 'worker/**'
+      - 'src/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/feature-training'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
