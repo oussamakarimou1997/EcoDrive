@@ -601,9 +601,16 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
       if (!body || typeof body.id !== 'string' || body.id.length>100) return jsonResponse({error:'Invalid question'},400);
       const row = await env.DB.prepare("SELECT id,module_id,question,option_a,option_b,option_c,option_d,correct_index,explanation,source_page,source_revision FROM training_questions WHERE id=? AND status='draft'").bind(body.id).first<{id:string;module_id:number;question:string;option_a:string;option_b:string;option_c:string;option_d:string;correct_index:number;explanation:string;source_page:number;source_revision:string}>();
       if (!row) return jsonResponse({error:'Draft not found'},404);
+      const fingerprint = JSON.stringify([row.question,row.option_a,row.option_b,row.option_c,row.option_d,row.correct_index,row.explanation,row.source_page,row.source_revision]);
+      const contentHash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(fingerprint))),b=>b.toString(16).padStart(2,'0')).join('');
+      const persistReview = async (verdict:string,reason:string,duplicateIds:string[]) => {
+        const saved = await env.DB.prepare("INSERT INTO training_ai_reviews(question_id,content_hash,verdict,reason,duplicate_ids,reviewed_at) SELECT id,?,?,?,?,CURRENT_TIMESTAMP FROM training_questions WHERE id=? AND status='draft' AND question=? AND option_a=? AND option_b=? AND option_c=? AND option_d=? AND correct_index=? AND explanation=? AND source_page=? AND source_revision=? ON CONFLICT(question_id) DO UPDATE SET content_hash=excluded.content_hash,verdict=excluded.verdict,reason=excluded.reason,duplicate_ids=excluded.duplicate_ids,reviewed_at=excluded.reviewed_at").bind(contentHash,verdict,reason,JSON.stringify(duplicateIds),row.id,row.question,row.option_a,row.option_b,row.option_c,row.option_d,row.correct_index,row.explanation,row.source_page,row.source_revision).run();
+        if(!saved.meta.changes)return jsonResponse({error:'Draft changed during review. Please review again.'},409);
+        return jsonResponse({verdict,reason,duplicateIds});
+      };
       const source = getReviewedTrainingSource(row.module_id);
       const page = source?.pages.find(p=>p.page===row.source_page);
-      if (!source || !page || source.revision!==row.source_revision) return jsonResponse({verdict:'needs_review',reason:'Matching reviewed source page is unavailable.',duplicateIds:[]});
+      if (!source || !page || source.revision!==row.source_revision) return persistReview('needs_review','Matching reviewed source page is unavailable.',[]);
       const peers = await env.DB.prepare("SELECT id,question FROM training_questions WHERE module_id=? AND id<>? AND status IN ('draft','approved') ORDER BY CASE WHEN source_page=? THEN 0 ELSE 1 END,id LIMIT 500").bind(row.module_id,row.id,row.source_page).all<{id:string;question:string}>();
       const apiKey=env.GEMINI_API_KEY?.trim();
       if(!apiKey)return jsonResponse({error:'Gemini not configured'},503);
@@ -618,7 +625,7 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
         if(!result || !['supported','needs_review'].includes(result.verdict) || typeof result.reason!=='string' || !result.reason.trim() || !Array.isArray(result.duplicateIds))throw new Error('Invalid review');
         const allowed=new Set(peers.results.map(p=>p.id));
         const duplicateIds=[...new Set(result.duplicateIds.filter((id:unknown)=>typeof id==='string' && allowed.has(id)))];
-        return jsonResponse({verdict:duplicateIds.length?'needs_review':result.verdict,reason:result.reason.slice(0,1500),duplicateIds});
+        return persistReview(duplicateIds.length?'needs_review':result.verdict,result.reason.slice(0,1500),duplicateIds as string[]);
       } catch (error) {
         const status=Number((error as {status?:unknown})?.status);
         const reason=controller.signal.aborted?'timeout':error instanceof SyntaxError?'invalid JSON':error instanceof Error && error.message==='Invalid review'?'invalid response': [400,401,403,404,429,500,502,503,504].includes(status)?'HTTP '+status:'provider request failed';
@@ -655,7 +662,7 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
         const moduleId = Number(url.searchParams.get('module'));
         const status = url.searchParams.get('status') || 'draft';
         if (!Number.isInteger(moduleId) || moduleId < 1 || moduleId > 5 || !['draft','approved','rejected','archived'].includes(status)) return jsonResponse({error:'Invalid filter'},400);
-        const rows = await env.DB.prepare('SELECT * FROM training_questions WHERE module_id=? AND status=? ORDER BY created_at DESC,id LIMIT 500').bind(moduleId,status).all();
+        const rows = await env.DB.prepare('SELECT q.*,r.verdict AS ai_verdict,r.reason AS ai_reason,r.duplicate_ids AS ai_duplicate_ids,r.reviewed_at AS ai_reviewed_at FROM training_questions q LEFT JOIN training_ai_reviews r ON r.question_id=q.id WHERE q.module_id=? AND q.status=? ORDER BY q.created_at DESC,q.id LIMIT 500').bind(moduleId,status).all();
         return jsonResponse({questions:rows.results});
       }
       if (method === 'PUT') {
