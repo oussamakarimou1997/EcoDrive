@@ -54,6 +54,8 @@ export async function generateTrainingDrafts(env: Env, source: ReviewedTrainingS
       required: ['question','options','correctIndex','explanation','page'],
     },
   };
+  let emptyResult = false;
+  const failures: string[] = [];
   for (const model of models) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 25000);
@@ -68,31 +70,35 @@ export async function generateTrainingDrafts(env: Env, source: ReviewedTrainingS
           abortSignal: controller.signal,
         },
       });
-      const raw: unknown = JSON.parse(response.text || 'null');
-      if (!Array.isArray(raw) || raw.length > count) throw new Error('Invalid generated batch.');
+      let raw: unknown;
+      try { raw = JSON.parse(response.text || 'null'); } catch { failures.push('invalid JSON'); continue; }
+      if (!Array.isArray(raw)) { failures.push('invalid response format'); continue; }
       const pages = new Set(source.pages.map(p => p.page));
       const seen = new Set<string>();
       const drafts: GeneratedTrainingDraft[] = [];
-      for (const q of raw) {
+      for (const q of raw.slice(0,count)) {
         if (!q || typeof q.question !== 'string' || !q.question.trim() ||
             typeof q.explanation !== 'string' || !q.explanation.trim() ||
             !Array.isArray(q.options) || q.options.length !== 4 ||
             !q.options.every((o: unknown) => typeof o === 'string' && o.trim()) ||
             new Set(q.options.map((o: string) => o.trim().toLowerCase())).size !== 4 ||
             !Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex > 3 ||
-            !pages.has(q.page)) throw new Error('Invalid generated question.');
+            !pages.has(q.page)) continue;
         const key = q.question.trim().toLowerCase();
         if (seen.has(key)) continue;
         seen.add(key);
         drafts.push({question:q.question.trim(), options:q.options.map((o:string)=>o.trim()), correctIndex:q.correctIndex, explanation:q.explanation.trim(), page:q.page});
       }
-      if (!drafts.length) continue;
+      if (!drafts.length) { if(raw.length===0) emptyResult=true; else failures.push('no structurally valid questions'); continue; }
       return drafts;
-    } catch {
+    } catch (error) {
+      const status = Number((error as {status?:unknown})?.status);
+      failures.push(controller.signal.aborted ? 'provider timeout' : [400,401,403,404,429,500,502,503,504].includes(status) ? 'provider HTTP '+status : 'provider request failed');
       // Do not log source text, generated content or provider errors containing secrets.
     } finally {
       clearTimeout(timer);
     }
   }
-  throw new Error('Training question generation failed or returned no new questions.');
+  if (emptyResult) return [];
+  throw new Error('Training generation: '+failures.join('; '));
 }
