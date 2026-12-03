@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { FileText, BookOpen, Download, LockKeyhole, Maximize2, X, ClipboardCheck } from 'lucide-react';
 
+import { TrainingQuestionAdmin } from './TrainingQuestionAdmin';
+
 const modules = [
   { title: 'EcoDrive Introduction & Driving Courses', pages: 15 },
   { title: 'Heavy Vehicle Training', pages: 11 },
@@ -52,6 +54,7 @@ export const TrainingPage: React.FC = () => {
         </article>
       ))}
     </div>
+    <TrainingQuestionAdmin />
     {available && selected !== null && <div className="fixed inset-0 z-[100] bg-slate-950/80 p-2 sm:p-6 flex flex-col">
       <div className="bg-white dark:bg-slate-900 rounded-xl flex flex-col flex-1 min-h-0 overflow-hidden">
         <div className="flex flex-wrap items-center gap-3 p-3 border-b border-slate-200 dark:border-slate-700">
