@@ -95,8 +95,9 @@ export const TrainingQuestionAdmin: React.FC = () => {
   };
   const reviewSelected = () => {
     if(bulkReviewing || reviewingId || busy || generating || editing || status!=='draft' || !selected.length)return;
-    const ids=rows.filter(q=>q.status==='draft' && selected.includes(q.id)).map(q=>q.id);
-    if(!ids.length || !window.confirm('Run advisory AI review for '+ids.length+' drafts? This does not approve any questions.'))return;
+    const ids=rows.filter(q=>q.status==='draft' && selected.includes(q.id) && !aiReviews[q.id]).map(q=>q.id);
+    if(!ids.length){setNotice('All selected drafts already have AI review results. Use individual AI Review to recheck.');return;}
+    if(!window.confirm('Run advisory AI review for '+ids.length+' drafts? This does not approve any questions.'))return;
     auth.requireAdminAuthorization('AI review selected training questions',()=>{
       setBulkReviewing(true);stopReview.current=false;setError('');setNotice('');
       void (async()=>{
@@ -186,7 +187,7 @@ export const TrainingQuestionAdmin: React.FC = () => {
       {notice && <p role="status" className="text-sm">{notice}</p>}
       {error && <p role="alert" className="text-rose-600">{error}</p>}
       {busy?<p>Loading...</p>:!rows.length?<p>No questions in this category.</p>:<p>{rows.length} questions</p>}
-      {status==='draft' && rows.length>0 && <div className="flex flex-wrap gap-2 items-center"><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onClick={()=>setSelected(rows.map(q=>q.id))} className="border rounded px-3 py-2">Select all drafts</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating} onClick={()=>setSelected([])} className="border rounded px-3 py-2">Clear selection</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length} onClick={approveSelected} className="bg-[#064E3B] text-white rounded px-3 py-2 disabled:opacity-50">Approve selected ({selected.length})</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length} onClick={reviewSelected} className="border rounded px-3 py-2 disabled:opacity-50">AI Review selected ({selected.length})</button>{bulkReviewing && <button type="button" onClick={()=>{stopReview.current=true;}} className="border rounded px-3 py-2">Stop after current review</button>}</div>}
+      {status==='draft' && rows.length>0 && <div className="flex flex-wrap gap-2 items-center"><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onClick={()=>setSelected(rows.map(q=>q.id))} className="border rounded px-3 py-2">Select all drafts</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating} onClick={()=>setSelected([])} className="border rounded px-3 py-2">Clear selection</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length} onClick={approveSelected} className="bg-[#064E3B] text-white rounded px-3 py-2 disabled:opacity-50">Approve selected ({selected.length})</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length} onClick={reviewSelected} className="border rounded px-3 py-2 disabled:opacity-50">AI Review pending ({selected.filter(id=>!aiReviews[id]).length})</button>{bulkReviewing && <button type="button" onClick={()=>{stopReview.current=true;}} className="border rounded px-3 py-2">Stop after current review</button>}</div>}
       {rows.map(q=><article key={q.id} className="border rounded-lg p-3 space-y-2">
         {q.status==='draft' && <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} checked={selected.includes(q.id)} onChange={e=>setSelected(v=>e.target.checked?[...v,q.id]:v.filter(id=>id!==q.id))}/> Select for review or approval</label>}
         <h4 className="font-semibold">{q.question}</h4>
