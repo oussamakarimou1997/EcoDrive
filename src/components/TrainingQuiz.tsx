@@ -1,0 +1,60 @@
+import React, { useState } from 'react';
+import { X, ChevronLeft, ChevronRight, ClipboardCheck } from 'lucide-react';
+
+export interface TrainingQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+  page: number;
+}
+interface Props {
+  title: string;
+  questions: readonly TrainingQuestion[];
+  onClose: () => void;
+  onSubmit: (answers: Record<string, number>) => void;
+}
+export const TrainingQuiz: React.FC<Props> = ({title, questions, onClose, onSubmit}) => {
+  const [position, setPosition] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const total = questions.length;
+  const current = questions[position];
+  const answered = questions.filter(q => answers[q.id] !== undefined).length;
+  const close = () => {
+    if (!answered || window.confirm('Leave this quiz? Your answers will be lost.')) onClose();
+  };
+  if (!current) return <section className="p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+    <p>This quiz is not available yet.</p><button type="button" onClick={onClose} className="underline mt-3">Back to Training</button>
+  </section>;
+  return <section className="max-w-4xl mx-auto space-y-4">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-4">
+      <div className="flex items-start justify-between gap-3">
+        <div><p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase">Training Quiz</p><h2 className="text-lg font-bold">{title}</h2></div>
+        <button type="button" onClick={close} aria-label="Close quiz" className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><X className="w-5 h-5"/></button>
+      </div>
+      <div className="flex justify-between text-sm text-slate-600 dark:text-slate-300"><span>Question {position+1} of {total}</span><span>{answered}/{total} answered</span></div>
+      <div role="progressbar" aria-label="Questions answered" aria-valuemin={0} aria-valuemax={total} aria-valuenow={answered} className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div className="h-full bg-emerald-600 transition-all" style={{width: (answered/total*100)+'%'}}/></div>
+      <div className="flex flex-wrap gap-2" aria-label="Question navigation">
+        {questions.map((q,i)=><button key={q.id} type="button" aria-label={'Question '+(i+1)+(answers[q.id]!==undefined?', answered':', unanswered')} aria-current={i===position?'step':undefined} onClick={()=>{setPosition(i);setConfirmSubmit(false);}} className={'w-9 h-9 rounded-lg text-sm font-semibold border '+(i===position?'ring-2 ring-emerald-500 ':'')+(answers[q.id]!==undefined?'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-200':'border-slate-300 dark:border-slate-600')}>{i+1}</button>)}
+      </div>
+    </div>
+    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-4">
+      <fieldset className="space-y-3">
+        <legend className="font-semibold text-lg mb-3">{current.question}</legend>
+        {current.options.map((option,i)=><label key={i} className={'flex items-center gap-3 p-3 rounded-lg border cursor-pointer '+(answers[current.id]===i?'border-emerald-600 bg-emerald-50 dark:bg-emerald-950':'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800')}>
+          <input type="radio" name={current.id} checked={answers[current.id]===i} onChange={()=>{setAnswers(old=>({...old,[current.id]:i}));setConfirmSubmit(false);}} className="accent-emerald-700 shrink-0"/>
+          <span className="font-semibold">{String.fromCharCode(65+i)}.</span><span>{option}</span>
+        </label>)}
+      </fieldset>
+      <div className="flex flex-wrap justify-between gap-2 pt-3">
+        <button type="button" disabled={position===0} onClick={()=>{setPosition(p=>p-1);setConfirmSubmit(false);}} className="flex items-center gap-1 border rounded-lg px-3 py-2 disabled:opacity-40"><ChevronLeft className="w-4 h-4"/>Previous</button>
+        {position<total-1?<button type="button" onClick={()=>{setPosition(p=>p+1);setConfirmSubmit(false);}} className="flex items-center gap-1 bg-[#064E3B] text-white rounded-lg px-3 py-2">Next<ChevronRight className="w-4 h-4"/></button>:null}
+        <button type="button" disabled={answered!==total} onClick={()=>setConfirmSubmit(true)} className="flex items-center gap-2 bg-[#064E3B] text-white rounded-lg px-3 py-2 disabled:opacity-40"><ClipboardCheck className="w-4 h-4"/>Submit Quiz</button>
+      </div>
+      {answered!==total && <p className="text-xs text-slate-500 dark:text-slate-400">Answer all questions before submitting.</p>}
+      {confirmSubmit && answered===total && <div role="alert" className="border border-emerald-500 rounded-lg p-3 space-y-2"><p>Submit your answers? You cannot change them after submission.</p><div className="flex gap-2"><button type="button" onClick={()=>onSubmit({...answers})} className="bg-[#064E3B] text-white px-3 py-2 rounded-lg">Confirm submission</button><button type="button" onClick={()=>setConfirmSubmit(false)} className="border px-3 py-2 rounded-lg">Cancel</button></div></div>}
+    </div>
+  </section>;
+};
