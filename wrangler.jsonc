@@ -27,6 +27,12 @@
         "database_id": "a7351f8e-0ece-486e-8533-c3e987b6291c",
         "migrations_dir": "migrations"
       }
+    ],
+    "r2_buckets": [
+      {
+        "binding": "TRAINING_PDFS",
+        "bucket_name": "ecodrive-training"
+      }
     ]
   }
 }
