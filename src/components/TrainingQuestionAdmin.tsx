@@ -25,7 +25,7 @@ export const TrainingQuestionAdmin: React.FC = () => {
     const token = auth.getValidToken();
     if (!token) return;
     const controller = new AbortController();
-    setBusy(true);setError('');
+    setBusy(true);
     fetch('/api/admin/training/questions?module='+moduleId+'&status='+status,{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal})
       .then(async r=>{if(!r.ok) throw new Error('Unable to load questions ('+r.status+').');return r.json();})
       .then(data=>{if(!controller.signal.aborted)setRows(data.questions);})
@@ -94,8 +94,8 @@ export const TrainingQuestionAdmin: React.FC = () => {
     <div className="flex justify-between items-center gap-2"><h3 className="font-semibold">Training Question Management</h3><button type="button" className="border rounded-lg px-3 py-2 text-sm" onClick={()=>visible?setOpen(false):auth.requireAdminAuthorization('Manage training questions',()=>setOpen(true))}>{visible?'Close':'Manage Questions'}</button></div>
     {visible && <>
       <div className="flex flex-wrap gap-2">
-        <select aria-label="Module" disabled={busy || generating} value={moduleId} onChange={e=>setModuleId(Number(e.target.value))} className="border rounded-lg p-2 bg-white dark:bg-slate-900">{[1,2,3,4,5].map(n=><option key={n} value={n}>Module {n}</option>)}</select>
-        <select aria-label="Question status" disabled={busy || generating} value={status} onChange={e=>setStatus(e.target.value as Status)} className="border rounded-lg p-2 bg-white dark:bg-slate-900">{['draft','approved','rejected','archived'].map(s=><option key={s} value={s}>{s}</option>)}</select>
+        <select aria-label="Module" disabled={busy || generating} value={moduleId} onChange={e=>{setError('');setNotice('');setModuleId(Number(e.target.value));}} className="border rounded-lg p-2 bg-white dark:bg-slate-900">{[1,2,3,4,5].map(n=><option key={n} value={n}>Module {n}</option>)}</select>
+        <select aria-label="Question status" disabled={busy || generating} value={status} onChange={e=>{setError('');setNotice('');setStatus(e.target.value as Status);}} className="border rounded-lg p-2 bg-white dark:bg-slate-900">{['draft','approved','rejected','archived'].map(s=><option key={s} value={s}>{s}</option>)}</select>
         <button type="button" disabled={busy || generating} onClick={()=>setRefresh(v=>v+1)} className="border rounded-lg px-3">Refresh</button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
