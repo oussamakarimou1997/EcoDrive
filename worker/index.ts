@@ -590,6 +590,28 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
 
   try {
 
+    if (pathname === '/api/admin/training/questions') {
+      const authError = await requireAdminAuth(request, env);
+      if (authError) return authError;
+      if (method === 'GET') {
+        const moduleId = Number(url.searchParams.get('module'));
+        const status = url.searchParams.get('status') || 'draft';
+        if (!Number.isInteger(moduleId) || moduleId < 1 || moduleId > 5 || !['draft','approved','rejected','archived'].includes(status)) return jsonResponse({error:'Invalid filter'},400);
+        const rows = await env.DB.prepare('SELECT * FROM training_questions WHERE module_id=? AND status=? ORDER BY created_at DESC,id LIMIT 500').bind(moduleId,status).all();
+        return jsonResponse({questions:rows.results});
+      }
+      if (method === 'PATCH') {
+        const body = await readJsonBody<{id:string;status:string;expectedStatus:string}>(request);
+        if (!body || typeof body.id !== 'string' || !['draft','approved','rejected','archived'].includes(body.expectedStatus) || !['approved','rejected','archived'].includes(body.status)) return jsonResponse({error:'Invalid review action'},400);
+        const allowed = body.expectedStatus === 'draft' ? ['approved','rejected'] : body.expectedStatus === 'approved' ? ['archived'] : [];
+        if (!allowed.includes(body.status)) return jsonResponse({error:'Invalid status transition'},400);
+        const result = await env.DB.prepare('UPDATE training_questions SET status=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=? AND status=?').bind(body.status,body.id,body.expectedStatus).run();
+        if (!result.meta.changes) return jsonResponse({error:'Question changed or not found'},409);
+        return jsonResponse({success:true});
+      }
+      return jsonResponse({error:'Method not allowed'},405);
+    }
+
     // Training originals remain inaccessible until explicit publication approval.
     if (pathname.startsWith('/api/training/')) {
       if (method !== 'GET' && method !== 'HEAD') return jsonResponse({error:'Method not allowed'},405);
