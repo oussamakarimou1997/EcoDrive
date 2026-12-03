@@ -11,6 +11,9 @@ export const TrainingQuestionAdmin: React.FC = () => {
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
   const [editing,setEditing] = useState<{id:string;question:string;options:string[];correctIndex:number;explanation:string;page:number}|null>(null);
+  const [generating,setGenerating] = useState(false);
+  const [notice,setNotice] = useState('');
+  const [count,setCount] = useState(10);
   const [refresh,setRefresh] = useState(0);
   const visible = open && auth.isAuthorized;
   useEffect(()=>{
@@ -27,6 +30,15 @@ export const TrainingQuestionAdmin: React.FC = () => {
       .finally(()=>{if(!controller.signal.aborted)setBusy(false);});
     return ()=>controller.abort();
   },[visible,moduleId,status,refresh,auth.getValidToken]);
+  const generate = () => {
+    if (busy || generating) return;
+    auth.requireAdminAuthorization('Generate training questions',token=>{
+      setGenerating(true);setError('');setNotice('');
+      fetch('/api/admin/training/generate',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({moduleId,count})})
+        .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error || 'Generation failed');setNotice('Saved '+data.inserted+' drafts. Skipped '+data.duplicates+' duplicates and '+data.invalid+' invalid questions.');setStatus('draft');setRefresh(v=>v+1);})
+        .catch(e=>setError(e.message)).finally(()=>setGenerating(false));
+    });
+  };
   const save = () => {
     if (!editing || busy) return;
     const {id,...draft} = editing;
@@ -50,10 +62,15 @@ export const TrainingQuestionAdmin: React.FC = () => {
     <div className="flex justify-between items-center gap-2"><h3 className="font-semibold">Training Question Management</h3><button type="button" className="border rounded-lg px-3 py-2 text-sm" onClick={()=>visible?setOpen(false):auth.requireAdminAuthorization('Manage training questions',()=>setOpen(true))}>{visible?'Close':'Manage Questions'}</button></div>
     {visible && <>
       <div className="flex flex-wrap gap-2">
-        <select aria-label="Module" disabled={busy} value={moduleId} onChange={e=>setModuleId(Number(e.target.value))} className="border rounded-lg p-2 bg-white dark:bg-slate-900">{[1,2,3,4,5].map(n=><option key={n} value={n}>Module {n}</option>)}</select>
-        <select aria-label="Question status" disabled={busy} value={status} onChange={e=>setStatus(e.target.value as Status)} className="border rounded-lg p-2 bg-white dark:bg-slate-900">{['draft','approved','rejected','archived'].map(s=><option key={s} value={s}>{s}</option>)}</select>
-        <button type="button" disabled={busy} onClick={()=>setRefresh(v=>v+1)} className="border rounded-lg px-3">Refresh</button>
+        <select aria-label="Module" disabled={busy || generating} value={moduleId} onChange={e=>setModuleId(Number(e.target.value))} className="border rounded-lg p-2 bg-white dark:bg-slate-900">{[1,2,3,4,5].map(n=><option key={n} value={n}>Module {n}</option>)}</select>
+        <select aria-label="Question status" disabled={busy || generating} value={status} onChange={e=>setStatus(e.target.value as Status)} className="border rounded-lg p-2 bg-white dark:bg-slate-900">{['draft','approved','rejected','archived'].map(s=><option key={s} value={s}>{s}</option>)}</select>
+        <button type="button" disabled={busy || generating} onClick={()=>setRefresh(v=>v+1)} className="border rounded-lg px-3">Refresh</button>
       </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="text-sm">Batch size <select disabled={busy || generating} value={count} onChange={e=>setCount(Number(e.target.value))} className="border rounded p-2 bg-white dark:bg-slate-900">{[5,10].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+        <button type="button" disabled={busy || generating} onClick={generate} className="rounded-lg bg-[#064E3B] text-white px-3 py-2 disabled:opacity-50">{generating?'Generating...':'Generate New Questions'}</button>
+      </div>
+      {notice && <p role="status" className="text-sm">{notice}</p>}
       {error && <p role="alert" className="text-rose-600">{error}</p>}
       {busy?<p>Loading...</p>:!rows.length?<p>No questions in this category.</p>:<p>{rows.length} questions</p>}
       {rows.map(q=><article key={q.id} className="border rounded-lg p-3 space-y-2">
@@ -61,14 +78,14 @@ export const TrainingQuestionAdmin: React.FC = () => {
         {[q.option_a,q.option_b,q.option_c,q.option_d].map((o,i)=><p key={i} className={i===q.correct_index?'text-emerald-700 dark:text-emerald-400 font-semibold':'text-sm'}>{String.fromCharCode(65+i)}. {o}{i===q.correct_index?' (Correct)':''}</p>)}
         <p className="text-sm">{q.explanation}</p><p className="text-xs">PDF page {q.source_page} · Revision {q.source_revision}</p>
         <a className="underline text-sm" target="_blank" rel="noopener noreferrer" href={'/api/training/pdf/'+moduleId+'#page='+q.source_page}>Check source PDF</a>
-        {q.status==='draft' && <button type="button" disabled={busy} className="border rounded-lg px-3 py-2 text-sm" onClick={()=>setEditing({id:q.id,question:q.question,options:[q.option_a,q.option_b,q.option_c,q.option_d],correctIndex:q.correct_index,explanation:q.explanation,page:q.source_page})}>Edit</button>}
+        {q.status==='draft' && <button type="button" disabled={busy || generating} className="border rounded-lg px-3 py-2 text-sm" onClick={()=>setEditing({id:q.id,question:q.question,options:[q.option_a,q.option_b,q.option_c,q.option_d],correctIndex:q.correct_index,explanation:q.explanation,page:q.source_page})}>Edit</button>}
         {editing?.id===q.id && <div className="space-y-2 border rounded-lg p-3">
-          <label className="block text-sm">Question<textarea disabled={busy} className="block w-full border rounded p-2 bg-transparent" value={editing.question} onChange={e=>setEditing({...editing,question:e.target.value})}/></label>
-          {editing.options.map((o,i)=><label key={i} className="block text-sm">Option {String.fromCharCode(65+i)}<input disabled={busy} className="block w-full border rounded p-2 bg-transparent" value={o} onChange={e=>setEditing({...editing,options:editing.options.map((v,j)=>j===i?e.target.value:v)})}/></label>)}
-          <label className="block text-sm">Correct answer<select disabled={busy} className="block border rounded p-2 bg-white dark:bg-slate-900" value={editing.correctIndex} onChange={e=>setEditing({...editing,correctIndex:Number(e.target.value)})}>{[0,1,2,3].map(i=><option key={i} value={i}>{String.fromCharCode(65+i)}</option>)}</select></label>
-          <label className="block text-sm">Explanation<textarea disabled={busy} className="block w-full border rounded p-2 bg-transparent" value={editing.explanation} onChange={e=>setEditing({...editing,explanation:e.target.value})}/></label>
-          <label className="block text-sm">PDF page<input disabled={busy} type="number" min={1} max={[15,11,9,21,3][moduleId-1]} className="block border rounded p-2 bg-transparent" value={editing.page} onChange={e=>setEditing({...editing,page:Number(e.target.value)})}/></label>
-          <div className="flex gap-2"><button type="button" disabled={busy} onClick={save} className="bg-[#064E3B] text-white rounded px-3 py-2">Save Draft</button><button type="button" disabled={busy} onClick={()=>setEditing(null)} className="border rounded px-3 py-2">Cancel</button></div>
+          <label className="block text-sm">Question<textarea disabled={busy || generating} className="block w-full border rounded p-2 bg-transparent" value={editing.question} onChange={e=>setEditing({...editing,question:e.target.value})}/></label>
+          {editing.options.map((o,i)=><label key={i} className="block text-sm">Option {String.fromCharCode(65+i)}<input disabled={busy || generating} className="block w-full border rounded p-2 bg-transparent" value={o} onChange={e=>setEditing({...editing,options:editing.options.map((v,j)=>j===i?e.target.value:v)})}/></label>)}
+          <label className="block text-sm">Correct answer<select disabled={busy || generating} className="block border rounded p-2 bg-white dark:bg-slate-900" value={editing.correctIndex} onChange={e=>setEditing({...editing,correctIndex:Number(e.target.value)})}>{[0,1,2,3].map(i=><option key={i} value={i}>{String.fromCharCode(65+i)}</option>)}</select></label>
+          <label className="block text-sm">Explanation<textarea disabled={busy || generating} className="block w-full border rounded p-2 bg-transparent" value={editing.explanation} onChange={e=>setEditing({...editing,explanation:e.target.value})}/></label>
+          <label className="block text-sm">PDF page<input disabled={busy || generating} type="number" min={1} max={[15,11,9,21,3][moduleId-1]} className="block border rounded p-2 bg-transparent" value={editing.page} onChange={e=>setEditing({...editing,page:Number(e.target.value)})}/></label>
+          <div className="flex gap-2"><button type="button" disabled={busy || generating} onClick={save} className="bg-[#064E3B] text-white rounded px-3 py-2">Save Draft</button><button type="button" disabled={busy || generating} onClick={()=>setEditing(null)} className="border rounded px-3 py-2">Cancel</button></div>
         </div>}
         <div className="flex gap-2">{(q.status==='draft'?['approved','rejected']:q.status==='approved'?['archived']:[]).map(s=><button key={s} type="button" disabled={busy || editing?.id===q.id} onClick={()=>review(q,s as Status)} className="border rounded-lg px-3 py-2 text-sm">{s==='approved'?'Approve':s==='rejected'?'Reject':'Archive'}</button>)}</div>
       </article>)}
