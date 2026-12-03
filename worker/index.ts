@@ -605,8 +605,10 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
         const drafts = await generateTrainingDrafts(env,source,body.count);
         const result = await saveTrainingDrafts(env,source,drafts);
         return jsonResponse({generated:drafts.length,...result});
-      } catch {
-        return jsonResponse({error:'Question generation failed. Please try again later.'},502);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '';
+        const safe = /^Training generation: (?:invalid JSON|invalid response format|no structurally valid questions|provider timeout|provider HTTP (?:400|401|403|404|429|500|502|503|504)|provider request failed)(?:; (?:invalid JSON|invalid response format|no structurally valid questions|provider timeout|provider HTTP (?:400|401|403|404|429|500|502|503|504)|provider request failed))*$/.test(message);
+        return jsonResponse({error:safe ? message : 'Question generation or database storage failed.'},502);
       }
     }
     if (pathname === '/api/admin/training/questions') {
