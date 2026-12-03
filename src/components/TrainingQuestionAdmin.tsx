@@ -111,17 +111,29 @@ export const TrainingQuestionAdmin: React.FC = () => {
             setReviewingId(id);
             setNotice('AI review '+(attempted+1)+'/'+ids.length+' · '+supported+' supported · '+flagged+' needs review · '+failed+' failed');
             setAiReviews(prev=>{const next={...prev};delete next[id];return next;});
-            const controller=new AbortController();
-            const timeout=setTimeout(()=>controller.abort(),40000);
-            try{
-              const r=await fetch('/api/admin/training/review',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id}),signal:controller.signal});
-              const data=await r.json().catch(()=>({}));
-              if(!r.ok)throw new Error((data.error || 'Review failed')+' (HTTP '+r.status+')');
-              if(!['supported','needs_review'].includes(data.verdict) || typeof data.reason!=='string' || !Array.isArray(data.duplicateIds))throw new Error('Invalid AI review response');
-              setAiReviews(prev=>({...prev,[id]:data}));
-              if(data.verdict==='supported')supported++;else flagged++;
-            }catch(e){failed++;failures.push('Question '+(attempted+1)+': '+(e instanceof Error?e.message:'Review failed'));}
-            finally{clearTimeout(timeout);attempted++;}
+            let lastError='Review failed';
+            let completed=false;
+            for(let attempt=1;attempt<=2;attempt++){
+              const controller=new AbortController();
+              const timeout=setTimeout(()=>controller.abort(),65000);
+              let retryable=true;
+              try{
+                const r=await fetch('/api/admin/training/review',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id}),signal:controller.signal});
+                const data=await r.json().catch(()=>({}));
+                if(!r.ok){retryable=r.status===429 || r.status>=500;throw new Error((data.error || 'Review failed')+' (HTTP '+r.status+')');}
+                if(!['supported','needs_review'].includes(data.verdict) || typeof data.reason!=='string' || !Array.isArray(data.duplicateIds))throw new Error('Invalid AI review response');
+                setAiReviews(prev=>({...prev,[id]:data}));
+                if(data.verdict==='supported')supported++;else flagged++;
+                completed=true;break;
+              }catch(e){lastError=e instanceof Error?e.message:'Review failed';}
+              finally{clearTimeout(timeout);}
+              if(!retryable || stopReview.current || attempt===2)break;
+              setNotice('Retrying AI review '+(attempted+1)+'/'+ids.length+' after a temporary failure...');
+              await new Promise(resolve=>setTimeout(resolve,3000));
+              if(stopReview.current)break;
+            }
+            if(!completed){failed++;failures.push('Question '+(attempted+1)+': '+lastError);}
+            attempted++;
             if(failed>=3)break;
             if(!stopReview.current && attempted<ids.length)await new Promise(resolve=>setTimeout(resolve,1000));
           }
