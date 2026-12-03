@@ -45,10 +45,11 @@ export const TrainingQuestionAdmin: React.FC = () => {
             const data=await r.json();
             if(!r.ok)throw new Error(data.error || 'Generation failed');
             saved+=data.inserted;duplicates+=data.duplicates;invalid+=data.invalid;
+            if(data.inserted===0 && data.duplicates===0 && data.invalid===0){setError('Gemini returned no questions in batch '+(i+1)+'. Generation stopped; existing drafts are preserved.');break;}
             setNotice('Batch '+(i+1)+'/'+batches+': saved '+saved+' drafts; '+duplicates+' duplicates; '+invalid+' invalid.');
           }
         }catch(e){setError(e instanceof Error?e.message:'Generation failed');}
-        finally{setGenerating(false);setStatus('draft');setRefresh(v=>v+1);}
+        finally{setNotice('Generation finished: saved '+saved+' drafts; '+duplicates+' duplicates; '+invalid+' invalid.');setGenerating(false);setStatus('draft');setRefresh(v=>v+1);}
       })();
     });
   };
