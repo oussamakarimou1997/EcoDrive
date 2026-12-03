@@ -38,18 +38,38 @@ export const TrainingQuestionAdmin: React.FC = () => {
     auth.requireAdminAuthorization('Generate training questions',token=>{
       setGenerating(true);setError('');setNotice('');stop.current=false;
       void (async()=>{
-        let saved=0, duplicates=0, invalid=0;
+        let saved=0, duplicates=0, invalid=0, completed=0, failed=0;
+        const failures:string[]=[];
         try {
           for(let i=0;i<batches && !stop.current;i++){
-            const r=await fetch('/api/admin/training/generate',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({moduleId,count})});
-            const data=await r.json();
-            if(!r.ok)throw new Error(data.error || 'Generation failed');
-            saved+=data.inserted;duplicates+=data.duplicates;invalid+=data.invalid;
-            if(data.inserted===0 && data.duplicates===0 && data.invalid===0){setError('Gemini returned no questions in batch '+(i+1)+'. Generation stopped; existing drafts are preserved.');break;}
-            setNotice('Batch '+(i+1)+'/'+batches+': saved '+saved+' drafts; '+duplicates+' duplicates; '+invalid+' invalid.');
+            let success=false;
+            let reason='No new questions';
+            for(let attempt=1;attempt<=3 && !stop.current;attempt++){
+              setNotice('Batch '+(i+1)+'/'+batches+' · attempt '+attempt+'/3 · saved '+saved+' drafts');
+              try{
+                const currentToken=auth.getValidToken();
+                if(!currentToken)throw new Error('Admin session expired');
+                const r=await fetch('/api/admin/training/generate',{method:'POST',headers:{Authorization:'Bearer '+currentToken,'Content-Type':'application/json'},body:JSON.stringify({moduleId,count})});
+                const data=await r.json().catch(()=>({}));
+                if(!r.ok){
+                  reason=(typeof data.error==='string'?data.error:'Request failed')+' (HTTP '+r.status+')';
+                  if(r.status!==429 && r.status<500){stop.current=true;break;}
+                }else{
+                  if(![data.inserted,data.duplicates,data.invalid].every(n=>Number.isInteger(n)&&n>=0))throw new Error('Unexpected generation response');
+                  saved+=data.inserted;duplicates+=data.duplicates;invalid+=data.invalid;
+                  if(data.inserted>0){success=true;completed++;break;}
+                  reason='No new drafts (duplicates '+data.duplicates+', invalid '+data.invalid+')';
+                }
+              }catch(e){reason=e instanceof Error?e.message:'Request failed';if(reason==='Admin session expired'){stop.current=true;break;}}
+              if(attempt<3 && !stop.current)await new Promise(resolve=>setTimeout(resolve,attempt*3000));
+            }
+            if(!success){failed++;failures.push('Batch '+(i+1)+': '+reason);if(failed>=2)break;}
           }
-        }catch(e){setError(e instanceof Error?e.message:'Generation failed');}
-        finally{setNotice('Generation finished: saved '+saved+' drafts; '+duplicates+' duplicates; '+invalid+' invalid.');setGenerating(false);setStatus('draft');setRefresh(v=>v+1);}
+        }finally{
+          setNotice('Generation ended: '+completed+'/'+batches+' successful batches; '+failed+' failed; saved '+saved+' drafts; '+duplicates+' duplicates; '+invalid+' invalid.'+(stop.current?' Stopped.':''));
+          if(failures.length)setError(failures.join(' | '));
+          setGenerating(false);setStatus('draft');setRefresh(v=>v+1);
+        }
       })();
     });
   };
@@ -91,7 +111,7 @@ export const TrainingQuestionAdmin: React.FC = () => {
     });
   };
   return <section className="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
-    <div className="flex justify-between items-center gap-2"><h3 className="font-semibold">Training Question Management</h3><button type="button" className="border rounded-lg px-3 py-2 text-sm" onClick={()=>visible?setOpen(false):auth.requireAdminAuthorization('Manage training questions',()=>setOpen(true))}>{visible?'Close':'Manage Questions'}</button></div>
+    <div className="flex justify-between items-center gap-2"><h3 className="font-semibold">Training Question Management</h3><button type="button" className="border rounded-lg px-3 py-2 text-sm" disabled={generating} onClick={()=>visible?setOpen(false):auth.requireAdminAuthorization('Manage training questions',()=>setOpen(true))}>{visible?'Close':'Manage Questions'}</button></div>
     {visible && <>
       <div className="flex flex-wrap gap-2">
         <select aria-label="Module" disabled={busy || generating} value={moduleId} onChange={e=>{setError('');setNotice('');setModuleId(Number(e.target.value));}} className="border rounded-lg p-2 bg-white dark:bg-slate-900">{[1,2,3,4,5].map(n=><option key={n} value={n}>Module {n}</option>)}</select>
@@ -123,7 +143,7 @@ export const TrainingQuestionAdmin: React.FC = () => {
           <label className="block text-sm">PDF page<input disabled={busy || generating} type="number" min={1} max={[15,11,9,21,3][moduleId-1]} className="block border rounded p-2 bg-transparent" value={editing.page} onChange={e=>setEditing({...editing,page:Number(e.target.value)})}/></label>
           <div className="flex gap-2"><button type="button" disabled={busy || generating} onClick={save} className="bg-[#064E3B] text-white rounded px-3 py-2">Save Draft</button><button type="button" disabled={busy || generating} onClick={()=>setEditing(null)} className="border rounded px-3 py-2">Cancel</button></div>
         </div>}
-        <div className="flex gap-2">{(q.status==='draft'?['approved','rejected']:q.status==='approved'?['archived']:[]).map(s=><button key={s} type="button" disabled={busy || editing?.id===q.id} onClick={()=>review(q,s as Status)} className="border rounded-lg px-3 py-2 text-sm">{s==='approved'?'Approve':s==='rejected'?'Reject':'Archive'}</button>)}</div>
+        <div className="flex gap-2">{(q.status==='draft'?['approved','rejected']:q.status==='approved'?['archived']:[]).map(s=><button key={s} type="button" disabled={busy || generating || editing?.id===q.id} onClick={()=>review(q,s as Status)} className="border rounded-lg px-3 py-2 text-sm">{s==='approved'?'Approve':s==='rejected'?'Reject':'Archive'}</button>)}</div>
       </article>)}
     </>}
   </section>;
