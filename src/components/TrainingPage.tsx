@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FileText, BookOpen, Download, LockKeyhole, Maximize2, X } from 'lucide-react';
+import { FileText, BookOpen, Download, LockKeyhole, Maximize2, X, ClipboardCheck } from 'lucide-react';
 
 const modules = [
   { title: 'EcoDrive Introduction & Driving Courses', pages: 15 },
@@ -39,6 +39,15 @@ export const TrainingPage: React.FC = () => {
           <div className="grid grid-cols-2 gap-2">
             <button type="button" disabled={!available} onClick={()=>setSelected(index)} className="flex items-center justify-center gap-2 rounded-lg bg-[#064E3B] text-white px-2 py-2 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"><BookOpen className="w-4 h-4" />Read PDF</button>
             <button type="button" disabled={!available} onClick={()=>window.location.assign(pdfUrl(index)+'?download=1')} className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-2 py-2 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"><Download className="w-4 h-4" />Download</button>
+          </div>
+          <div className="border-t border-slate-200 dark:border-slate-700 pt-3 space-y-2">
+            <div className="flex flex-wrap justify-between gap-1 text-xs text-slate-500 dark:text-slate-400">
+              <span>{index === 4 ? 10 : 20} Questions</span><span>Passing Score: 80%</span>
+            </div>
+            <button type="button" disabled className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#064E3B] text-white px-3 py-2.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+              <ClipboardCheck className="w-4 h-4"/>Start Quiz
+            </button>
+            <p className="text-center text-xs text-slate-500 dark:text-slate-400">Coming soon</p>
           </div>
         </article>
       ))}
