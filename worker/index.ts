@@ -1,3 +1,4 @@
+import { validateTrainingDraft } from './trainingValidation';
 import { handleOpenWalkingRoute } from './openWalkingRoute';
 import { GoogleGenAI, Type } from '@google/genai';
 import { Env } from './types';
@@ -599,6 +600,22 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
         if (!Number.isInteger(moduleId) || moduleId < 1 || moduleId > 5 || !['draft','approved','rejected','archived'].includes(status)) return jsonResponse({error:'Invalid filter'},400);
         const rows = await env.DB.prepare('SELECT * FROM training_questions WHERE module_id=? AND status=? ORDER BY created_at DESC,id LIMIT 500').bind(moduleId,status).all();
         return jsonResponse({questions:rows.results});
+      }
+      if (method === 'PUT') {
+        const body = await readJsonBody<{id:string;draft:unknown}>(request);
+        if (!body || typeof body.id !== 'string') return jsonResponse({error:'Invalid question'},400);
+        const row = await env.DB.prepare("SELECT module_id,source_revision FROM training_questions WHERE id=? AND status='draft'").bind(body.id).first<{module_id:number;source_revision:string}>();
+        if (!row) return jsonResponse({error:'Only draft questions can be edited'},409);
+        const limit = [15,11,9,21,3][row.module_id-1];
+        let q;
+        try {
+          q = validateTrainingDraft(body.draft,{moduleId:row.module_id,revision:row.source_revision,privacyReviewed:true,pages:Array.from({length:limit},(_,i)=>({page:i+1,text:''}))});
+        } catch { return jsonResponse({error:'Invalid question fields'},400); }
+        const duplicate = await env.DB.prepare('SELECT id FROM training_questions WHERE module_id=? AND source_revision=? AND lower(trim(question))=lower(trim(?)) AND id<>?').bind(row.module_id,row.source_revision,q.question,body.id).first();
+        if (duplicate) return jsonResponse({error:'Duplicate question'},409);
+        const result = await env.DB.prepare("UPDATE training_questions SET question=?,option_a=?,option_b=?,option_c=?,option_d=?,correct_index=?,explanation=?,source_page=?,reviewed_at=NULL WHERE id=? AND status='draft'").bind(q.question,...q.options,q.correctIndex,q.explanation,q.page,body.id).run();
+        if (!result.meta.changes) return jsonResponse({error:'Question changed or not found'},409);
+        return jsonResponse({success:true});
       }
       if (method === 'PATCH') {
         const body = await readJsonBody<{id:string;status:string;expectedStatus:string}>(request);
