@@ -1,4 +1,6 @@
-import { validateTrainingDraft } from './trainingValidation';
+import { validateTrainingDraft, saveTrainingDrafts } from './trainingValidation';
+import { generateTrainingDrafts } from './trainingGenerator';
+import { getReviewedTrainingSource } from './trainingSources';
 import { handleOpenWalkingRoute } from './openWalkingRoute';
 import { GoogleGenAI, Type } from '@google/genai';
 import { Env } from './types';
@@ -591,6 +593,22 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
 
   try {
 
+    if (pathname === '/api/admin/training/generate') {
+      const authError = await requireAdminAuth(request, env);
+      if (authError) return authError;
+      if (method !== 'POST') return jsonResponse({error:'Method not allowed'},405);
+      const body = await readJsonBody<{moduleId:number;count:number}>(request);
+      if (!body || !Number.isInteger(body.moduleId) || body.moduleId<1 || body.moduleId>5 || !Number.isInteger(body.count) || body.count<1 || body.count>10) return jsonResponse({error:'Invalid module or batch size'},400);
+      const source = getReviewedTrainingSource(body.moduleId);
+      if (!source) return jsonResponse({error:'Reviewed PDF content is not ready for this module.'},409);
+      try {
+        const drafts = await generateTrainingDrafts(env,source,body.count);
+        const result = await saveTrainingDrafts(env,source,drafts);
+        return jsonResponse({generated:drafts.length,...result});
+      } catch {
+        return jsonResponse({error:'Question generation failed. Please try again later.'},502);
+      }
+    }
     if (pathname === '/api/admin/training/questions') {
       const authError = await requireAdminAuth(request, env);
       if (authError) return authError;
