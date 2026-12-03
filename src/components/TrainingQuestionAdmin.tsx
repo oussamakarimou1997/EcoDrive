@@ -15,9 +15,12 @@ export const TrainingQuestionAdmin: React.FC = () => {
   const [notice,setNotice] = useState('');
   const [count,setCount] = useState(10);
   const [refresh,setRefresh] = useState(0);
+  const [selected,setSelected] = useState<string[]>([]);
+  const [batches,setBatches] = useState(1);
+  const stop = React.useRef(false);
   const visible = open && auth.isAuthorized;
   useEffect(()=>{
-    setRows([]);setEditing(null);
+    setRows([]);setEditing(null);setSelected([]);
     if (!visible) return;
     const token = auth.getValidToken();
     if (!token) return;
@@ -33,10 +36,38 @@ export const TrainingQuestionAdmin: React.FC = () => {
   const generate = () => {
     if (busy || generating) return;
     auth.requireAdminAuthorization('Generate training questions',token=>{
-      setGenerating(true);setError('');setNotice('');
-      fetch('/api/admin/training/generate',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({moduleId,count})})
-        .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error || 'Generation failed');setNotice('Saved '+data.inserted+' drafts. Skipped '+data.duplicates+' duplicates and '+data.invalid+' invalid questions.');setStatus('draft');setRefresh(v=>v+1);})
-        .catch(e=>setError(e.message)).finally(()=>setGenerating(false));
+      setGenerating(true);setError('');setNotice('');stop.current=false;
+      void (async()=>{
+        let saved=0, duplicates=0, invalid=0;
+        try {
+          for(let i=0;i<batches && !stop.current;i++){
+            const r=await fetch('/api/admin/training/generate',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({moduleId,count})});
+            const data=await r.json();
+            if(!r.ok)throw new Error(data.error || 'Generation failed');
+            saved+=data.inserted;duplicates+=data.duplicates;invalid+=data.invalid;
+            setNotice('Batch '+(i+1)+'/'+batches+': saved '+saved+' drafts; '+duplicates+' duplicates; '+invalid+' invalid.');
+          }
+        }catch(e){setError(e instanceof Error?e.message:'Generation failed');}
+        finally{setGenerating(false);setStatus('draft');setRefresh(v=>v+1);}
+      })();
+    });
+  };
+  const approveSelected = () => {
+    if(busy || generating || editing || !selected.length || status!=='draft')return;
+    if(!window.confirm('Approve '+selected.length+' selected questions? Confirm you reviewed their answers and source pages.'))return;
+    auth.requireAdminAuthorization('Approve selected training questions',token=>{
+      setBusy(true);setError('');setNotice('');
+      void (async()=>{
+        let approved=0;
+        try{
+          for(const id of selected){
+            const r=await fetch('/api/admin/training/questions',{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id,status:'approved',expectedStatus:'draft'})});
+            if(!r.ok)throw new Error('Approval stopped ('+r.status+').');
+            approved++;
+          }
+        }catch(e){setError(e instanceof Error?e.message:'Approval failed');}
+        finally{setNotice('Approved '+approved+' of '+selected.length+' selected questions.');setBusy(false);setRefresh(v=>v+1);}
+      })();
     });
   };
   const save = () => {
@@ -69,11 +100,15 @@ export const TrainingQuestionAdmin: React.FC = () => {
       <div className="flex flex-wrap items-center gap-2">
         <label className="text-sm">Batch size <select disabled={busy || generating} value={count} onChange={e=>setCount(Number(e.target.value))} className="border rounded p-2 bg-white dark:bg-slate-900">{[5,10].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
         <button type="button" disabled={busy || generating} onClick={generate} className="rounded-lg bg-[#064E3B] text-white px-3 py-2 disabled:opacity-50">{generating?'Generating...':'Generate New Questions'}</button>
+        <label className="text-sm">Batches <select disabled={busy || generating} value={batches} onChange={e=>setBatches(Number(e.target.value))} className="border rounded p-2 bg-white dark:bg-slate-900">{[1,2,3,5,9,10].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+        {generating && <button type="button" onClick={()=>{stop.current=true;}} className="border rounded px-3 py-2">Stop after current batch</button>}
       </div>
       {notice && <p role="status" className="text-sm">{notice}</p>}
       {error && <p role="alert" className="text-rose-600">{error}</p>}
       {busy?<p>Loading...</p>:!rows.length?<p>No questions in this category.</p>:<p>{rows.length} questions</p>}
+      {status==='draft' && rows.length>0 && <div className="flex flex-wrap gap-2 items-center"><button type="button" disabled={busy || generating || !!editing} onClick={()=>setSelected(rows.map(q=>q.id))} className="border rounded px-3 py-2">Select all drafts</button><button type="button" disabled={busy || generating} onClick={()=>setSelected([])} className="border rounded px-3 py-2">Clear selection</button><button type="button" disabled={busy || generating || !!editing || !selected.length} onClick={approveSelected} className="bg-[#064E3B] text-white rounded px-3 py-2 disabled:opacity-50">Approve selected ({selected.length})</button></div>}
       {rows.map(q=><article key={q.id} className="border rounded-lg p-3 space-y-2">
+        {q.status==='draft' && <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={busy || generating || !!editing} checked={selected.includes(q.id)} onChange={e=>setSelected(v=>e.target.checked?[...v,q.id]:v.filter(id=>id!==q.id))}/> Select for approval</label>}
         <h4 className="font-semibold">{q.question}</h4>
         {[q.option_a,q.option_b,q.option_c,q.option_d].map((o,i)=><p key={i} className={i===q.correct_index?'text-emerald-700 dark:text-emerald-400 font-semibold':'text-sm'}>{String.fromCharCode(65+i)}. {o}{i===q.correct_index?' (Correct)':''}</p>)}
         <p className="text-sm">{q.explanation}</p><p className="text-xs">PDF page {q.source_page} · Revision {q.source_revision}</p>
