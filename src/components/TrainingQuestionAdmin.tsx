@@ -10,10 +10,11 @@ export const TrainingQuestionAdmin: React.FC = () => {
   const [rows,setRows] = useState<Row[]>([]);
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
+  const [editing,setEditing] = useState<{id:string;question:string;options:string[];correctIndex:number;explanation:string;page:number}|null>(null);
   const [refresh,setRefresh] = useState(0);
   const visible = open && auth.isAuthorized;
   useEffect(()=>{
-    setRows([]);
+    setRows([]);setEditing(null);
     if (!visible) return;
     const token = auth.getValidToken();
     if (!token) return;
@@ -26,6 +27,16 @@ export const TrainingQuestionAdmin: React.FC = () => {
       .finally(()=>{if(!controller.signal.aborted)setBusy(false);});
     return ()=>controller.abort();
   },[visible,moduleId,status,refresh,auth.getValidToken]);
+  const save = () => {
+    if (!editing || busy) return;
+    const {id,...draft} = editing;
+    auth.requireAdminAuthorization('Edit training question',token=>{
+      setBusy(true);setError('');
+      fetch('/api/admin/training/questions',{method:'PUT',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id,draft})})
+        .then(async r=>{if(!r.ok){const data=await r.json().catch(()=>({}));throw new Error(data.error || 'Save failed');}setEditing(null);setRefresh(v=>v+1);})
+        .catch(e=>setError(e.message)).finally(()=>setBusy(false));
+    });
+  };
   const review = (row:Row,next:Status) => {
     if (!window.confirm('Confirm '+next+' status for this question?')) return;
     auth.requireAdminAuthorization('Review training question',token=>{
@@ -50,7 +61,16 @@ export const TrainingQuestionAdmin: React.FC = () => {
         {[q.option_a,q.option_b,q.option_c,q.option_d].map((o,i)=><p key={i} className={i===q.correct_index?'text-emerald-700 dark:text-emerald-400 font-semibold':'text-sm'}>{String.fromCharCode(65+i)}. {o}{i===q.correct_index?' (Correct)':''}</p>)}
         <p className="text-sm">{q.explanation}</p><p className="text-xs">PDF page {q.source_page} · Revision {q.source_revision}</p>
         <a className="underline text-sm" target="_blank" rel="noopener noreferrer" href={'/api/training/pdf/'+moduleId+'#page='+q.source_page}>Check source PDF</a>
-        <div className="flex gap-2">{(q.status==='draft'?['approved','rejected']:q.status==='approved'?['archived']:[]).map(s=><button key={s} type="button" disabled={busy} onClick={()=>review(q,s as Status)} className="border rounded-lg px-3 py-2 text-sm">{s==='approved'?'Approve':s==='rejected'?'Reject':'Archive'}</button>)}</div>
+        {q.status==='draft' && <button type="button" disabled={busy} className="border rounded-lg px-3 py-2 text-sm" onClick={()=>setEditing({id:q.id,question:q.question,options:[q.option_a,q.option_b,q.option_c,q.option_d],correctIndex:q.correct_index,explanation:q.explanation,page:q.source_page})}>Edit</button>}
+        {editing?.id===q.id && <div className="space-y-2 border rounded-lg p-3">
+          <label className="block text-sm">Question<textarea disabled={busy} className="block w-full border rounded p-2 bg-transparent" value={editing.question} onChange={e=>setEditing({...editing,question:e.target.value})}/></label>
+          {editing.options.map((o,i)=><label key={i} className="block text-sm">Option {String.fromCharCode(65+i)}<input disabled={busy} className="block w-full border rounded p-2 bg-transparent" value={o} onChange={e=>setEditing({...editing,options:editing.options.map((v,j)=>j===i?e.target.value:v)})}/></label>)}
+          <label className="block text-sm">Correct answer<select disabled={busy} className="block border rounded p-2 bg-white dark:bg-slate-900" value={editing.correctIndex} onChange={e=>setEditing({...editing,correctIndex:Number(e.target.value)})}>{[0,1,2,3].map(i=><option key={i} value={i}>{String.fromCharCode(65+i)}</option>)}</select></label>
+          <label className="block text-sm">Explanation<textarea disabled={busy} className="block w-full border rounded p-2 bg-transparent" value={editing.explanation} onChange={e=>setEditing({...editing,explanation:e.target.value})}/></label>
+          <label className="block text-sm">PDF page<input disabled={busy} type="number" min={1} max={[15,11,9,21,3][moduleId-1]} className="block border rounded p-2 bg-transparent" value={editing.page} onChange={e=>setEditing({...editing,page:Number(e.target.value)})}/></label>
+          <div className="flex gap-2"><button type="button" disabled={busy} onClick={save} className="bg-[#064E3B] text-white rounded px-3 py-2">Save Draft</button><button type="button" disabled={busy} onClick={()=>setEditing(null)} className="border rounded px-3 py-2">Cancel</button></div>
+        </div>}
+        <div className="flex gap-2">{(q.status==='draft'?['approved','rejected']:q.status==='approved'?['archived']:[]).map(s=><button key={s} type="button" disabled={busy || editing?.id===q.id} onClick={()=>review(q,s as Status)} className="border rounded-lg px-3 py-2 text-sm">{s==='approved'?'Approve':s==='rejected'?'Reject':'Archive'}</button>)}</div>
       </article>)}
     </>}
   </section>;
