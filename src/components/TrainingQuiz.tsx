@@ -38,11 +38,20 @@ interface Props {
   onSubmit: (answers: Record<string, number>, attemptQuestions: readonly TrainingQuestion[]) => void;
 }
 export const TrainingQuiz: React.FC<Props> = ({title, questions: sourceQuestions, onClose, onSubmit}) => {
-  const [questions] = useState(() => randomizeTrainingQuestions(sourceQuestions));
+  const [questions, setQuestions] = useState(() => randomizeTrainingQuestions(sourceQuestions));
   const [position, setPosition] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [review, setReview] = useState(false);
+  const retry = () => {
+    setQuestions(randomizeTrainingQuestions(sourceQuestions));
+    setPosition(0);
+    setAnswers({});
+    setConfirmSubmit(false);
+    setReview(false);
+    setSubmitted(false);
+  };
   const total = questions.length;
   const current = questions[position];
   const answered = questions.filter(q => answers[q.id] !== undefined).length;
@@ -62,7 +71,25 @@ export const TrainingQuiz: React.FC<Props> = ({title, questions: sourceQuestions
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
         {[['Score',result.correct+'/'+result.total],['Correct Answers',result.correct],['Incorrect Answers',result.incorrect]].map(([label,value])=><div key={label} className="rounded-lg border border-slate-200 dark:border-slate-700 p-3"><p className="text-sm text-slate-500 dark:text-slate-400">{label}</p><p className="text-2xl font-bold">{value}</p></div>)}
       </div>
-      <button type="button" onClick={onClose} className="w-full rounded-lg bg-[#064E3B] text-white py-3 font-semibold">Back to Training</button>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onClick={()=>setReview(v=>!v)} aria-expanded={review} className="rounded-lg border border-slate-300 dark:border-slate-600 py-3 font-semibold">{review?'Hide Review':'Review Answers'}</button>
+        <button type="button" onClick={retry} className="rounded-lg bg-[#064E3B] text-white py-3 font-semibold">Retry Quiz</button>
+        <button type="button" onClick={onClose} className="rounded-lg border border-slate-300 dark:border-slate-600 py-3 font-semibold">Back to Training</button>
+      </div>
+      {review && <div className="space-y-3">
+        <h3 className="text-lg font-bold">Answer Review</h3>
+        {questions.map((q,i)=>{
+          const correct = answers[q.id] === q.correctIndex;
+          return <article key={q.id} className="rounded-lg border border-slate-200 dark:border-slate-700 p-4 space-y-2">
+            <p className={'text-sm font-semibold '+(correct?'text-emerald-700 dark:text-emerald-400':'text-rose-700 dark:text-rose-400')}>{correct?'Correct':'Incorrect'}</p>
+            <h4 className="font-semibold">{i+1}. {q.question}</h4>
+            <p className="text-sm">Your answer: {q.options[answers[q.id]] ?? 'Not answered'}</p>
+            <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">Correct answer: {q.options[q.correctIndex]}</p>
+            <p className="text-sm">{q.explanation}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Source: PDF page {q.page}</p>
+          </article>;
+        })}
+      </div>}
     </section>;
   }
   if (!current) return <section className="p-5 rounded-xl border border-slate-200 dark:border-slate-700">
