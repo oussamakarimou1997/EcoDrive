@@ -8,6 +8,7 @@ import {
   Sparkles,
   Sun,
   Moon,
+  GraduationCap,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { PricesSummaryStats } from './PricesPage';
@@ -18,7 +19,8 @@ export type ActiveTab =
   | 'ai-transport-finder'
   | 'branches'
   | 'instructors'
-  | 'branch-info';
+  | 'branch-info'
+  | 'training';
 
 interface HeaderProps {
   activeTab: ActiveTab;
@@ -132,13 +134,16 @@ export const Header: React.FC<HeaderProps> = ({
               <Users className="w-3.5 h-3.5" />
               <span>Instructors</span>
             </button>
+            <button onClick={() => setActiveTab('training')} aria-current={activeTab === 'training' ? 'page' : undefined} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0 text-xs font-semibold ${activeTab === 'training' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-300'}`}>
+              <GraduationCap className="w-3.5 h-3.5" /> Training
+            </button>
           </nav>
 
 
         </div>
 
         {/* Mobile Navigation Bar */}
-        <div className="sm:hidden flex items-center justify-around py-2 border-t border-[#E2E8F0] dark:border-slate-800 text-xs font-medium text-[#64748B] dark:text-slate-400">
+        <div className="sm:hidden flex items-center justify-between overflow-x-auto gap-1 py-2 border-t border-[#E2E8F0] dark:border-slate-800 text-xs font-medium text-[#64748B] dark:text-slate-400">
           <button
             onClick={() => setActiveTab('prices')}
             className={`flex flex-col items-center gap-1 py-1 px-1.5 rounded-lg ${
@@ -204,6 +209,10 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <Users className="w-4 h-4" />
             <span className="text-[10px]">Instructors</span>
+          </button>
+          <button onClick={() => setActiveTab('training')} aria-current={activeTab === 'training' ? 'page' : undefined} className={`flex shrink-0 flex-col items-center gap-1 py-1 px-1.5 rounded-lg ${activeTab === 'training' ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950 font-bold' : ''}`}>
+            <GraduationCap className="w-4 h-4" />
+            <span className="text-[10px]">Training</span>
           </button>
         </div>
       </div>
