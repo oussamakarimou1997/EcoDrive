@@ -19,12 +19,14 @@ export const TrainingQuestionAdmin: React.FC = () => {
   const [notice,setNotice] = useState('');
   const [count,setCount] = useState(10);
   const [refresh,setRefresh] = useState(0);
+  const [reviewFilter,setReviewFilter]=useState<'all'|'supported'|'needs_review'|'pending'>('all');
+  const visibleRows=rows.filter(q=>status!=='draft' || reviewFilter==='all' || (aiReviews[q.id]?.verdict || 'pending')===reviewFilter);
   const [selected,setSelected] = useState<string[]>([]);
   const [batches,setBatches] = useState(1);
   const stop = React.useRef(false);
   const visible = open && auth.isAuthorized;
   useEffect(()=>{
-    setRows([]);setEditing(null);setSelected([]);setAiReviews({});
+    setRows([]);setEditing(null);setSelected([]);setAiReviews({});setReviewFilter('all');
     if (!visible) return;
     const token = auth.getValidToken();
     if (!token) return;
@@ -166,6 +168,7 @@ export const TrainingQuestionAdmin: React.FC = () => {
   };
   const approveSelected = () => {
     if(bulkReviewing || reviewingId || busy || generating || editing || !selected.length || status!=='draft')return;
+    if(selected.some(id=>aiReviews[id]?.verdict!=='supported')){setError('Bulk approval requires Supported reviews. Review flagged or pending questions individually.');return;}
     if(!window.confirm('Approve '+selected.length+' selected questions? Confirm you reviewed their answers and source pages.'))return;
     auth.requireAdminAuthorization('Approve selected training questions',token=>{
       setBusy(true);setError('');setNotice('');
@@ -218,14 +221,19 @@ export const TrainingQuestionAdmin: React.FC = () => {
       {notice && <p role="status" className="text-sm">{notice}</p>}
       {error && <p role="alert" className="text-rose-600">{error}</p>}
       {busy?<p>Loading...</p>:!rows.length?<p>No questions in this category.</p>:<p>{rows.length} questions</p>}
-      {status==='draft' && rows.length>0 && <div className="flex flex-wrap gap-2 items-center"><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onClick={()=>setSelected(rows.map(q=>q.id))} className="border rounded px-3 py-2">Select all drafts</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating} onClick={()=>setSelected([])} className="border rounded px-3 py-2">Clear selection</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length} onClick={approveSelected} className="bg-[#064E3B] text-white rounded px-3 py-2 disabled:opacity-50">Approve selected ({selected.length})</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length} onClick={reviewSelected} className="border rounded px-3 py-2 disabled:opacity-50">AI Review pending ({selected.filter(id=>!aiReviews[id]).length})</button>{bulkReviewing && <button type="button" onClick={()=>{stopReview.current=true;}} className="border rounded px-3 py-2">Stop after current review</button>}</div>}
+      {status==='draft' && rows.length>0 && <div className="flex flex-wrap gap-2 items-center"><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onClick={()=>setSelected(visibleRows.map(q=>q.id))} className="border rounded px-3 py-2">Select all {reviewFilter==='all'?'drafts':'visible'}</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onClick={()=>setSelected(visibleRows.filter(q=>aiReviews[q.id]?.verdict==='supported').map(q=>q.id))} className="border rounded px-3 py-2">Select Supported</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating} onClick={()=>setSelected([])} className="border rounded px-3 py-2">Clear selection</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length || selected.some(id=>aiReviews[id]?.verdict!=='supported')} onClick={approveSelected} className="bg-[#064E3B] text-white rounded px-3 py-2 disabled:opacity-50">Approve selected ({selected.length})</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length} onClick={reviewSelected} className="border rounded px-3 py-2 disabled:opacity-50">AI Review pending ({selected.filter(id=>!aiReviews[id]).length})</button>{bulkReviewing && <button type="button" onClick={()=>{stopReview.current=true;}} className="border rounded px-3 py-2">Stop after current review</button>}</div>}
       {status==='draft' && rows.length>0 && <div className="flex flex-wrap gap-3 text-sm border rounded-lg p-3" role="status">
         <span className="text-emerald-700 dark:text-emerald-400">Supported: {rows.filter(q=>aiReviews[q.id]?.verdict==='supported').length}</span>
         <span className="text-amber-700 dark:text-amber-400">Needs Review: {rows.filter(q=>aiReviews[q.id]?.verdict==='needs_review').length}</span>
         <span>Pending: {rows.filter(q=>!aiReviews[q.id]).length}</span>
         <span className="opacity-70">Saved reviews restored automatically.</span>
       </div>}
-      {rows.map(q=><article key={q.id} className="border rounded-lg p-3 space-y-2">
+      {status==='draft' && rows.length>0 && <label className="flex flex-wrap items-center gap-2 text-sm">AI Review Filter
+        <select value={reviewFilter} disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onChange={e=>{setReviewFilter(e.target.value as typeof reviewFilter);setSelected([]);}} className="border rounded p-2 bg-white dark:bg-slate-900">
+          <option value="all">All</option><option value="supported">Supported</option><option value="needs_review">Needs Review</option><option value="pending">Pending</option>
+        </select><span>{visibleRows.length} shown · Bulk approval requires Supported reviews.</span>
+      </label>}
+      {visibleRows.map(q=><article key={q.id} className="border rounded-lg p-3 space-y-2">
         {q.status==='draft' && <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} checked={selected.includes(q.id)} onChange={e=>setSelected(v=>e.target.checked?[...v,q.id]:v.filter(id=>id!==q.id))}/> Select for review or approval</label>}
         <h4 className="font-semibold">{q.question}</h4>
         {[q.option_a,q.option_b,q.option_c,q.option_d].map((o,i)=><p key={i} className={i===q.correct_index?'text-emerald-700 dark:text-emerald-400 font-semibold':'text-sm'}>{String.fromCharCode(65+i)}. {o}{i===q.correct_index?' (Correct)':''}</p>)}
