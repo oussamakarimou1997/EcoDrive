@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FileText, BookOpen, Download, LockKeyhole, Maximize2, X, ClipboardCheck } from 'lucide-react';
+import { FileText, BookOpen, Download, LockKeyhole, Maximize2, X, ClipboardCheck, GraduationCap, RefreshCw } from 'lucide-react';
 
 import { TrainingQuiz, type TrainingQuestion } from './TrainingQuiz';
 import { TrainingQuestionAdmin } from './TrainingQuestionAdmin';
@@ -55,35 +55,32 @@ export const TrainingPage: React.FC = () => {
   if(quiz)return <TrainingQuiz title={modules[quiz.index].title} questions={quiz.questions} onClose={()=>{setQuiz(null);void refreshReadiness();}} onSubmit={()=>{}} onRetry={()=>loadQuiz(quiz.index)}/>;
   return (
   <section className="space-y-5">
-    <div className="flex items-center justify-between gap-3">
-      <h2 className="text-lg font-bold">Training Materials</h2>
-      <span className="text-xs text-slate-500 dark:text-slate-400">{modules.length} Documents</span>
+    <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#0F172A] rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-4 sm:p-5">
+      <div className="flex items-center gap-3"><div className="w-10 h-10 rounded-lg bg-[#F0FDF4] dark:bg-emerald-950/60 text-[#006B45] dark:text-emerald-400 border border-[#D1FAE5] dark:border-emerald-800/70 flex items-center justify-center"><GraduationCap className="w-5 h-5"/></div><div><h2 className="text-base font-bold text-[#0F172A] dark:text-slate-100">Training Materials</h2><span className="text-xs text-[#64748B] dark:text-slate-400">{modules.length} Documents · {ready.length} Quizzes available</span></div></div>
+      <button type="button" onClick={()=>void refreshReadiness()} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#F0FDF4] dark:bg-emerald-950/60 text-[#006B45] dark:text-emerald-300 border border-[#D1FAE5] dark:border-emerald-800/70 text-xs font-semibold"><RefreshCw className="w-4 h-4"/>Refresh</button>
     </div>
     {!available && <div role="status" className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm text-slate-600 dark:text-slate-300">
       <LockKeyhole className="w-4 h-4 shrink-0" /> Documents are awaiting publication approval.
     </div>}
-    <div className="flex justify-end"><button type="button" onClick={()=>void refreshReadiness()} className="text-xs underline">Refresh quiz availability</button></div>
     {quizError && <p role="alert" className="text-sm text-rose-600">{quizError}</p>}
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
       {modules.map((module, index) => (
-        <article key={module.title} className="flex flex-col gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-5 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-rose-50 dark:bg-rose-950/40 p-3 text-rose-600 dark:text-rose-400"><FileText className="w-6 h-6" /></div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">MODULE {String(index + 1).padStart(2, '0')}<div>PDF · {module.pages} Pages</div></div>
-          </div>
-          <h3 className="font-semibold text-base flex-1">{module.title}</h3>
+        <article key={module.title} className="flex flex-col rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#0F172A] shadow-xs overflow-hidden">
+          <div className="bg-[#064E3B] dark:bg-[#043427] text-white p-4 sm:p-5 flex-1"><div className="flex items-center gap-3 mb-3"><div className="w-10 h-10 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center"><FileText className="w-5 h-5"/></div><div className="text-xs text-emerald-100"><span className="font-bold uppercase tracking-wider">Module {String(index+1).padStart(2, '0')}</span><div>PDF · {module.pages} Pages</div></div></div><h3 className="font-bold text-base text-white tracking-tight">{module.title}</h3></div>
+          <div className="p-4 space-y-4">
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" disabled={!available} onClick={()=>setSelected(index)} className="flex items-center justify-center gap-2 rounded-lg bg-[#064E3B] text-white px-2 py-2 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"><BookOpen className="w-4 h-4" />Read PDF</button>
-            <button type="button" disabled={!available} onClick={()=>window.location.assign(pdfUrl(index)+'?download=1')} className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-2 py-2 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"><Download className="w-4 h-4" />Download</button>
+            <button type="button" disabled={!available} onClick={()=>setSelected(index)} className="flex items-center justify-center gap-2 rounded-lg bg-[#006B45] hover:bg-[#064E3B] transition-colors text-white px-2 py-2 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"><BookOpen className="w-4 h-4" />Read PDF</button>
+            <button type="button" disabled={!available} onClick={()=>window.location.assign(pdfUrl(index)+'?download=1')} className="flex items-center justify-center gap-2 rounded-lg bg-[#F0FDF4] dark:bg-emerald-950/60 text-[#006B45] dark:text-emerald-300 border border-[#D1FAE5] dark:border-emerald-800/70 px-2 py-2 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"><Download className="w-4 h-4" />Download</button>
           </div>
           <div className="border-t border-slate-200 dark:border-slate-700 pt-3 space-y-2">
             <div className="flex flex-wrap justify-between gap-1 text-xs text-slate-500 dark:text-slate-400">
               <span>{index === 4 ? 10 : 20} Questions</span><span>Passing Score: 80%</span>
             </div>
-            <button type="button" disabled={!ready.includes(index+1)||loadingQuiz!==null} onClick={()=>void startQuiz(index)} className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#064E3B] text-white px-3 py-2.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+            <button type="button" disabled={!ready.includes(index+1)||loadingQuiz!==null} onClick={()=>void startQuiz(index)} className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#006B45] hover:bg-[#064E3B] transition-colors text-white px-3 py-2.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
               <ClipboardCheck className="w-4 h-4"/>{loadingQuiz===index?'Loading Quiz...':'Start Quiz'}
             </button>
             <p className="text-center text-xs text-slate-500 dark:text-slate-400">{ready.includes(index+1)?'Ready to start':'Coming soon'}</p>
+          </div>
           </div>
         </article>
       ))}
