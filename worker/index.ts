@@ -706,7 +706,7 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
           const row=source?await env.DB.prepare("SELECT COUNT(*) AS n FROM training_questions WHERE module_id=? AND status='approved' AND source_revision=?").bind(moduleId,source.revision).first<{n:number}>():null;
           return {moduleId,available:(row?.n??0)>=required,required};
         }));
-        return jsonResponse({modules},200,{'Cache-Control':'no-store'});
+        return jsonResponse({modules},200);
       }
       const quizMatch=pathname.match(/^\/api\/training\/quiz\/([1-5])$/);
       if(quizMatch){
@@ -716,7 +716,7 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
         if(!source)return jsonResponse({error:'Quiz not available'},409);
         const rows=await env.DB.prepare("SELECT id,question,option_a,option_b,option_c,option_d,correct_index,explanation,source_page FROM training_questions WHERE module_id=? AND status='approved' AND source_revision=? ORDER BY RANDOM() LIMIT ?").bind(moduleId,source.revision,required).all<{id:string;question:string;option_a:string;option_b:string;option_c:string;option_d:string;correct_index:number;explanation:string;source_page:number}>();
         if(rows.results.length!==required)return jsonResponse({error:'Quiz not available yet'},409);
-        return jsonResponse({questions:rows.results.map(q=>({id:q.id,question:q.question,options:[q.option_a,q.option_b,q.option_c,q.option_d],correctIndex:q.correct_index,explanation:q.explanation,page:q.source_page}))},200,{'Cache-Control':'no-store'});
+        return jsonResponse({questions:rows.results.map(q=>({id:q.id,question:q.question,options:[q.option_a,q.option_b,q.option_c,q.option_d],correctIndex:q.correct_index,explanation:q.explanation,page:q.source_page}))},200);
       }
       const match = pathname.match(/^\/api\/training\/pdf\/([1-5])$/);
       if (!match) return jsonResponse({error:'Not found'},404);
