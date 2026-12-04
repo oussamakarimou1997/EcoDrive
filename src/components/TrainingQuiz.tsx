@@ -35,22 +35,27 @@ interface Props {
   title: string;
   questions: readonly TrainingQuestion[];
   onClose: () => void;
+  onRetry: () => Promise<readonly TrainingQuestion[]>;
   onSubmit: (answers: Record<string, number>, attemptQuestions: readonly TrainingQuestion[]) => void;
 }
-export const TrainingQuiz: React.FC<Props> = ({title, questions: sourceQuestions, onClose, onSubmit}) => {
+export const TrainingQuiz: React.FC<Props> = ({title, questions: sourceQuestions, onClose, onSubmit, onRetry}) => {
   const [questions, setQuestions] = useState(() => randomizeTrainingQuestions(sourceQuestions));
   const [position, setPosition] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [review, setReview] = useState(false);
-  const retry = () => {
-    setQuestions(randomizeTrainingQuestions(sourceQuestions));
-    setPosition(0);
-    setAnswers({});
-    setConfirmSubmit(false);
-    setReview(false);
-    setSubmitted(false);
+  const [retrying,setRetrying]=useState(false);
+  const [retryError,setRetryError]=useState('');
+  const retry = async () => {
+    if(retrying)return;
+    setRetrying(true);setRetryError('');
+    try{
+      const fresh=await onRetry();
+      setQuestions(randomizeTrainingQuestions(fresh));
+      setPosition(0);setAnswers({});setConfirmSubmit(false);setReview(false);setSubmitted(false);
+    }catch(e){setRetryError(e instanceof Error?e.message:'Unable to load a new quiz. Please try again.');}
+    finally{setRetrying(false);}
   };
   const total = questions.length;
   const current = questions[position];
@@ -73,9 +78,10 @@ export const TrainingQuiz: React.FC<Props> = ({title, questions: sourceQuestions
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <button type="button" onClick={()=>setReview(v=>!v)} aria-expanded={review} className="rounded-lg border border-slate-300 dark:border-slate-600 py-3 font-semibold">{review?'Hide Review':'Review Answers'}</button>
-        <button type="button" onClick={retry} className="rounded-lg bg-[#064E3B] text-white py-3 font-semibold">Retry Quiz</button>
-        <button type="button" onClick={onClose} className="rounded-lg border border-slate-300 dark:border-slate-600 py-3 font-semibold">Back to Training</button>
+        <button type="button" disabled={retrying} onClick={()=>void retry()} className="rounded-lg bg-[#064E3B] text-white py-3 font-semibold disabled:opacity-50">{retrying?'Loading new quiz...':'Retry Quiz'}</button>
+        <button type="button" disabled={retrying} onClick={onClose} className="rounded-lg border border-slate-300 dark:border-slate-600 py-3 font-semibold">Back to Training</button>
       </div>
+      {retryError && <p role="alert" className="text-sm text-rose-600">{retryError}</p>}
       {review && <div className="space-y-3">
         <h3 className="text-lg font-bold">Answer Review</h3>
         {questions.map((q,i)=>{
