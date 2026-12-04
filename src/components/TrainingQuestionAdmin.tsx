@@ -23,12 +23,36 @@ export const TrainingQuestionAdmin: React.FC = () => {
   const isDuplicate=(id:string)=>aiReviews[id]?.verdict==='needs_review' && aiReviews[id].duplicateIds.length>0;
   const isContentReview=(id:string)=>aiReviews[id]?.verdict==='needs_review' && !aiReviews[id].duplicateIds.length;
   const visibleRows=rows.filter(q=>status!=='draft' || reviewFilter==='all' || (reviewFilter==='duplicates'?isDuplicate(q.id):reviewFilter==='content_review'?isContentReview(q.id):(aiReviews[q.id]?.verdict || 'pending')===reviewFilter));
+  const [groupFocus,setGroupFocus]=useState<string|null>(null);
+  const duplicateGroups=React.useMemo(()=>{
+    const byId=new Map(rows.map(q=>[q.id,q]));
+    const edges=new Map<string,Set<string>>();
+    for(const q of rows){
+      for(const peer of aiReviews[q.id]?.duplicateIds || []){
+        if(peer===q.id || !byId.has(peer))continue;
+        if(!edges.has(q.id))edges.set(q.id,new Set());
+        if(!edges.has(peer))edges.set(peer,new Set());
+        edges.get(q.id)!.add(peer);edges.get(peer)!.add(q.id);
+      }
+    }
+    const seen=new Set<string>();const groups:Row[][]=[];
+    for(const id of edges.keys()){
+      if(seen.has(id))continue;
+      const stack=[id];const group:Row[]=[];seen.add(id);
+      while(stack.length){const next=stack.pop()!;group.push(byId.get(next)!);for(const peer of edges.get(next)||[]){if(!seen.has(peer)){seen.add(peer);stack.push(peer);}}}
+      group.sort((a,b)=>Number(aiReviews[b.id]?.verdict==='supported')-Number(aiReviews[a.id]?.verdict==='supported') || a.question.length-b.question.length || a.id.localeCompare(b.id));
+      groups.push(group);
+    }
+    return groups.sort((a,b)=>b.length-a.length || a[0].id.localeCompare(b[0].id));
+  },[rows,aiReviews]);
+  const focusedGroup=duplicateGroups.find(g=>g[0].id===groupFocus);
+  const displayedRows=focusedGroup && status==='draft'?focusedGroup:visibleRows;
   const [selected,setSelected] = useState<string[]>([]);
   const [batches,setBatches] = useState(1);
   const stop = React.useRef(false);
   const visible = open && auth.isAuthorized;
   useEffect(()=>{
-    setRows([]);setEditing(null);setSelected([]);setAiReviews({});setReviewFilter('all');
+    setRows([]);setEditing(null);setSelected([]);setAiReviews({});setReviewFilter('all');setGroupFocus(null);
     if (!visible) return;
     const token = auth.getValidToken();
     if (!token) return;
@@ -223,7 +247,7 @@ export const TrainingQuestionAdmin: React.FC = () => {
       {notice && <p role="status" className="text-sm">{notice}</p>}
       {error && <p role="alert" className="text-rose-600">{error}</p>}
       {busy?<p>Loading...</p>:!rows.length?<p>No questions in this category.</p>:<p>{rows.length} questions</p>}
-      {status==='draft' && rows.length>0 && <div className="flex flex-wrap gap-2 items-center"><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onClick={()=>setSelected(visibleRows.map(q=>q.id))} className="border rounded px-3 py-2">Select all {reviewFilter==='all'?'drafts':'visible'}</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onClick={()=>setSelected(visibleRows.filter(q=>aiReviews[q.id]?.verdict==='supported').map(q=>q.id))} className="border rounded px-3 py-2">Select Supported</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating} onClick={()=>setSelected([])} className="border rounded px-3 py-2">Clear selection</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length || selected.some(id=>aiReviews[id]?.verdict!=='supported')} onClick={approveSelected} className="bg-[#064E3B] text-white rounded px-3 py-2 disabled:opacity-50">Approve selected ({selected.length})</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length} onClick={reviewSelected} className="border rounded px-3 py-2 disabled:opacity-50">AI Review pending ({selected.filter(id=>!aiReviews[id]).length})</button>{bulkReviewing && <button type="button" onClick={()=>{stopReview.current=true;}} className="border rounded px-3 py-2">Stop after current review</button>}</div>}
+      {status==='draft' && rows.length>0 && <div className="flex flex-wrap gap-2 items-center"><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onClick={()=>setSelected(displayedRows.map(q=>q.id))} className="border rounded px-3 py-2">Select all {reviewFilter==='all' && !focusedGroup?'drafts':'visible'}</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onClick={()=>setSelected(displayedRows.filter(q=>aiReviews[q.id]?.verdict==='supported').map(q=>q.id))} className="border rounded px-3 py-2">Select Supported</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating} onClick={()=>setSelected([])} className="border rounded px-3 py-2">Clear selection</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length || selected.some(id=>aiReviews[id]?.verdict!=='supported')} onClick={approveSelected} className="bg-[#064E3B] text-white rounded px-3 py-2 disabled:opacity-50">Approve selected ({selected.length})</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length} onClick={reviewSelected} className="border rounded px-3 py-2 disabled:opacity-50">AI Review pending ({selected.filter(id=>!aiReviews[id]).length})</button>{bulkReviewing && <button type="button" onClick={()=>{stopReview.current=true;}} className="border rounded px-3 py-2">Stop after current review</button>}</div>}
       {status==='draft' && rows.length>0 && <div className="flex flex-wrap gap-3 text-sm border rounded-lg p-3" role="status">
         <span className="text-emerald-700 dark:text-emerald-400">Supported: {rows.filter(q=>aiReviews[q.id]?.verdict==='supported').length}</span>
         <span className="text-amber-700 dark:text-amber-400">Needs Review: {rows.filter(q=>aiReviews[q.id]?.verdict==='needs_review').length}</span>
@@ -233,12 +257,22 @@ export const TrainingQuestionAdmin: React.FC = () => {
         <span className="opacity-70">Saved reviews restored automatically.</span>
       </div>}
       {status==='draft' && rows.length>0 && <label className="flex flex-wrap items-center gap-2 text-sm">AI Review Filter
-        <select value={reviewFilter} disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onChange={e=>{setReviewFilter(e.target.value as typeof reviewFilter);setSelected([]);}} className="border rounded p-2 bg-white dark:bg-slate-900">
+        <select value={reviewFilter} disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onChange={e=>{setReviewFilter(e.target.value as typeof reviewFilter);setGroupFocus(null);setSelected([]);}} className="border rounded p-2 bg-white dark:bg-slate-900">
           <option value="all">All</option><option value="supported">Supported</option><option value="needs_review">Needs Review</option><option value="pending">Pending</option><option value="duplicates">Possible Duplicates</option><option value="content_review">Other Review Issues</option>
-        </select><span>{visibleRows.length} shown · Bulk approval requires Supported reviews.</span>
+        </select><span>{displayedRows.length} shown · Bulk approval requires Supported reviews.</span>
       </label>}
-      {visibleRows.map(q=><article key={q.id} className="border rounded-lg p-3 space-y-2">
+      {status==='draft' && duplicateGroups.length>0 && <details open={groupFocus!==null} className="border rounded-lg p-3 space-y-3">
+        <summary className="cursor-pointer font-semibold">Smart Duplicate Groups · {duplicateGroups.length} groups · {duplicateGroups.reduce((n,g)=>n+g.length,0)} linked drafts</summary>
+        <p className="text-xs">Suggestions only. Indirect links may connect different facts. Suggested keeper prefers Supported, then shorter wording; verify all answers and PDF pages. Links to questions outside the current draft list are not grouped.</p>
+        <div className="flex flex-wrap gap-2">
+          {duplicateGroups.map((g,i)=><button key={g[0].id} type="button" disabled={busy || generating || bulkReviewing || !!reviewingId || !!editing} onClick={()=>{setGroupFocus(g[0].id);setSelected([]);}} className={'border rounded px-3 py-2 text-sm '+(groupFocus===g[0].id?'border-emerald-500 font-semibold':'')}>Group {i+1} ({g.length})</button>)}
+          {groupFocus!==null && <button type="button" disabled={busy || generating || bulkReviewing || !!reviewingId || !!editing} onClick={()=>{setGroupFocus(null);setSelected([]);}} className="border rounded px-3 py-2 text-sm">Exit group</button>}
+        </div>
+        {focusedGroup && <p className="text-sm">Suggested keeper: {focusedGroup[0].question} · Compare all {focusedGroup.length} questions below before deciding.</p>}
+      </details>}
+      {displayedRows.map(q=><article key={q.id} className="border rounded-lg p-3 space-y-2">
         {q.status==='draft' && <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} checked={selected.includes(q.id)} onChange={e=>setSelected(v=>e.target.checked?[...v,q.id]:v.filter(id=>id!==q.id))}/> Select for review or approval</label>}
+        {focusedGroup && <p className="text-xs font-semibold">{q.id===focusedGroup[0].id?'Suggested keeper — verify source':'Possible repetition — compare before rejecting'}</p>}
         <h4 className="font-semibold">{q.question}</h4>
         {[q.option_a,q.option_b,q.option_c,q.option_d].map((o,i)=><p key={i} className={i===q.correct_index?'text-emerald-700 dark:text-emerald-400 font-semibold':'text-sm'}>{String.fromCharCode(65+i)}. {o}{i===q.correct_index?' (Correct)':''}</p>)}
         <p className="text-sm">{q.explanation}</p><p className="text-xs">PDF page {q.source_page} · Revision {q.source_revision}</p>
