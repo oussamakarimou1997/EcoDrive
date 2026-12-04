@@ -126,12 +126,14 @@ export const TrainingQuestionAdmin: React.FC = () => {
             setAiReviews(prev=>{const next={...prev};delete next[id];return next;});
             let lastError='Review failed';
             let completed=false;
-            for(let attempt=1;attempt<=2;attempt++){
+            for(let attempt=1;attempt<=4 && !stopReview.current;attempt++){
+              const currentToken=auth.getValidToken();
+              if(!currentToken){lastError='Admin session expired.';break;}
               const controller=new AbortController();
               const timeout=setTimeout(()=>controller.abort(),65000);
               let retryable=true;
               try{
-                const r=await fetch('/api/admin/training/review',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id}),signal:controller.signal});
+                const r=await fetch('/api/admin/training/review',{method:'POST',headers:{Authorization:'Bearer '+currentToken,'Content-Type':'application/json'},body:JSON.stringify({id}),signal:controller.signal});
                 const data=await r.json().catch(()=>({}));
                 if(!r.ok){retryable=r.status===429 || r.status>=500;throw new Error((data.error || 'Review failed')+' (HTTP '+r.status+')');}
                 if(!['supported','needs_review'].includes(data.verdict) || typeof data.reason!=='string' || !Array.isArray(data.duplicateIds))throw new Error('Invalid AI review response');
@@ -140,11 +142,15 @@ export const TrainingQuestionAdmin: React.FC = () => {
                 completed=true;break;
               }catch(e){lastError=e instanceof Error?e.message:'Review failed';}
               finally{clearTimeout(timeout);}
-              if(!retryable || stopReview.current || attempt===2)break;
-              setNotice('Retrying AI review '+(attempted+1)+'/'+ids.length+' after a temporary failure...');
-              await new Promise(resolve=>setTimeout(resolve,3000));
+              if(!retryable || stopReview.current || attempt===4)break;
+              const delay=[10,30,60][attempt-1];
+              for(let remaining=delay;remaining>0 && !stopReview.current;remaining--){
+                setNotice('AI review '+(attempted+1)+'/'+ids.length+' · temporary failure · retry in '+remaining+'s (attempt '+(attempt+1)+'/4)');
+                await new Promise(resolve=>setTimeout(resolve,1000));
+              }
               if(stopReview.current)break;
             }
+            if(!completed && stopReview.current)break;
             if(!completed){failed++;failures.push('Question '+(attempted+1)+': '+lastError);}
             attempted++;
             if(failed>=3)break;
