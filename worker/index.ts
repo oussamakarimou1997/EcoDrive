@@ -663,7 +663,8 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
         const status = url.searchParams.get('status') || 'draft';
         if (!Number.isInteger(moduleId) || moduleId < 1 || moduleId > 5 || !['draft','approved','rejected','archived'].includes(status)) return jsonResponse({error:'Invalid filter'},400);
         const rows = await env.DB.prepare('SELECT q.*,r.verdict AS ai_verdict,r.reason AS ai_reason,r.duplicate_ids AS ai_duplicate_ids,r.reviewed_at AS ai_reviewed_at FROM training_questions q LEFT JOIN training_ai_reviews r ON r.question_id=q.id WHERE q.module_id=? AND q.status=? ORDER BY q.created_at DESC,q.id LIMIT 500').bind(moduleId,status).all();
-        return jsonResponse({questions:rows.results});
+        const source = getReviewedTrainingSource(moduleId);
+        return jsonResponse({questions:rows.results.map(q=>({...q,source_evidence:source && q.source_revision===source.revision ? source.pages.find(p=>p.page===q.source_page)?.text ?? null : null}))});
       }
       if (method === 'PUT') {
         const body = await readJsonBody<{id:string;draft:unknown}>(request);
