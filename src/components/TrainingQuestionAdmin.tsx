@@ -24,6 +24,8 @@ export const TrainingQuestionAdmin: React.FC = () => {
   const isContentReview=(id:string)=>aiReviews[id]?.verdict==='needs_review' && !aiReviews[id].duplicateIds.length;
   const visibleRows=rows.filter(q=>status!=='draft' || reviewFilter==='all' || (reviewFilter==='duplicates'?isDuplicate(q.id):reviewFilter==='content_review'?isContentReview(q.id):(aiReviews[q.id]?.verdict || 'pending')===reviewFilter));
   const [groupFocus,setGroupFocus]=useState<string|null>(null);
+  const [groupKeeper,setGroupKeeper]=useState('');
+  const [groupReject,setGroupReject]=useState<string[]>([]);
   const duplicateGroups=React.useMemo(()=>{
     const byId=new Map(rows.map(q=>[q.id,q]));
     const edges=new Map<string,Set<string>>();
@@ -192,6 +194,28 @@ export const TrainingQuestionAdmin: React.FC = () => {
       })();
     });
   };
+  const resolveGroup = () => {
+    if(!focusedGroup || status!=='draft' || busy || generating || bulkReviewing || reviewingId || editing)return;
+    const keeper=focusedGroup.find(q=>q.id===groupKeeper);
+    const rejected=focusedGroup.filter(q=>q.id!==groupKeeper && groupReject.includes(q.id));
+    if(!keeper || !rejected.length)return;
+    if(!window.confirm('Approve the chosen keeper and reject '+rejected.length+' selected repetitions? Confirm you checked the source PDF and each selected question tests the same fact. Unselected drafts remain unchanged.'))return;
+    auth.requireAdminAuthorization('Resolve duplicate group',token=>{
+      setBusy(true);setError('');setNotice('');
+      void (async()=>{
+        let approved=false,removed=0;
+        const patch=async(id:string,next:Status)=>{
+          const r=await fetch('/api/admin/training/questions',{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id,status:next,expectedStatus:'draft'})});
+          if(!r.ok)throw new Error('Group resolution stopped ('+r.status+'). Refresh and check remaining drafts.');
+        };
+        try{
+          await patch(keeper.id,'approved');approved=true;
+          for(const q of rejected){await patch(q.id,'rejected');removed++;}
+        }catch(e){setError(e instanceof Error?e.message:'Group resolution failed');}
+        finally{setNotice('Group resolution: '+(approved?'keeper approved':'keeper not confirmed')+'; '+removed+'/'+rejected.length+' repetitions rejected.');setBusy(false);setRefresh(v=>v+1);}
+      })();
+    });
+  };
   const approveSelected = () => {
     if(bulkReviewing || reviewingId || busy || generating || editing || !selected.length || status!=='draft')return;
     if(selected.some(id=>aiReviews[id]?.verdict!=='supported')){setError('Bulk approval requires Supported reviews. Review flagged or pending questions individually.');return;}
@@ -265,10 +289,16 @@ export const TrainingQuestionAdmin: React.FC = () => {
         <summary className="cursor-pointer font-semibold">Smart Duplicate Groups · {duplicateGroups.length} groups · {duplicateGroups.reduce((n,g)=>n+g.length,0)} linked drafts</summary>
         <p className="text-xs">Suggestions only. Indirect links may connect different facts. Suggested keeper prefers Supported, then shorter wording; verify all answers and PDF pages. Links to questions outside the current draft list are not grouped.</p>
         <div className="flex flex-wrap gap-2">
-          {duplicateGroups.map((g,i)=><button key={g[0].id} type="button" disabled={busy || generating || bulkReviewing || !!reviewingId || !!editing} onClick={()=>{setGroupFocus(g[0].id);setSelected([]);}} className={'border rounded px-3 py-2 text-sm '+(groupFocus===g[0].id?'border-emerald-500 font-semibold':'')}>Group {i+1} ({g.length})</button>)}
+          {duplicateGroups.map((g,i)=><button key={g[0].id} type="button" disabled={busy || generating || bulkReviewing || !!reviewingId || !!editing} onClick={()=>{setGroupFocus(g[0].id);setGroupKeeper(g[0].id);setGroupReject([]);setSelected([]);}} className={'border rounded px-3 py-2 text-sm '+(groupFocus===g[0].id?'border-emerald-500 font-semibold':'')}>Group {i+1} ({g.length})</button>)}
           {groupFocus!==null && <button type="button" disabled={busy || generating || bulkReviewing || !!reviewingId || !!editing} onClick={()=>{setGroupFocus(null);setSelected([]);}} className="border rounded px-3 py-2 text-sm">Exit group</button>}
         </div>
-        {focusedGroup && <p className="text-sm">Suggested keeper: {focusedGroup[0].question} · Compare all {focusedGroup.length} questions below before deciding.</p>}
+        {focusedGroup && <div className="space-y-2">
+          <p className="text-sm">Suggested keeper: {focusedGroup[0].question} · Compare all {focusedGroup.length} questions below before deciding.</p>
+          <label className="block text-sm">Choose keeper<select className="block w-full border rounded p-2 bg-white dark:bg-slate-900" disabled={busy || generating || bulkReviewing || !!reviewingId || !!editing} value={groupKeeper} onChange={e=>{setGroupKeeper(e.target.value);setGroupReject([]);}}>{focusedGroup.map(q=><option key={q.id} value={q.id}>{q.question}</option>)}</select></label>
+          <p className="text-xs">Select only confirmed repetitions below. Nothing is rejected automatically.</p>
+          {focusedGroup.filter(q=>q.id!==groupKeeper).map(q=><label key={q.id} className="flex gap-2 items-start text-sm"><input type="checkbox" disabled={busy || generating || bulkReviewing || !!reviewingId || !!editing} checked={groupReject.includes(q.id)} onChange={e=>setGroupReject(v=>e.target.checked?[...v,q.id]:v.filter(id=>id!==q.id))}/>{q.question}</label>)}
+          <button type="button" disabled={busy || generating || bulkReviewing || !!reviewingId || !!editing || !groupReject.length || !focusedGroup.some(q=>q.id===groupKeeper)} onClick={resolveGroup} className="border rounded px-3 py-2 text-sm disabled:opacity-50">Approve keeper &amp; reject selected ({groupReject.length})</button>
+        </div>}
       </details>}
       {displayedRows.map(q=><article key={q.id} className="border rounded-lg p-3 space-y-2">
         {q.status==='draft' && <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} checked={selected.includes(q.id)} onChange={e=>setSelected(v=>e.target.checked?[...v,q.id]:v.filter(id=>id!==q.id))}/> Select for review or approval</label>}
