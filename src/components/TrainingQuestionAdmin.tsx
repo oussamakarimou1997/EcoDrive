@@ -1,7 +1,7 @@
 import React, {useState, useEffect} from 'react';
 import {useAdminAuth} from '../context/AdminAuthContext';
 type Status = 'draft'|'approved'|'rejected'|'archived';
-interface Row {id:string; question:string; option_a:string; option_b:string; option_c:string; option_d:string; correct_index:number; explanation:string; source_page:number; source_revision:string; status:Status}
+interface Row {id:string; question:string; option_a:string; option_b:string; option_c:string; option_d:string; correct_index:number; explanation:string; source_page:number; source_revision:string; status:Status; ai_verdict?:'supported'|'needs_review'|null; ai_reason?:string|null; ai_duplicate_ids?:string|null; ai_reviewed_at?:string|null}
 export const TrainingQuestionAdmin: React.FC = () => {
   const auth = useAdminAuth();
   const [open,setOpen] = useState(false);
@@ -32,7 +32,20 @@ export const TrainingQuestionAdmin: React.FC = () => {
     setBusy(true);
     fetch('/api/admin/training/questions?module='+moduleId+'&status='+status,{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal})
       .then(async r=>{if(!r.ok) throw new Error('Unable to load questions ('+r.status+').');return r.json();})
-      .then(data=>{if(!controller.signal.aborted)setRows(data.questions);})
+      .then(data=>{
+        if(controller.signal.aborted)return;
+        const loaded:Row[]=data.questions;
+        const restored:Record<string,{verdict:'supported'|'needs_review';reason:string;duplicateIds:string[]}>={};
+        for(const q of loaded){
+          if((q.ai_verdict!=='supported' && q.ai_verdict!=='needs_review') || typeof q.ai_reason!=='string')continue;
+          try{
+            const ids:unknown=JSON.parse(q.ai_duplicate_ids || '[]');
+            if(!Array.isArray(ids) || !ids.every(id=>typeof id==='string'))continue;
+            restored[q.id]={verdict:q.ai_verdict,reason:q.ai_reason,duplicateIds:ids};
+          }catch{ /* Invalid saved review: leave pending. */ }
+        }
+        setRows(loaded);setAiReviews(restored);
+      })
       .catch(e=>{if(!controller.signal.aborted)setError(e.message);})
       .finally(()=>{if(!controller.signal.aborted)setBusy(false);});
     return ()=>controller.abort();
@@ -200,6 +213,12 @@ export const TrainingQuestionAdmin: React.FC = () => {
       {error && <p role="alert" className="text-rose-600">{error}</p>}
       {busy?<p>Loading...</p>:!rows.length?<p>No questions in this category.</p>:<p>{rows.length} questions</p>}
       {status==='draft' && rows.length>0 && <div className="flex flex-wrap gap-2 items-center"><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onClick={()=>setSelected(rows.map(q=>q.id))} className="border rounded px-3 py-2">Select all drafts</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating} onClick={()=>setSelected([])} className="border rounded px-3 py-2">Clear selection</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length} onClick={approveSelected} className="bg-[#064E3B] text-white rounded px-3 py-2 disabled:opacity-50">Approve selected ({selected.length})</button><button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing || !selected.length} onClick={reviewSelected} className="border rounded px-3 py-2 disabled:opacity-50">AI Review pending ({selected.filter(id=>!aiReviews[id]).length})</button>{bulkReviewing && <button type="button" onClick={()=>{stopReview.current=true;}} className="border rounded px-3 py-2">Stop after current review</button>}</div>}
+      {status==='draft' && rows.length>0 && <div className="flex flex-wrap gap-3 text-sm border rounded-lg p-3" role="status">
+        <span className="text-emerald-700 dark:text-emerald-400">Supported: {rows.filter(q=>aiReviews[q.id]?.verdict==='supported').length}</span>
+        <span className="text-amber-700 dark:text-amber-400">Needs Review: {rows.filter(q=>aiReviews[q.id]?.verdict==='needs_review').length}</span>
+        <span>Pending: {rows.filter(q=>!aiReviews[q.id]).length}</span>
+        <span className="opacity-70">Saved reviews restored automatically.</span>
+      </div>}
       {rows.map(q=><article key={q.id} className="border rounded-lg p-3 space-y-2">
         {q.status==='draft' && <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} checked={selected.includes(q.id)} onChange={e=>setSelected(v=>e.target.checked?[...v,q.id]:v.filter(id=>id!==q.id))}/> Select for review or approval</label>}
         <h4 className="font-semibold">{q.question}</h4>
@@ -212,7 +231,7 @@ export const TrainingQuestionAdmin: React.FC = () => {
           <p className={aiReviews[q.id].verdict==='supported'?'font-semibold text-emerald-700 dark:text-emerald-400':'font-semibold text-amber-700 dark:text-amber-400'}>{aiReviews[q.id].verdict==='supported'?'AI: Supported':'AI: Needs Review'}</p>
           <p className="text-sm">{aiReviews[q.id].reason}</p>
           {aiReviews[q.id].duplicateIds.length>0 && <div className="text-sm"><p>Possible similar questions:</p><ul className="list-disc pl-5">{aiReviews[q.id].duplicateIds.map(id=><li key={id}>{rows.find(r=>r.id===id)?.question || 'Question ID: '+id+' (may be in another status)'}</li>)}</ul></div>}
-          <p className="text-xs opacity-80">Advisory only. Check the source PDF before approval. Review results are temporary.</p>
+          <p className="text-xs opacity-80">Saved in database. Advisory only; check the source PDF before approval. Editing a question invalidates its review.</p>
         </div>}
         {editing?.id===q.id && <div className="space-y-2 border rounded-lg p-3">
           <label className="block text-sm">Question<textarea disabled={bulkReviewing || !!reviewingId || busy || generating} className="block w-full border rounded p-2 bg-transparent" value={editing.question} onChange={e=>setEditing({...editing,question:e.target.value})}/></label>
