@@ -699,6 +699,25 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
       const files = ['Training Module - 1 v.1.pdf','Training Module - 2 v.1.pdf','Training Module - 3 v.1.pdf','Training Module - 4 v.1.pdf','RTA Test Booking Errors.pdf'];
       if (pathname === '/api/training/status') return jsonResponse({available: env.TRAINING_PUBLIC_APPROVED === 'true' && !!env.TRAINING_PDFS});
       if (env.TRAINING_PUBLIC_APPROVED !== 'true' || !env.TRAINING_PDFS) return jsonResponse({error:'Documents not available for public access'},403);
+      if(pathname==='/api/training/quiz-status'){
+        const modules=await Promise.all([1,2,3,4,5].map(async moduleId=>{
+          const source=getReviewedTrainingSource(moduleId);
+          const required=moduleId===5?10:20;
+          const row=source?await env.DB.prepare("SELECT COUNT(*) AS n FROM training_questions WHERE module_id=? AND status='approved' AND source_revision=?").bind(moduleId,source.revision).first<{n:number}>():null;
+          return {moduleId,available:(row?.n??0)>=required,required};
+        }));
+        return jsonResponse({modules},200,{'Cache-Control':'no-store'});
+      }
+      const quizMatch=pathname.match(/^\/api\/training\/quiz\/([1-5])$/);
+      if(quizMatch){
+        const moduleId=Number(quizMatch[1]);
+        const required=moduleId===5?10:20;
+        const source=getReviewedTrainingSource(moduleId);
+        if(!source)return jsonResponse({error:'Quiz not available'},409);
+        const rows=await env.DB.prepare("SELECT id,question,option_a,option_b,option_c,option_d,correct_index,explanation,source_page FROM training_questions WHERE module_id=? AND status='approved' AND source_revision=? ORDER BY RANDOM() LIMIT ?").bind(moduleId,source.revision,required).all<{id:string;question:string;option_a:string;option_b:string;option_c:string;option_d:string;correct_index:number;explanation:string;source_page:number}>();
+        if(rows.results.length!==required)return jsonResponse({error:'Quiz not available yet'},409);
+        return jsonResponse({questions:rows.results.map(q=>({id:q.id,question:q.question,options:[q.option_a,q.option_b,q.option_c,q.option_d],correctIndex:q.correct_index,explanation:q.explanation,page:q.source_page}))},200,{'Cache-Control':'no-store'});
+      }
       const match = pathname.match(/^\/api\/training\/pdf\/([1-5])$/);
       if (!match) return jsonResponse({error:'Not found'},404);
       const key = files[Number(match[1])-1];
