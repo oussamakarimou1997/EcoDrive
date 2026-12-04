@@ -1,7 +1,7 @@
 import React, {useState, useEffect} from 'react';
 import {useAdminAuth} from '../context/AdminAuthContext';
 type Status = 'draft'|'approved'|'rejected'|'archived';
-interface Row {id:string; question:string; option_a:string; option_b:string; option_c:string; option_d:string; correct_index:number; explanation:string; source_page:number; source_revision:string; status:Status; ai_verdict?:'supported'|'needs_review'|null; ai_reason?:string|null; ai_duplicate_ids?:string|null; ai_reviewed_at?:string|null}
+interface Row {source_evidence?:string|null; id:string; question:string; option_a:string; option_b:string; option_c:string; option_d:string; correct_index:number; explanation:string; source_page:number; source_revision:string; status:Status; ai_verdict?:'supported'|'needs_review'|null; ai_reason?:string|null; ai_duplicate_ids?:string|null; ai_reviewed_at?:string|null}
 export const TrainingQuestionAdmin: React.FC = () => {
   const auth = useAdminAuth();
   const [open,setOpen] = useState(false);
@@ -306,6 +306,10 @@ export const TrainingQuestionAdmin: React.FC = () => {
         <h4 className="font-semibold">{q.question}</h4>
         {[q.option_a,q.option_b,q.option_c,q.option_d].map((o,i)=><p key={i} className={i===q.correct_index?'text-emerald-700 dark:text-emerald-400 font-semibold':'text-sm'}>{String.fromCharCode(65+i)}. {o}{i===q.correct_index?' (Correct)':''}</p>)}
         <p className="text-sm">{q.explanation}</p><p className="text-xs">PDF page {q.source_page} · Revision {q.source_revision}</p>
+        <details className="rounded-lg border border-slate-300 dark:border-slate-600 p-3">
+          <summary className="cursor-pointer font-semibold text-sm">Source Evidence · PDF page {q.source_page}</summary>
+          {q.source_evidence ? <><p className="text-xs mt-2 opacity-80">Reviewed educational text for this page, not necessarily a verbatim PDF transcription. Compare the correct answer above with this material.</p><p className="text-sm whitespace-pre-wrap mt-2">{q.source_evidence}</p></> : <p className="text-sm mt-2">Matching reviewed source text unavailable. Open the original PDF to verify.</p>}
+        </details>
         <a className="underline text-sm" target="_blank" rel="noopener noreferrer" href={'/api/training/pdf/'+moduleId+'#page='+q.source_page}>Check source PDF</a>
         {q.status==='draft' && <button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating} className="border rounded-lg px-3 py-2 text-sm" onClick={()=>setEditing({id:q.id,question:q.question,options:[q.option_a,q.option_b,q.option_c,q.option_d],correctIndex:q.correct_index,explanation:q.explanation,page:q.source_page})}>Edit</button>}
         {q.status==='draft' && <button type="button" disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onClick={()=>runAiReview(q)} className="border rounded-lg px-3 py-2 text-sm disabled:opacity-50">{reviewingId===q.id?'Reviewing...':'AI Review'}</button>}
