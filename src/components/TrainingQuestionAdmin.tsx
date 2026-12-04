@@ -19,8 +19,10 @@ export const TrainingQuestionAdmin: React.FC = () => {
   const [notice,setNotice] = useState('');
   const [count,setCount] = useState(10);
   const [refresh,setRefresh] = useState(0);
-  const [reviewFilter,setReviewFilter]=useState<'all'|'supported'|'needs_review'|'pending'>('all');
-  const visibleRows=rows.filter(q=>status!=='draft' || reviewFilter==='all' || (aiReviews[q.id]?.verdict || 'pending')===reviewFilter);
+  const [reviewFilter,setReviewFilter]=useState<'all'|'supported'|'needs_review'|'pending'|'duplicates'|'content_review'>('all');
+  const isDuplicate=(id:string)=>aiReviews[id]?.verdict==='needs_review' && aiReviews[id].duplicateIds.length>0;
+  const isContentReview=(id:string)=>aiReviews[id]?.verdict==='needs_review' && !aiReviews[id].duplicateIds.length;
+  const visibleRows=rows.filter(q=>status!=='draft' || reviewFilter==='all' || (reviewFilter==='duplicates'?isDuplicate(q.id):reviewFilter==='content_review'?isContentReview(q.id):(aiReviews[q.id]?.verdict || 'pending')===reviewFilter));
   const [selected,setSelected] = useState<string[]>([]);
   const [batches,setBatches] = useState(1);
   const stop = React.useRef(false);
@@ -226,11 +228,13 @@ export const TrainingQuestionAdmin: React.FC = () => {
         <span className="text-emerald-700 dark:text-emerald-400">Supported: {rows.filter(q=>aiReviews[q.id]?.verdict==='supported').length}</span>
         <span className="text-amber-700 dark:text-amber-400">Needs Review: {rows.filter(q=>aiReviews[q.id]?.verdict==='needs_review').length}</span>
         <span>Pending: {rows.filter(q=>!aiReviews[q.id]).length}</span>
+        <span>Possible Duplicates: {rows.filter(q=>isDuplicate(q.id)).length}</span>
+        <span>Other Review Issues: {rows.filter(q=>isContentReview(q.id)).length}</span>
         <span className="opacity-70">Saved reviews restored automatically.</span>
       </div>}
       {status==='draft' && rows.length>0 && <label className="flex flex-wrap items-center gap-2 text-sm">AI Review Filter
         <select value={reviewFilter} disabled={bulkReviewing || !!reviewingId || busy || generating || !!editing} onChange={e=>{setReviewFilter(e.target.value as typeof reviewFilter);setSelected([]);}} className="border rounded p-2 bg-white dark:bg-slate-900">
-          <option value="all">All</option><option value="supported">Supported</option><option value="needs_review">Needs Review</option><option value="pending">Pending</option>
+          <option value="all">All</option><option value="supported">Supported</option><option value="needs_review">Needs Review</option><option value="pending">Pending</option><option value="duplicates">Possible Duplicates</option><option value="content_review">Other Review Issues</option>
         </select><span>{visibleRows.length} shown · Bulk approval requires Supported reviews.</span>
       </label>}
       {visibleRows.map(q=><article key={q.id} className="border rounded-lg p-3 space-y-2">
@@ -244,7 +248,7 @@ export const TrainingQuestionAdmin: React.FC = () => {
         {aiReviews[q.id] && <div role="status" className="rounded-lg border border-slate-300 dark:border-slate-600 p-3 space-y-1">
           <p className={aiReviews[q.id].verdict==='supported'?'font-semibold text-emerald-700 dark:text-emerald-400':'font-semibold text-amber-700 dark:text-amber-400'}>{aiReviews[q.id].verdict==='supported'?'AI: Supported':'AI: Needs Review'}</p>
           <p className="text-sm">{aiReviews[q.id].reason}</p>
-          {aiReviews[q.id].duplicateIds.length>0 && <div className="text-sm"><p>Possible similar questions:</p><ul className="list-disc pl-5">{aiReviews[q.id].duplicateIds.map(id=><li key={id}>{rows.find(r=>r.id===id)?.question || 'Question ID: '+id+' (may be in another status)'}</li>)}</ul></div>}
+          {aiReviews[q.id].duplicateIds.length>0 && <div className="text-sm"><p>Possible similar questions (compare before rejecting; both may cover distinct details):</p><ul className="list-disc pl-5">{aiReviews[q.id].duplicateIds.map(id=><li key={id}>{(()=>{const peer=rows.find(r=>r.id===id);return peer?<div className="space-y-1"><p>{peer.question}</p><p className="text-xs">Correct answer: {[peer.option_a,peer.option_b,peer.option_c,peer.option_d][peer.correct_index]} · PDF page {peer.source_page} · AI: {aiReviews[id]?.verdict || 'pending'}</p></div>:'Question ID: '+id+' (may be in another status)';})()}</li>)}</ul></div>}
           <p className="text-xs opacity-80">Saved in database. Advisory only; check the source PDF before approval. Editing a question invalidates its review.</p>
         </div>}
         {editing?.id===q.id && <div className="space-y-2 border rounded-lg p-3">
