@@ -27,15 +27,19 @@ export const TrainingPage: React.FC = () => {
       if(!signal?.aborted)setReady(data.modules.filter((m:{available:boolean})=>m.available).map((m:{moduleId:number})=>m.moduleId));
     }catch{if(!signal?.aborted)setReady([]);}
   };
-  const startQuiz=async(index:number)=>{
-    if(loadingQuiz!==null)return;
-    setLoadingQuiz(index);setQuizError('');
-    try{
+  const loadQuiz=async(index:number):Promise<TrainingQuestion[]>=>{
       const r=await fetch('/api/training/quiz/'+(index+1),{cache:'no-store'});
       if(!r.ok)throw new Error('Quiz is not available. Please refresh and try again.');
       const data=await r.json();
       const questions:TrainingQuestion[]=data.questions;
       if(!Array.isArray(questions)||questions.length!==(index===4?10:20)||new Set(questions.map(q=>q.id)).size!==questions.length||questions.some(q=>!Array.isArray(q.options)||q.options.length!==4||!Number.isInteger(q.correctIndex)||q.correctIndex<0||q.correctIndex>3))throw new Error('Invalid quiz response.');
+      return questions;
+  };
+  const startQuiz=async(index:number)=>{
+    if(loadingQuiz!==null)return;
+    setLoadingQuiz(index);setQuizError('');
+    try{
+      const questions=await loadQuiz(index);
       setQuiz({index,questions});
     }catch(e){setQuizError(e instanceof Error?e.message:'Unable to load quiz.');void refreshReadiness();}
     finally{setLoadingQuiz(null);}
@@ -48,7 +52,7 @@ export const TrainingPage: React.FC = () => {
     return ()=>controller.abort();
   },[]);
   const pdfUrl = (index:number) => '/api/training/pdf/'+(index+1);
-  if(quiz)return <TrainingQuiz title={modules[quiz.index].title} questions={quiz.questions} onClose={()=>{setQuiz(null);void refreshReadiness();}} onSubmit={()=>{}}/>;
+  if(quiz)return <TrainingQuiz title={modules[quiz.index].title} questions={quiz.questions} onClose={()=>{setQuiz(null);void refreshReadiness();}} onSubmit={()=>{}} onRetry={()=>loadQuiz(quiz.index)}/>;
   return (
   <section className="space-y-5">
     <div className="flex items-center justify-between gap-3">
