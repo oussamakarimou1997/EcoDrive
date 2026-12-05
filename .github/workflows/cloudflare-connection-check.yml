@@ -1,0 +1,30 @@
+name: Cloudflare connection check
+on:
+  push:
+    branches: [feature-training]
+    paths: ['.github/workflows/cloudflare-connection-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/feature-training'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify preview database access
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CF_TOKEN"
+          test -n "$CF_ACCOUNT"
+          response=$(mktemp)
+          trap 'rm -f "$response"' EXIT
+          curl --silent --show-error --fail --output "$response" \
+            -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/d1/database/a7351f8e-0ece-486e-8533-c3e987b6291c"
+          jq -e '.success == true and .result.name == "ecodrive-preview-db"' "$response" >/dev/null
+          echo "Cloudflare preview D1 connection verified."

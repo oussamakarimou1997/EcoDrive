@@ -9,6 +9,7 @@ import {
   Users,
   Building2,
   Sparkles,
+  GraduationCap,
 } from 'lucide-react';
 import { ActiveTab } from './Header';
 import { PricesSummaryStats } from './PricesPage';
@@ -64,6 +65,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Instructors',
       description: 'Search & Excel directory',
       icon: <Users className="w-4 h-4" />,
+    },
+    {
+      id: 'training' as ActiveTab,
+      label: 'Training',
+      description: 'Employee learning materials',
+      icon: <GraduationCap className="w-4 h-4" />,
     },
   ];
 

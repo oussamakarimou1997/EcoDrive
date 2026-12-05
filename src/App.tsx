@@ -6,6 +6,7 @@ import { TransportationPage } from './components/TransportationPage';
 import { AISmartTransportFinderPage } from './components/AISmartTransportFinderPage';
 import { BranchLocationPage } from './components/BranchLocationPage';
 import { BranchInformationPage } from './components/BranchInformationPage';
+import { TrainingPage } from './components/TrainingPage';
 import { InstructorsPage } from './components/InstructorsPage';
 import { fetchPricesDataset } from './services/pricesService';
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
@@ -141,6 +142,8 @@ export default function App() {
           description:
             'Search, filter, and manage official Eco Drive registration offices, contact numbers, and locations.',
         };
+      case 'training':
+        return { title: 'Training', description: 'Employee training materials.' };
       case 'instructors':
         return {
           title: 'Instructors',
@@ -254,6 +257,8 @@ export default function App() {
               {activeTab === 'branch-info' && (
                 <BranchInformationPage onShowToast={showToast} />
               )}
+
+              {activeTab === 'training' && <TrainingPage />}
 
               {activeTab === 'instructors' && <InstructorsPage onShowToast={showToast} />}
             </main>
