@@ -9,6 +9,7 @@ import {
   Sun,
   Moon,
   GraduationCap,
+  MessageCircleQuestion,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { PricesSummaryStats } from './PricesPage';
@@ -20,7 +21,8 @@ export type ActiveTab =
   | 'branches'
   | 'instructors'
   | 'branch-info'
-  | 'training';
+  | 'training'
+  | 'faq';
 
 interface HeaderProps {
   activeTab: ActiveTab;
@@ -137,6 +139,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button onClick={() => setActiveTab('training')} aria-current={activeTab === 'training' ? 'page' : undefined} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0 text-xs font-semibold ${activeTab === 'training' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-300'}`}>
               <GraduationCap className="w-3.5 h-3.5" /> Training
             </button>
+            <button onClick={() => setActiveTab('faq')} aria-current={activeTab === 'faq' ? 'page' : undefined} className={'flex items-center gap-1.5 px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0 text-xs font-semibold '+(activeTab === 'faq' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-300')}><MessageCircleQuestion className="w-3.5 h-3.5" /> FAQs</button>
           </nav>
 
 
@@ -214,6 +217,7 @@ export const Header: React.FC<HeaderProps> = ({
             <GraduationCap className="w-4 h-4" />
             <span className="text-[10px]">Training</span>
           </button>
+          <button onClick={() => setActiveTab('faq')} aria-current={activeTab === 'faq' ? 'page' : undefined} className={'flex shrink-0 flex-col items-center gap-1 py-1 px-1.5 rounded-lg '+(activeTab === 'faq' ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950 font-bold' : '')}><MessageCircleQuestion className="w-4 h-4"/><span className="text-[10px]">FAQs</span></button>
         </div>
       </div>
     </header>

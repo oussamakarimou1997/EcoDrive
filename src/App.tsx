@@ -6,6 +6,7 @@ import { TransportationPage } from './components/TransportationPage';
 import { AISmartTransportFinderPage } from './components/AISmartTransportFinderPage';
 import { BranchLocationPage } from './components/BranchLocationPage';
 import { BranchInformationPage } from './components/BranchInformationPage';
+import { FAQPage } from './components/FAQPage';
 import { TrainingPage } from './components/TrainingPage';
 import { InstructorsPage } from './components/InstructorsPage';
 import { fetchPricesDataset } from './services/pricesService';
@@ -142,6 +143,8 @@ export default function App() {
           description:
             'Search, filter, and manage official Eco Drive registration offices, contact numbers, and locations.',
         };
+      case 'faq':
+        return { title: 'FAQs & Smart Search', description: 'Find information across Eco Drive resources.' };
       case 'training':
         return { title: 'Training', description: 'Employee training materials.' };
       case 'instructors':
@@ -259,6 +262,7 @@ export default function App() {
               )}
 
               {activeTab === 'training' && <TrainingPage />}
+              {activeTab === 'faq' && <FAQPage onNavigate={setActiveTab} />}
 
               {activeTab === 'instructors' && <InstructorsPage onShowToast={showToast} />}
             </main>

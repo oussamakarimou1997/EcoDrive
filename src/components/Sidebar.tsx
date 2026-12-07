@@ -10,6 +10,7 @@ import {
   Building2,
   Sparkles,
   GraduationCap,
+  MessageCircleQuestion,
 } from 'lucide-react';
 import { ActiveTab } from './Header';
 import { PricesSummaryStats } from './PricesPage';
@@ -72,6 +73,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       description: 'Employee learning materials',
       icon: <GraduationCap className="w-4 h-4" />,
     },
+    { id: 'faq' as ActiveTab, label: 'FAQs', description: 'Search & source directory', icon: <MessageCircleQuestion className="w-4 h-4" /> },
   ];
 
   return (
