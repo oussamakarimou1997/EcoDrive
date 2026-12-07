@@ -594,15 +594,7 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
 
   try {
 
-    if (pathname === '/api/faq/search') {
-      // Temporary preview-only identity gate. No schema or fingerprint returned.
-      if (!/^(?:feature-faq|[a-f0-9]{8})-ecodrive\.karimououssama91\.workers\.dev$/.test(url.hostname)) return jsonResponse({error:'Unavailable'},503);
-      const rows=await env.DB.prepare("SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY type,name").all<{type:string;name:string;tbl_name:string;sql:string|null}>();
-      const canonical=JSON.stringify(rows.results.map(x=>[x.type,x.name,x.tbl_name,x.sql]));
-      const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical))),b=>b.toString(16).padStart(2,'0')).join('');
-      if(digest!=='cf623922001c98d08b1db30d480f99c472dd756fa0231262daffd64ed06f2098')return jsonResponse({error:'Unavailable'},503);
-      return handleFAQSearch(request,env);
-    }
+    if (pathname === '/api/faq/search') return handleFAQSearch(request, env);
     if (pathname === '/api/admin/training/review') {
       const authError = await requireAdminAuth(request, env);
       if (authError) return authError;
