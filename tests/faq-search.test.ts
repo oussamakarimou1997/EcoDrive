@@ -4,7 +4,7 @@ import {getReviewedTrainingSource} from '../worker/trainingSources';
 let aiOutput='[0]', aiFails=false, transientFailures=0, permanentFailure=false;
 const calls:any[]=[];
 mock.module('@google/genai',()=>({Type:{ARRAY:'ARRAY',INTEGER:'INTEGER'},GoogleGenAI:class {models={generateContent:async (arg:any)=>{calls.push(arg);if(transientFailures>0){transientFailures--;throw Object.assign(Error('private error'),{status:503});}if(permanentFailure)throw Object.assign(Error('private error'),{status:404});if(aiFails)throw Error('offline');return {text:aiOutput};}}}}));
-const {handleFAQSearch,rankFAQEvidence,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer}=await import('../worker/faqSearch');
+const {handleFAQSearch,rankFAQEvidence,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer}=await import('../worker/faqSearch');
 let ip=0;
 const queries:string[]=[];
 const db={prepare(sql:string){queries.push(sql);if(!/^SELECT /i.test(sql))throw Error('write forbidden');return {all:async()=>({results:sql.includes('FROM prices')?[{category:'LMV',product_name:'Theory test',price_display:'293.5',currency:'AED',private:'secret@example.com'}]:sql.includes('FROM instructors')?[{branch:'Head Office',total:12,Name:'Private Person',mobile:'971501234567'}]:sql.includes('FROM branch_info')?[{office:'Test Office',location:'Test Street',phone:'971501234567'}]:[{center:'DIC',route_code:'A1',title:'Metro route',stop:'Metro station',pickup_time:'08:00'}]})};}};
@@ -149,4 +149,11 @@ test('evidence binding rejects invented references, duplicate IDs and non-review
  expect(bindReviewedAnswer([0],[{...e,managed:true}],1)).toBeNull();
  expect(bindReviewedAnswer([0],[{...e,page:undefined}],1)).toBeNull();
  expect(bindReviewedAnswer([],[e],1)).toEqual([]);
+});
+
+test('local contextual validation rejects unknown subjects and missing attributes',()=>{
+ const context='Heavy Bus journey. Failed yard test requires 2 hours training.';
+ expect(validateContextualAnswer('Heavy Bus failed yard test','Failed yard test requires 2 hours training.',context)).toBe(true);
+ expect(validateContextualAnswer('Hovercraft failed yard test','Failed yard test requires 2 hours training.',context)).toBe(false);
+ expect(validateContextualAnswer('Heavy Bus minimum age','Failed yard test requires 2 hours training.',context)).toBe(false);
 });

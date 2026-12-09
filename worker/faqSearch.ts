@@ -180,6 +180,20 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
   return selected.map(e=>({...e}));
  }
 
+
+ // Conservative local coverage gate: unknown content words cannot silently disappear.
+ export function validateContextualAnswer(query:string,span:string,context:string){
+  const tokens=(v:string)=>faqTerms(conceptText(v)).map(w=>w.replace(/(?:ing|ed|s)$/,''));
+  const generic=new Set(tokens('which who why happens happen if should would could must need required mandatory available shown mean means take long old minimum maximum number count student students learner learners training course courses driving license licence theory lectures lessons age test exam'));
+  const anchors=tokens(query).filter(w=>!generic.has(w));
+  const contextWords=new Set(tokens(context));
+  const spanWords=new Set(tokens(span));
+  if(!anchors.length||!anchors.some(w=>spanWords.has(w)))return false;
+  if(anchors.some(w=>!contextWords.has(w)))return false;
+  const attribute=attributePatterns.find(([pattern])=>pattern.test(conceptText(query)));
+  return !attribute||attribute[1].test(conceptText(span));
+ }
+
 const limits = new Map<string,{count:number;until:number}>();
 let globalWindow={count:0,until:0};
 function allowed(ip:string) {
@@ -285,7 +299,7 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
     let ids:unknown;
     try{ids=JSON.parse(res.text||'null');}catch{ids=null;}
     const bound=bindReviewedAnswer(ids,reviewed,precise?1:3);
-    if(bound){if(!bound.length)return finish({status:'empty'});chosen=bound;mode='ai-selected';break;}
+    if(bound){if(!bound.length)return finish({status:'empty'});if(precise&&!bound.every(e=>contextual.some(c=>c.source.title===e.title&&c.source.page===e.page&&c.text===e.text&&validateContextualAnswer(query,c.text,c.context))))return finish({status:'empty',partial:failures.length>0});chosen=bound;mode='ai-selected';break;}
    }catch(err){
     const status=(err as {status?:unknown})?.status;
     const timeout=err instanceof Error&&['AbortError','TimeoutError'].includes(err.name);
