@@ -99,7 +99,7 @@ export function directTrainingAnswer(ranked:readonly Evidence[],query:string){
   const candidates=ranked.filter(e=>e.tab==='training'&&!e.managed).flatMap(e=>
    e.text.split(/(?<=[.!?])\s+/).map(text=>({...e,text:text.trim()})).filter(e=>{
     const body=conceptText(e.text);
-    return e.text.length<=650&&subjects.every(x=>new RegExp('\\b'+x+'\\b').test(body))&&(!attribute||attribute[1].test(body))&&terms.filter(t=>faqTerms(body).includes(t)).length>=2;
+    return e.text.length<=650&&subjects.every(x=>new RegExp('\\b'+x+'\\b').test(body))&&(!attribute||attribute[1].test(body))&&(attribute&&subjects.length>0||terms.filter(t=>faqTerms(body).includes(t)).length>=2);
    }));
   return rankFAQEvidence(candidates,query);
  }
