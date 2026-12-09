@@ -9,10 +9,10 @@ test('authorized mutations remain disabled before migration approval',async()=>{
 test('cross origin rejected before authorization',async()=>{const env={} as Env;const r=await handleFAQAdmin(new Request('https://example.test/api/admin/faq/entries',{headers:{Origin:'https://other.test'}}),env,async()=>{throw Error('authorization accessed');});expect(r.status).toBe(403);});
 test('authorization errors fail closed',async()=>{const r=await handleFAQAdmin(new Request('https://example.test/api/admin/faq/entries'),{} as Env,async()=>{throw Error('secret');});expect(r.status).toBe(503);expect(await r.text()).not.toContain('secret');});
 
-const fixture={id:'12345678-1234-1234-1234-123456789abc',revision:3,status:'draft',question:'Price?',answer:'See catalog',category:'prices',source_ref:'page:prices'};
+const fixture={id:'12345678-1234-1234-1234-123456789abc',revision:3,status:'draft',question:'Price?',answer:'Theory · Test · 100 · AED',category:'prices',source_ref:'page:prices'};
 function mockMutation(row:typeof fixture|null,changes:number,candidates:{id:string;question:string;status:string}[]=[]){
  const calls:{sql:string;args:unknown[]}[]=[];
- const env={DB:{prepare(sql:string){return {bind(...args:unknown[]){calls.push({sql,args});return {first:async()=>row,all:async()=>({results:candidates}),run:async()=>({meta:{changes}})};}};}}} as unknown as Env;
+ const env={DB:{prepare(sql:string){return {all:async()=>({results:[{category:'Theory',product_name:'Test',price_display:'100',currency:'AED'}]}),bind(...args:unknown[]){calls.push({sql,args});return {first:async()=>row,all:async()=>({results:candidates}),run:async()=>({meta:{changes}})};}};}}} as unknown as Env;
  return {env,calls};
 }
 const patch=(body:object)=>new Request('https://example.test/api/admin/faq/entries',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -48,3 +48,5 @@ test('new manager tools remain locked before auth and database access',async()=>
 test('locked mutations never invoke authorization',async()=>{let calls=0;const r=await handleFAQAdmin(new Request('https://example.test/api/admin/faq/entries',{method:'POST'}),{} as Env,async()=>{calls++;return null;});expect(r.status).toBe(503);expect(calls).toBe(0);});
 
 test('preview mutation with wrong schema cannot authorize or write',async()=>{let auth=0;const env={DB:{prepare:()=>({all:async()=>({results:[]})})}} as unknown as Env;const r=await handleFAQAdmin(new Request('https://feature-faq-ecodrive.karimououssama91.workers.dev/api/admin/faq/entries',{method:'POST'}),env,async()=>{auth++;return null;});expect(r.status).toBe(503);expect(auth).toBe(0);});
+
+test('unsupported answer cannot be approved',async()=>{const {env,calls}=mockMutation({...fixture,answer:'Unsupported answer'},1);const r=await handleFAQMutation(patch({id:fixture.id,revision:3,action:'approve',confirm:true}),env);expect(r.status).toBe(422);expect(calls.every(c=>c.sql.startsWith('SELECT'))).toBe(true);});

@@ -1,3 +1,5 @@
+import {eligibleFAQ} from './faqIntegration';
+import {collectFAQEvidence} from './faqSearch';
 import {verifyFAQPreview} from './faqPreviewGate';
 import {managerToolsEnabled,runManagerTool} from './faqManagerTools';
 import {duplicateCheck,duplicateSnapshotGuard} from './faqDuplicates';
@@ -71,6 +73,11 @@ export async function handleFAQMutation(req:Request,env:Env){
  }else{
  const next=nextFAQStatus(row.status,b.action);
  if(!next||b.confirm!==true||(next==='approved'&&(!validFAQContent(row)|| (row.category==='training'&&env.TRAINING_PUBLIC_APPROVED!=='true'))))return response({error:'Invalid transition or confirmation'},400);
+ if(next==='approved'){
+ const {evidence,failures}=await collectFAQEvidence(env,row.category);
+ if(failures.length)return response({error:'Source verification unavailable'},503);
+ if(!eligibleFAQ({...row,id:b.id,status:'approved'},env,evidence))return response({error:'Answer must match a verified source'},422);
+ }
  let snapshot:string|undefined;
  if(next==='approved'||b.action==='restore'){
  const duplicate=await duplicateCheck(env,row.question,b.id);
