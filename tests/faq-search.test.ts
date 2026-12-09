@@ -77,3 +77,16 @@ test('sentence candidates retain exact source and reject unrelated subject',()=>
 test('natural language training questions abstain without verified extraction or model',async()=>{
  expect((await search('What is the eligibility for heavy truck?','training')).status).toBe('empty');
 });
+
+test('procedural intent does not route to fees or instructor totals',()=>{
+ for(const q of ['How much notice to cancel VIP training?','How many weekly hours are available in VIP?','Which instructor slot statuses are shown?','What does Pay The Required Fees Error mean?','How long does a road test CTS escalation take?','How many passengers does a Heavy Bus hold?'])expect(faqIntent(q)).toBe('training');
+ expect(faqIntent('How much is the learning permit?')).toBe('prices');
+});
+test('unsupported vehicle does not inherit driving course facts',async()=>{
+ expect((await search('How many mandatory theory lectures for helicopter training?','all',{...env,GEMINI_API_KEY:'mock-only'})).status).toBe('empty');
+});
+test('weekly hours and cancellation paraphrases use one source',async()=>{
+ for(const [q,answer] of [['How much notice to cancel VIP training?','VIP: 4-hour cancellation.'],['How many weekly hours are available in VIP?','VIP: 56 hours weekly.'],['How many passengers does a Heavy Bus hold?','Heavy bus holds more than 26 passengers excluding driver.']]){
+ const r=await search(q,'all');expect(r.answer.text).toBe(answer);expect(r.answer.references).toHaveLength(1);
+ }
+});

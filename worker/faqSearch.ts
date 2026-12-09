@@ -33,8 +33,9 @@ export function rankFAQEvidence(evidence:readonly Evidence[],query:string):Evide
 // Intent routing is conservative: explicit category selection remains authoritative.
 export function faqIntent(query:string):Category{
  const q=normalizeFAQ(query);
+ if(/\b(cancellation|cancel|cancelling|weekly hours|hours weekly|passengers|instructor slot|booking error|fees error|manual lecture|cts|green dot|golden chance reactivation|gear category|other emirate visa|pod|gcc package|categories.*offered|selected driving school.*contact|wallet.*glitch)\b/.test(q))return 'training';
  if(/\b(price|prices|cost|fee|fees|aed|charges|how much)\b/.test(q))return 'prices';
- if(/\b(validity|valid for|expire|expiry|expiration|cancellation|cancel|minimum age|how old|lectures|training hours|packages|eligibility|prerequisites)\b/.test(q))return 'training';
+ if(/\b(validity|valid for|expire|expiry|expiration|cancellation|cancel|minimum age|how old|lectures|training hours|packages|eligibility|eligible|prerequisites|theory lessons|age requirement)\b/.test(q))return 'training';
  if(/\b(pickup|bus schedule|bus stop|transportation|shuttle)\b/.test(q))return 'transport';
  if(/\b(instructor|instructors)\b/.test(q))return 'instructors';
  return 'all';
@@ -63,6 +64,8 @@ export function attributeEvidence(evidence:readonly Evidence[],query:string):Evi
 export function intentEvidence(evidence:readonly Evidence[],query:string,category:string):Evidence[]{
  const intent=category==='all'?faqIntent(query):category;
  const q=normalizeFAQ(query);
+  // An unknown vehicle subject must not be replaced with a known one.
+ if(/\b(helicopter|spaceship|submarine|aircraft|airplane|spacecraft)\b/.test(q))return [];
  const eligible=evidence.filter(e=>intent==='all'||e.tab===intent).filter(e=>!(e.tab==='training'&&/\b(age|eligibility|how old)\b/.test(q)&&/exclude age and eligibility questions/i.test(e.text)));
  return attributeEvidence(eligible,query);
 }
@@ -79,6 +82,8 @@ export function directTrainingAnswer(ranked:readonly Evidence[],query:string){
  else if(/\b(minimum age|how old|age requirement)\b/.test(q))pattern=new RegExp('\\b'+name+'(?: category \\d+;)? learners above \\d+ years(?: and \\d+ months)?','i');
  else if(/\b(lectures|theory lessons)\b/.test(q)&&/\b(mandatory|required|how many)\b/.test(q))pattern=new RegExp('\\b'+name+' journey:[^.]*?\\b(\\d+ mandatory theory lectures)','i');
  else if(/\b(packages|package options)\b/.test(q)&&subject==='lmv')pattern=/\bLMV packages [^.]+/i;
+ else if(/\b(weekly hours|hours weekly)\b/.test(q))pattern=new RegExp('\\b'+name+':\\s*(\\d+ hours weekly)','i');
+ else if(/\bpassengers\b/.test(q)&&subject==='hvb')pattern=/\bHeavy bus holds more than \d+ passengers excluding driver/i;
  else if(/\b(cancellation|cancel|cancelling)\b/.test(q))pattern=new RegExp('\\b'+name+':[^.]*?\\b(\\d+-hour cancellation)','i');
  if(!pattern)return null;
  const matches=ranked.filter(e=>e.tab==='training').flatMap(e=>{
@@ -185,7 +190,7 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
  const direct=directTrainingAnswer(ranked,query);
  if(direct)return finish({status:'answer',answer:{text:direct.text,references:[{title:direct.source.title,tab:direct.source.tab,page:direct.source.page}]},mode:'keyword',partial:failures.length>0});
  // AI selects reviewed excerpts only. Never send raw user input, live rows or raw PDFs.
- const precise=/^(what|which|how|when|where|why|can|does|is|are)\b/i.test(query.trim())&&ranked.every(e=>e.tab==='training'&&!e.managed);
+ const precise=/^(what|which|how|when|where|why|who|at what|can|does|is|are)\b/i.test(query.trim())&&ranked.every(e=>e.tab==='training'&&!e.managed);
  const reviewed=precise?trainingAnswerCandidates(ranked,query):ranked.filter(e=>e.tab==='training'&&!e.managed);
  if(precise&&!reviewed.length)return finish({status:'empty',partial:failures.length>0});
  let chosen=precise?[] as Evidence[]:ranked.slice(0,4),mode='keyword';
