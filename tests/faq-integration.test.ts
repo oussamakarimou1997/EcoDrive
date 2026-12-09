@@ -74,3 +74,25 @@ test('analytics returns bounded anonymous totals and strips extra fields',async(
  expect(result.total).toBe(4);expect(result.answerRate).toBe(.75);expect(JSON.stringify(result)).not.toContain('secret');
  await expect(readSearchAnalytics(mock,91)).rejects.toThrow();
 });
+
+import {privateRateBucket,consumePersistentLimit,cleanupExpiredLimits} from '../worker/faqRateLimit';
+test('persistent rate identity is keyed and contains no raw client identifier',async()=>{
+ const secret='a'.repeat(32),client='192.0.2.1';
+ const bucket=await privateRateBucket(client,secret);
+ expect(bucket).toMatch(/^[a-f0-9]{64}$/);expect(bucket).not.toContain(client);
+ expect(await privateRateBucket(client,secret)).toBe(bucket);
+ expect(await privateRateBucket(client,'b'.repeat(32))).not.toBe(bucket);
+ await expect(privateRateBucket(client,'short')).rejects.toThrow();
+});
+test('persistent rate counter uses atomic conditional upsert and bounded cleanup',async()=>{
+ const calls:{sql:string;args:unknown[]}[]=[];let allowed=true;
+ const mock={DB:{prepare(sql:string){return {bind(...args:unknown[]){calls.push({sql,args});return {first:async()=>allowed?{total:1,expires_at:60100}:null,run:async()=>({meta:{changes:2}})};}}}}} as unknown as Env;
+ const bucket='a'.repeat(64);
+ expect((await consumePersistentLimit(mock,bucket,100)).allowed).toBe(true);
+ allowed=false;expect((await consumePersistentLimit(mock,bucket,100)).allowed).toBe(false);
+ expect(calls[0].sql).toContain('WHERE expires_at<=? OR total<? RETURNING');
+ expect(calls[0].args).toEqual([bucket,60100,100,100,100,8]);
+ await expect(consumePersistentLimit(mock,'192.0.2.1',100)).rejects.toThrow();
+ expect(await cleanupExpiredLimits(mock,100)).toBe(2);
+ expect(calls[2].sql).toContain('LIMIT 500');
+});
