@@ -38,3 +38,6 @@ test('real SQLite knowledge refresh rejects stale revision and removes archived 
  expect((await refreshKnowledge(env,{...row,revision:2,status:'archived'})).removed).toBe(1);
  }finally{db.close();}
 });
+
+import {handleFAQMutation} from '../worker/faqAdmin';
+test('concurrent normalized duplicate inserts cannot both succeed in SQLite',async()=>{const {db,env}=isolated();try{const req=(question:string)=>new Request('https://example.test/api/admin/faq/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,answer:'See catalog',category:'prices',source_ref:'page:prices'})});const results=await Promise.all([handleFAQMutation(req('Theory price?'),env),handleFAQMutation(req('THEORY PRICE!'),env)]);expect(results.map(r=>r.status).sort()).toEqual([201,409]);expect(db.query('SELECT COUNT(*) AS n FROM faq_entries').get()).toEqual({n:1});}finally{db.close();}});

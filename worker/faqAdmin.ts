@@ -1,4 +1,4 @@
-import {duplicateCheck} from './faqDuplicates';
+import {duplicateCheck,duplicateSnapshotGuard} from './faqDuplicates';
 import type {Env} from './types';
 import {getReviewedTrainingSource} from './trainingSources';
 const categories=['training','prices','transport','branches','branch-info','instructors'];
@@ -41,7 +41,8 @@ export async function handleFAQMutation(req:Request,env:Env){
  if(duplicate.blocked)return response({error:'Duplicate question'},409);
  if(duplicate.warnings.length&&b.confirmSimilar!==true)return response({error:'Similar questions require confirmation',warnings:duplicate.warnings},409);
  const id=crypto.randomUUID();
- await env.DB.prepare("INSERT INTO faq_entries(id,question,answer,category,source_ref,status) VALUES(?,?,?,?,?,'draft')").bind(id,b.question,b.answer,b.category,b.source_ref).run();
+ const inserted=await env.DB.prepare("INSERT INTO faq_entries(id,question,answer,category,source_ref,status) SELECT ?,?,?,?,?,'draft' WHERE "+duplicateSnapshotGuard).bind(id,b.question,b.answer,b.category,b.source_ref,duplicate.snapshot).run();
+ if(inserted.meta.changes!==1)return response({error:'Duplicate check conflict; retry'},409);
  return response({id},201);
  }
  if(typeof b.id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(b.id)||(!Number.isSafeInteger(b.revision)||Number(b.revision)<1)||typeof b.action!=='string')return response({error:'Invalid revision or action'},400);
@@ -54,17 +55,18 @@ export async function handleFAQMutation(req:Request,env:Env){
  const duplicate=await duplicateCheck(env,String(b.question),b.id);
  if(duplicate.blocked)return response({error:'Duplicate question'},409);
  if(duplicate.warnings.length&&b.confirmSimilar!==true)return response({error:'Similar questions require confirmation',warnings:duplicate.warnings},409);
- result=await env.DB.prepare("UPDATE faq_entries SET question=?,answer=?,category=?,source_ref=?,status='draft',revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND status=?").bind(b.question,b.answer,b.category,b.source_ref,b.id,b.revision,row.status).run();
+ result=await env.DB.prepare("UPDATE faq_entries SET question=?,answer=?,category=?,source_ref=?,status='draft',revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND status=? AND "+duplicateSnapshotGuard).bind(b.question,b.answer,b.category,b.source_ref,b.id,b.revision,row.status,duplicate.snapshot).run();
  }else{
  const next=nextFAQStatus(row.status,b.action);
  if(!next||b.confirm!==true||(next==='approved'&&(!validFAQContent(row)|| (row.category==='training'&&env.TRAINING_PUBLIC_APPROVED!=='true'))))return response({error:'Invalid transition or confirmation'},400);
+ let snapshot:string|undefined;
  if(next==='approved'||b.action==='restore'){
  const duplicate=await duplicateCheck(env,row.question,b.id);
  if(duplicate.blocked)return response({error:'Duplicate question'},409);
  if(duplicate.warnings.length&&b.confirmSimilar!==true)return response({error:'Similar questions require confirmation',warnings:duplicate.warnings},409);
- 
+ snapshot=duplicate.snapshot;
  }
- result=await env.DB.prepare('UPDATE faq_entries SET status=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND status=?').bind(next,b.id,b.revision,row.status).run();
+ result=await env.DB.prepare('UPDATE faq_entries SET status=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND status=?'+(snapshot===undefined?'':' AND '+duplicateSnapshotGuard)).bind(next,b.id,b.revision,row.status,...(snapshot===undefined?[]:[snapshot])).run();
  }
  return result.meta.changes===1?response({ok:true}):response({error:'Revision conflict'},409);
  }catch{return response({error:'FAQ Manager unavailable. Schema may not be initialized.'},503);}
