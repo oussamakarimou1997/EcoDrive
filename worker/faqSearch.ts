@@ -1,11 +1,12 @@
 import { GoogleGenAI, Type } from '@google/genai';
 import type { Env } from './types';
 import { getReviewedTrainingSource } from './trainingSources';
+import {approvedFAQs,normalizeFAQ} from './faqIntegration';
 import { BRANCHES_DATA } from '../src/data/branchesData';
 
 const categories = ['all','training','prices','transport','branches','branch-info','instructors'] as const;
 type Category = typeof categories[number];
-type Evidence = {title:string;tab:Exclude<Category,'all'>;page?:number;text:string};
+type Evidence = {title:string;tab:Exclude<Category,'all'>;page?:number;text:string;question?:string;managed?:boolean};
 const stop = new Set('what is are the a an how do does can i me my you your to for of in on and or please tell about where when much many'.split(' '));
 export function faqTerms(q:string) {return [...new Set(q.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])].filter(t=>t.length>1&&!stop.has(t)).slice(0,24);}
 const limits = new Map<string,{count:number;until:number}>();
@@ -64,12 +65,15 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
    }
   }catch{failures.push(tab);}
  }));
- const ranked=evidence.map(e=>({e,score:terms.filter(t=>(e.text+' '+e.title).toLowerCase().match(/[\p{L}\p{N}]+/gu)?.includes(t)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.e.title.localeCompare(b.e.title)||a.e.text.localeCompare(b.e.text)).slice(0,8).map(x=>x.e);
+ if(selected('training')&&env.TRAINING_PUBLIC_APPROVED==='true'){
+  try{for(const row of await approvedFAQs(env)){const m=row.source_ref.match(/^module:([1-5]):page:(\d+)$/)!;const i=Number(m[1]);evidence.push({tab:'training',title:i===5?'RTA Test Booking Errors.pdf':'Training Module - '+i+' v.1.pdf',page:Number(m[2]),text:row.answer,question:row.question,managed:true});}}catch{/* optional FAQ source unavailable; existing sources remain usable */}
+ }
+ const ranked=evidence.map(e=>({e,score:(e.question&&normalizeFAQ(e.question)===normalizeFAQ(query)?100:0)+terms.filter(t=>(e.text+' '+e.title+' '+(e.question||'')).toLowerCase().match(/[\p{L}\p{N}]+/gu)?.includes(t)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.e.title.localeCompare(b.e.title)||a.e.text.localeCompare(b.e.text)).slice(0,8).map(x=>x.e);
  if(!ranked.length)return reply({status:'empty',partial:failures.length>0});
  // AI selects reviewed excerpts only. Never send raw user input, live rows or raw PDFs.
  let chosen=ranked.slice(0,4),mode='keyword';
- const reviewed=ranked.filter(e=>e.tab==='training');
- if(env.GEMINI_API_KEY&&reviewed.length&&ranked.every(e=>e.tab==='training')){
+ const reviewed=ranked.filter(e=>e.tab==='training'&&!e.managed);
+ if(env.GEMINI_API_KEY&&reviewed.length&&ranked.every(e=>e.tab==='training'&&!e.managed)){
   const vocabulary=new Set(reviewed.flatMap(e=>faqTerms(e.text)));
   const contents=JSON.stringify({keywords:terms.filter(t=>vocabulary.has(t)),excerpts:reviewed.map((e,id)=>({id,text:e.text}))});
   const model='gemini-3.5-flash-lite';
