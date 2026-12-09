@@ -32,7 +32,7 @@ test('duplicate approval and edit are blocked before write',async()=>{
 });
 test('similar question requires explicit confirmation; self and archived excluded',async()=>{
  const row={...fixture,question:'What is the theory test price'};
- const candidates=[{id:'other',question:'What is the theory test cost',status:'draft'},{id:row.id,question:row.question,status:'draft'},{id:'old',question:row.question,status:'archived'}];
+ const candidates=[{id:'other',question:'What is the theory test price today',status:'draft'},{id:row.id,question:row.question,status:'draft'},{id:'old',question:row.question,status:'archived'}];
  for(const confirmSimilar of [false,true]){
  const {env,calls}=mockMutation(row,1,candidates);
  const r=await handleFAQMutation(patch({...row,action:'approve',confirm:true,confirmSimilar}),env);
@@ -40,3 +40,5 @@ test('similar question requires explicit confirmation; self and archived exclude
  expect(calls.some(c=>c.sql.startsWith('UPDATE'))).toBe(confirmSimilar);
  }
 });
+
+test('below threshold does not require similarity confirmation',async()=>{const row={...fixture,question:'What is the theory test price'};const {env}=mockMutation(row,1,[{id:'other',question:'What is the theory test cost',status:'draft'}]);expect((await handleFAQMutation(patch({...row,action:'approve',confirm:true}),env)).status).toBe(200);});
