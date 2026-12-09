@@ -6,8 +6,10 @@ export type DuplicateCandidate={id:string;question:string;status:string};
 export async function duplicateCheck(env:Env,question:string,exclude?:string){
  const rows=await env.DB.prepare("SELECT id,question,status FROM faq_entries WHERE status!='archived' ORDER BY id LIMIT 5001").bind().all<DuplicateCandidate>();
  if(rows.results.length>5000)throw Error('Duplicate scan capacity exceeded');
+ const snapshot=JSON.stringify(rows.results.map(r=>[r.id,r.question,r.status]));
+ if(new TextEncoder().encode(snapshot).byteLength>90000)throw Error('Duplicate snapshot capacity exceeded');
  const matches=duplicates(question,rows.results,exclude);
- return {snapshot:JSON.stringify(rows.results.map(r=>[r.id,r.question,r.status])),blocked:matches.some(m=>m.exact),warnings:matches.filter(m=>!m.exact).slice(0,20)};
+ return {snapshot,blocked:matches.some(m=>m.exact),warnings:matches.filter(m=>!m.exact).slice(0,20)};
 }
 
 // Compare the exact ordered candidate snapshot within the same SQL write statement.

@@ -25,9 +25,10 @@ export async function handleFAQAdmin(req:Request,env:Env,authorize:()=>Promise<R
  if(!faqManagerWritesEnabled(req.method))return response({error:'FAQ Manager writes are not enabled yet'},503);
  if(tool!==null){
  if(req.method!=='POST')return response({error:'Method not allowed'},405);
- const raw=await req.text();if(raw.length>20000)return response({error:'Too large'},413);
- const body=JSON.parse(raw);if(!body||typeof body!=='object'||Array.isArray(body))return response({error:'Invalid body'},400);
- return response(await runManagerTool(env,tool,body));
+ if(!req.headers.get('content-type')?.startsWith('application/json'))return response({error:'JSON required'},415);
+ let b:Record<string,unknown>;
+ try{const reader=req.body?.getReader();if(!reader)return response({error:'Invalid body'},400);let size=0,raw='';const decoder=new TextDecoder();while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>20000){await reader.cancel();return response({error:'Too large'},413);}raw+=decoder.decode(value,{stream:true});}b=JSON.parse(raw+decoder.decode());if(!b||typeof b!=='object'||Array.isArray(b))throw Error();}catch{return response({error:'Invalid JSON'},400);}
+ return response(await runManagerTool(env,tool,b));
  }
  if(req.method==='GET'){
  const status=url.searchParams.get('status')||'draft';if(!statuses.includes(status))return response({error:'Invalid status'},400);
