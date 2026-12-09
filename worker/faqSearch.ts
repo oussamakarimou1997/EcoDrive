@@ -30,6 +30,21 @@ export function rankFAQEvidence(evidence:readonly Evidence[],query:string):Evide
  const seen=new Set<string>();
  return scored.filter(({e})=>{const key=JSON.stringify([e.tab,e.title,e.page??null,e.text.trim()]);if(seen.has(key))return false;seen.add(key);return true;}).slice(0,8).map(x=>x.e);
 }
+// Intent routing is conservative: explicit category selection remains authoritative.
+export function faqIntent(query:string):Category{
+ const q=normalizeFAQ(query);
+ if(/\b(price|prices|cost|fee|fees|aed|charges|how much)\b/.test(q))return 'prices';
+ if(/\b(validity|valid for|expire|expiry|expiration|cancellation|cancel|minimum age|how old|lectures|training hours|packages|eligibility|prerequisites)\b/.test(q))return 'training';
+ if(/\b(pickup|bus schedule|bus stop|transportation|shuttle)\b/.test(q))return 'transport';
+ if(/\b(instructor|instructors)\b/.test(q))return 'instructors';
+ return 'all';
+}
+export function intentEvidence(evidence:readonly Evidence[],query:string,category:string):Evidence[]{
+ const intent=category==='all'?faqIntent(query):category;
+ const q=normalizeFAQ(query);
+ const eligible=evidence.filter(e=>intent==='all'||e.tab===intent).filter(e=>!(e.tab==='training'&&/\b(age|eligibility|how old)\b/.test(q)&&/exclude age and eligibility questions/i.test(e.text)));
+ return rankFAQEvidence(eligible,query);
+}
 const limits = new Map<string,{count:number;until:number}>();
 let globalWindow={count:0,until:0};
 function allowed(ip:string) {
@@ -106,7 +121,7 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
    if(source)evidence.push({...source,question:row.question,managed:true});
   }
  }catch{/* optional FAQ source unavailable; existing sources remain usable */}
- const ranked=rankFAQEvidence(evidence,query);
+ const ranked=intentEvidence(evidence,query,category);
  if(!ranked.length)return finish({status:'empty',partial:failures.length>0});
  // AI selects reviewed excerpts only. Never send raw user input, live rows or raw PDFs.
  let chosen=ranked.slice(0,4),mode='keyword';
