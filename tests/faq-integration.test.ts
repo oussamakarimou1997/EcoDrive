@@ -23,3 +23,20 @@ test('dynamic approved FAQ requires exact current category evidence',()=>{
   expect(eligibleFAQ({...r,question:'Contact test@example.com'},env,current)).toBe(false);
  }
 });
+
+import {generateFAQDraft,reviewFAQDraft} from '../worker/faqAI';
+test('AI generation uses only reviewed excerpt and returns unpublished draft',async()=>{
+ const word=normalizeFAQ(p.text).split(' ').find(w=>w.length>3)!;
+ const draft=await generateFAQDraft(env,row.source_ref,async excerpt=>{expect(excerpt).toBe(p.text);return 'What about '+word+'?';});
+ expect(draft?.answer).toBe(p.text);expect(draft?.status).toBe('draft');expect(draft?.publish).toBe(false);
+ expect(await generateFAQDraft(env,'module:1:page:999',async()=>{throw Error('must not call');})).toBeNull();
+ expect(await generateFAQDraft({...env,TRAINING_PUBLIC_APPROVED:'false'},row.source_ref,async()=>{throw Error('must not call');})).toBeNull();
+ expect(await generateFAQDraft(env,row.source_ref,async()=> 'Contact test@example.com?')).toBeNull();
+ expect(await generateFAQDraft(env,row.source_ref,async()=>{throw Error('offline');})).toBeNull();
+});
+test('review fails closed and never publishes',()=>{
+ expect(reviewFAQDraft(env,row).grounded).toBe(true);
+ expect(reviewFAQDraft(env,{...row,answer:'invented'}).grounded).toBe(false);
+ expect(reviewFAQDraft(env,{...row,question:'test@example.com'}).grounded).toBe(false);
+ expect(reviewFAQDraft(env,row).publish).toBe(false);
+});
