@@ -121,3 +121,13 @@ test('contextual retrieval ranks a conditional answer with inherited vehicle con
  expect(ranked[0].text).toBe('Failed yard test requires 2 hours training.');
  expect(rankContextualChunks([bus,truck],'unrelatedxyz')).toEqual([]);
 });
+
+test('contextual AI reranking sends reviewed context but returns only selected span',async()=>{
+ aiOutput='[0]';
+ const r=await search('What happens if mandatory accessories are missing?','training',{...env,GEMINI_API_KEY:'mock-only'});
+ expect(r.status).toBe('answer');
+ const payload=JSON.parse(calls.at(-1).contents);
+ expect(payload.excerpts[0].context).toContain(payload.excerpts[0].text);
+ expect(r.answer.text).toBe(payload.excerpts[0].text);
+ expect(r.answer.references).toHaveLength(1);
+});
