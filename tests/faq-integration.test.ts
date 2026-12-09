@@ -40,3 +40,20 @@ test('review fails closed and never publishes',()=>{
  expect(reviewFAQDraft(env,{...row,question:'test@example.com'}).grounded).toBe(false);
  expect(reviewFAQDraft(env,row).publish).toBe(false);
 });
+
+import {refreshKnowledge,currentKnowledge} from '../worker/faqKnowledge';
+test('knowledge refresh uses atomic batch with exact snapshot guards',async()=>{
+ const calls:{sql:string;args:unknown[]}[]=[];
+ const mock={...env,DB:{prepare(sql:string){return {bind(...args:unknown[]){const stmt={sql,args};calls.push(stmt);return stmt;}}},batch:async(stmts:unknown[])=>{expect(stmts.length).toBe(calls.length);return stmts.map(()=>({meta:{changes:1}}));}}} as unknown as Env;
+ expect((await refreshKnowledge(mock,row)).inserted).toBe(true);
+ expect(calls[0].sql).toContain('revision=? AND status=?');
+ expect(calls[1].sql).toContain("status='approved'");
+ expect(calls[1].args[0]).toBe(row.id+':'+row.revision);
+ calls.length=0;
+ expect((await refreshKnowledge(mock,{...row,status:'archived'})).inserted).toBe(false);
+ expect(calls.length).toBe(1);
+});
+test('knowledge read requires current revision, approved status and source',async()=>{
+ const mock={...env,DB:{prepare(sql:string){expect(sql).toContain('e.revision=k.revision');expect(sql).toContain('e.answer=k.text');return {all:async()=>({results:[row,{...row,status:'draft'},{...row,answer:'invented'}]})};}}} as unknown as Env;
+ expect(await currentKnowledge(mock)).toEqual([row]);
+});
