@@ -11,7 +11,6 @@ export const managerToolsEnabled=()=>false;
 export async function runManagerTool(env:Env,action:string,body:Record<string,unknown>){
  if(action==='generate'&&typeof body.source_ref==='string')return generateFAQDraft(env,body.source_ref);
  if(action==='duplicates'&&typeof body.question==='string'&&body.question.length<=500){const {blocked,warnings}=await duplicateCheck(env,body.question,typeof body.id==='string'?body.id:undefined);return {blocked,warnings};}
- if(action==='rate-readiness'){const secret=(env as Env & {FAQ_RATE_SECRET?:string}).FAQ_RATE_SECRET;return {ready:typeof secret==='string'&&secret.length>=32};}
  if(action==='stats')return readSearchAnalytics(env,typeof body.days==='number'?body.days:30);
  if(action==='review'||action==='refresh'){
  if(typeof body.id!=='string'||!Number.isSafeInteger(body.revision))throw Error('Invalid entry');
