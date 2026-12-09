@@ -65,9 +65,16 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
    }
   }catch{failures.push(tab);}
  }));
- if(selected('training')&&env.TRAINING_PUBLIC_APPROVED==='true'){
-  try{for(const row of await approvedFAQs(env)){const m=row.source_ref.match(/^module:([1-5]):page:(\d+)$/)!;const i=Number(m[1]);evidence.push({tab:'training',title:i===5?'RTA Test Booking Errors.pdf':'Training Module - '+i+' v.1.pdf',page:Number(m[2]),text:row.answer,question:row.question,managed:true});}}catch{/* optional FAQ source unavailable; existing sources remain usable */}
- }
+ try{
+  const current=evidence.slice();
+  for(const row of await approvedFAQs(env,current)){
+   if(!selected(row.category as Category))continue;
+   const source=row.category==='training'
+    ?current.find(e=>e.tab==='training'&&e.text.trim()===row.answer.trim()&&row.source_ref==='module:'+(e.title==='RTA Test Booking Errors.pdf'?5:Number(e.title.match(/Module - (\d+)/)?.[1]))+':page:'+e.page)
+    :current.find(e=>e.tab===row.category&&e.text.trim()===row.answer.trim());
+   if(source)evidence.push({...source,question:row.question,managed:true});
+  }
+ }catch{/* optional FAQ source unavailable; existing sources remain usable */}
  const ranked=evidence.map(e=>({e,score:(e.question&&normalizeFAQ(e.question)===normalizeFAQ(query)?100:0)+terms.filter(t=>(e.text+' '+e.title+' '+(e.question||'')).toLowerCase().match(/[\p{L}\p{N}]+/gu)?.includes(t)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.e.title.localeCompare(b.e.title)||a.e.text.localeCompare(b.e.text)).slice(0,8).map(x=>x.e);
  if(!ranked.length)return reply({status:'empty',partial:failures.length>0});
  // AI selects reviewed excerpts only. Never send raw user input, live rows or raw PDFs.
