@@ -57,3 +57,20 @@ test('knowledge read requires current revision, approved status and source',asyn
  const mock={...env,DB:{prepare(sql:string){expect(sql).toContain('e.revision=k.revision');expect(sql).toContain('e.answer=k.text');return {all:async()=>({results:[row,{...row,status:'draft'},{...row,answer:'invented'}]})};}}} as unknown as Env;
  expect(await currentKnowledge(mock)).toEqual([row]);
 });
+
+import {recordSearchAggregate,readSearchAnalytics} from '../worker/faqAnalytics';
+test('analytics writes only anonymous aggregate keys using atomic increment',async()=>{
+ const calls:{sql:string;args:unknown[]}[]=[];
+ const mock={DB:{prepare(sql:string){return {bind(...args:unknown[]){calls.push({sql,args});return {run:async()=>({meta:{changes:1}})};}}}}} as unknown as Env;
+ await recordSearchAggregate(mock,'training','answer',new Date('2026-12-09T12:00:00Z'));
+ expect(calls[0].args).toEqual(['2026-12-09','training','answer']);
+ expect(calls[0].sql).toContain('total=total+1');
+ await expect(recordSearchAggregate(mock,'private@example.com','answer')).rejects.toThrow();
+ expect(calls.length).toBe(1);
+});
+test('analytics returns bounded anonymous totals and strips extra fields',async()=>{
+ const mock={DB:{prepare(sql:string){expect(sql).toContain('SELECT day,category,outcome,total');return {bind(...args:unknown[]){expect(args).toEqual(['2026-12-08','2026-12-09']);return {all:async()=>({results:[{day:'2026-12-09',category:'training',outcome:'answer',total:3,private:'secret'},{day:'2026-12-08',category:'prices',outcome:'empty',total:1},{day:'2026-12-09',category:'private',outcome:'answer',total:99}]})};}}}}} as unknown as Env;
+ const result=await readSearchAnalytics(mock,2,new Date('2026-12-09T12:00:00Z'));
+ expect(result.total).toBe(4);expect(result.answerRate).toBe(.75);expect(JSON.stringify(result)).not.toContain('secret');
+ await expect(readSearchAnalytics(mock,91)).rejects.toThrow();
+});
