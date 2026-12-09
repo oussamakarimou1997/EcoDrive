@@ -19,7 +19,7 @@ export async function handleFAQAdmin(req:Request,env:Env,authorize:()=>Promise<R
  if(req.headers.get('origin')&&req.headers.get('origin')!==url.origin)return response({error:'Origin not allowed'},403);
  const tool=url.searchParams.get('tool');
  const previewWrite=req.method!=='GET'&&['POST','PATCH'].includes(req.method)&&await verifyFAQPreview(req,env);
- if(tool!==null&&!(previewWrite&&req.method==='POST'&&['generate','review','duplicates'].includes(tool))&&!managerToolsEnabled())return response({error:'FAQ tools are locked'},503);
+ if(tool!==null&&!(previewWrite&&req.method==='POST'&&['generate','review','duplicates','refresh'].includes(tool))&&!managerToolsEnabled())return response({error:'FAQ tools are locked'},503);
  if(!faqManagerWritesEnabled(req.method)&&!previewWrite)return response({error:'FAQ Manager writes are not enabled yet'},503);
  try{
  const auth=await authorize();if(auth)return auth;
