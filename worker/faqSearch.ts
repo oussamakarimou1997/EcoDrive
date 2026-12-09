@@ -1,7 +1,10 @@
 import { GoogleGenAI, Type } from '@google/genai';
 import type { Env } from './types';
 import { getReviewedTrainingSource } from './trainingSources';
-import {approvedFAQs,normalizeFAQ} from './faqIntegration';
+import {currentKnowledge} from './faqKnowledge';
+import {recordSearchAggregate} from './faqAnalytics';
+import {consumePersistentLimit,privateRateBucket} from './faqRateLimit';
+import {approvedFAQs,normalizeFAQ,faqLiveWritesEnabled} from './faqIntegration';
 import { BRANCHES_DATA } from '../src/data/branchesData';
 
 const categories = ['all','training','prices','transport','branches','branch-info','instructors'] as const;
@@ -47,6 +50,14 @@ const sql:Partial<Record<Category,string>>={
  transport:"SELECT c.name AS center,r.route_code,r.title,s.name AS stop,t.pickup_time FROM transport_stop_times t JOIN transport_routes r ON r.id=t.route_id JOIN transport_centers c ON c.id=r.center_id JOIN transport_stops s ON s.id=t.stop_id AND s.route_id=r.id JOIN transport_trips p ON p.id=t.trip_id AND p.route_id=r.id WHERE r.active=1 AND s.active=1 AND p.active=1 ORDER BY r.route_code,s.position,t.pickup_time LIMIT 1500"
 };
 export async function handleFAQSearch(request:Request,env:Env):Promise<Response>{
+ const writes=faqLiveWritesEnabled();
+ if(writes){const secret=(env as Env & {FAQ_RATE_SECRET?:string}).FAQ_RATE_SECRET;if(!secret)return reply({error:'Search unavailable'},503);try{const bucket=await privateRateBucket(request.headers.get('cf-connecting-ip')||'unknown',secret);if(!(await consumePersistentLimit(env,bucket)).allowed)return reply({error:'Too many searches'},429);}catch{return reply({error:'Search unavailable'},503);}}
+ const analyticsRequest=writes?request.clone():null;
+ const result=await searchFAQReadOnly(request,env);
+ if(writes&&result.ok){try{const body=await result.clone().json() as {status?:string};const input=await analyticsRequest!.json() as {category?:string};await recordSearchAggregate(env,input.category||'all',body.status==='answer'?'answer':'empty');}catch{/* aggregate failure does not expose data */}}
+ return result;
+}
+async function searchFAQReadOnly(request:Request,env:Env):Promise<Response>{
  if(request.method!=='POST')return reply({error:'Method not allowed'},405);
  if(request.headers.get('origin')&&request.headers.get('origin')!==new URL(request.url).origin)return reply({error:'Origin not allowed'},403);
  if(!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return reply({error:'JSON required'},415);
@@ -84,7 +95,9 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
  }));
  try{
   const current=evidence.slice();
-  for(const row of await approvedFAQs(env,current)){
+  const approved=await approvedFAQs(env,current);
+  const chunks=await currentKnowledge(env,current).catch(()=>[]);
+  for(const row of new Map([...approved,...chunks].map(r=>[r.id,r])).values()){
    if(!selected(row.category as Category))continue;
    const source=row.category==='training'
     ?current.find(e=>e.tab==='training'&&e.text.trim()===row.answer.trim()&&row.source_ref==='module:'+(e.title==='RTA Test Booking Errors.pdf'?5:Number(e.title.match(/Module - (\d+)/)?.[1]))+':page:'+e.page)

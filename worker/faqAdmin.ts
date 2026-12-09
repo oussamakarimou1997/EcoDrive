@@ -1,3 +1,4 @@
+import {managerToolsEnabled,runManagerTool} from './faqManagerTools';
 import {duplicateCheck,duplicateSnapshotGuard} from './faqDuplicates';
 import type {Env} from './types';
 import {getReviewedTrainingSource} from './trainingSources';
@@ -15,11 +16,19 @@ export function faqManagerWritesEnabled(method:string){return method==='GET';}
 export async function handleFAQAdmin(req:Request,env:Env,authorize:()=>Promise<Response|null>){
  const url=new URL(req.url);
  if(req.headers.get('origin')&&req.headers.get('origin')!==url.origin)return response({error:'Origin not allowed'},403);
- if(url.searchParams.has('tool'))return response({error:'FAQ tools are locked'},503);
+ const tool=url.searchParams.get('tool');
+ if(tool!==null&&!managerToolsEnabled())return response({error:'FAQ tools are locked'},503);
+ if(!faqManagerWritesEnabled(req.method))return response({error:'FAQ Manager writes are not enabled yet'},503);
  try{
  const auth=await authorize();if(auth)return auth;
  // Fail closed until the separately authorized preview migration and runtime identity gate.
  if(!faqManagerWritesEnabled(req.method))return response({error:'FAQ Manager writes are not enabled yet'},503);
+ if(tool!==null){
+ if(req.method!=='POST')return response({error:'Method not allowed'},405);
+ const raw=await req.text();if(raw.length>20000)return response({error:'Too large'},413);
+ const body=JSON.parse(raw);if(!body||typeof body!=='object'||Array.isArray(body))return response({error:'Invalid body'},400);
+ return response(await runManagerTool(env,tool,body));
+ }
  if(req.method==='GET'){
  const status=url.searchParams.get('status')||'draft';if(!statuses.includes(status))return response({error:'Invalid status'},400);
  const rows=await env.DB.prepare('SELECT id,question,answer,category,source_ref,status,revision,updated_at FROM faq_entries WHERE status=? ORDER BY updated_at DESC,id LIMIT 100').bind(status).all();
