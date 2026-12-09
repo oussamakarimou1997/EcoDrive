@@ -136,6 +136,24 @@ export function contextualTrainingChunks(evidence:readonly Evidence[]){
  });
 }
 
+
+// Local hybrid lexical/context retrieval. No external embedding service or user data transfer.
+export function rankContextualChunks(evidence:readonly Evidence[],query:string){
+ const tokens=(v:string)=>new Set(faqTerms(conceptText(v)).map(w=>w.replace(/(?:ing|ed|s)$/,'')).filter(w=>w.length>1));
+ const terms=[...tokens(query)];
+ const chunks=contextualTrainingChunks(evidence);
+ const pages=evidence.filter(e=>e.tab==='training'&&!e.managed);
+ const pageTokens=pages.map(e=>tokens(e.text));
+ const weights=new Map(terms.map(w=>[w,1+Math.log((pages.length+1)/(1+pageTokens.filter(p=>p.has(w)).length))]));
+ return chunks.map(chunk=>{
+  const span=tokens(chunk.text),context=tokens(chunk.context);
+  const direct=terms.filter(w=>span.has(w));
+  const inherited=terms.filter(w=>context.has(w)&&!span.has(w));
+  const score=direct.reduce((n,w)=>n+2*(weights.get(w)||1),0)+inherited.reduce((n,w)=>n+0.6*(weights.get(w)||1),0);
+  return {...chunk,score,matchedTerms:direct.length+inherited.length};
+ }).filter(c=>c.score>0&&c.matchedTerms>=Math.min(2,terms.length)).sort((a,b)=>b.score-a.score||a.source.title.localeCompare(b.source.title)||(a.source.page||0)-(b.source.page||0)||a.index-b.index).slice(0,16);
+}
+
 export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string):Evidence[]{
   const q=conceptText(query);
   const attribute=attributePatterns.find(([pattern])=>pattern.test(q));
