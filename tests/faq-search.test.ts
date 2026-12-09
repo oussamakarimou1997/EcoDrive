@@ -4,7 +4,7 @@ import {getReviewedTrainingSource} from '../worker/trainingSources';
 let aiOutput='[0]', aiFails=false, transientFailures=0, permanentFailure=false;
 const calls:any[]=[];
 mock.module('@google/genai',()=>({Type:{ARRAY:'ARRAY',INTEGER:'INTEGER'},GoogleGenAI:class {models={generateContent:async (arg:any)=>{calls.push(arg);if(transientFailures>0){transientFailures--;throw Object.assign(Error('private error'),{status:503});}if(permanentFailure)throw Object.assign(Error('private error'),{status:404});if(aiFails)throw Error('offline');return {text:aiOutput};}}}}));
-const {handleFAQSearch,rankFAQEvidence,faqIntent,intentEvidence,attributeEvidence}=await import('../worker/faqSearch');
+const {handleFAQSearch,rankFAQEvidence,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates}=await import('../worker/faqSearch');
 let ip=0;
 const queries:string[]=[];
 const db={prepare(sql:string){queries.push(sql);if(!/^SELECT /i.test(sql))throw Error('write forbidden');return {all:async()=>({results:sql.includes('FROM prices')?[{category:'LMV',product_name:'Theory test',price_display:'293.5',currency:'AED',private:'secret@example.com'}]:sql.includes('FROM instructors')?[{branch:'Head Office',total:12,Name:'Private Person',mobile:'971501234567'}]:sql.includes('FROM branch_info')?[{office:'Test Office',location:'Test Street',phone:'971501234567'}]:[{center:'DIC',route_code:'A1',title:'Metro route',stop:'Metro station',pickup_time:'08:00'}]})};}};
@@ -68,4 +68,12 @@ test('direct answers from actual reviewed sources exclude unrelated rows',async(
  ['How many mandatory theory lectures are required for Heavy Truck?','Heavy Truck: 9 mandatory theory lectures.',4],
  ['What is the cancellation notice period for the VIP package?','VIP: 4-hour cancellation.',6]
  ] as const){const r=await search(q,'all');expect(r.answer.text).toBe(expected);expect(r.answer.references).toHaveLength(1);expect(r.answer.references[0].page).toBe(page);}
+});
+
+test('sentence candidates retain exact source and reject unrelated subject',()=>{
+ const e={tab:'training' as const,title:'Module',page:6,text:'Heavy Bus learners above 21 years. Forklift training is available. Heavy Truck learners above 20 years.'};
+ expect(trainingAnswerCandidates([e],'What is the minimum age for Heavy Bus?').map(x=>x.text)).toEqual(['Heavy Bus learners above 21 years.']);
+});
+test('natural language training questions abstain without verified extraction or model',async()=>{
+ expect((await search('What is the eligibility for heavy truck?','training')).status).toBe('empty');
 });
