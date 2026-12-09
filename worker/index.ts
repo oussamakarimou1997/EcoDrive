@@ -1,3 +1,4 @@
+import {handleFAQAdmin} from './faqAdmin';
 import { handleFAQSearch } from './faqSearch';
 import { validateTrainingDraft, saveTrainingDrafts } from './trainingValidation';
 import { generateTrainingDrafts } from './trainingGenerator';
@@ -594,6 +595,7 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
 
   try {
 
+    if (pathname === '/api/admin/faq/entries') return handleFAQAdmin(request,env,()=>requireAdminAuth(request,env));
     if (pathname === '/api/faq/search') return handleFAQSearch(request, env);
     if (pathname === '/api/admin/training/review') {
       const authError = await requireAdminAuth(request, env);

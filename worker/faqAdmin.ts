@@ -1,0 +1,48 @@
+import type {Env} from './types';
+import {getReviewedTrainingSource} from './trainingSources';
+const categories=['training','prices','transport','branches','branch-info','instructors'];
+const statuses=['draft','approved','rejected','archived'];
+const response=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+const safe=(v:unknown,max:number):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!/[\u0000-\u0008\u000b-\u001f]|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\+?\d[\d ()-]{7,}\d/i.test(v);
+export function validFAQContent(b:Record<string,unknown>){
+ if(!safe(b.question,500)||!safe(b.answer,4000)||typeof b.category!=='string'||!categories.includes(b.category)||!safe(b.source_ref,100))return false;
+ if(b.category==='training'){const m=b.source_ref.match(/^module:([1-5]):page:([1-9]\d*)$/);return !!m&&getReviewedTrainingSource(Number(m[1]))?.pages.some(p=>p.page===Number(m[2]))===true;}
+ return b.source_ref==='page:'+b.category;
+}
+export function nextFAQStatus(status:string,action:string){return action==='approve'&&status==='draft'?'approved':action==='reject'&&status==='draft'?'rejected':action==='archive'&&['draft','approved','rejected'].includes(status)?'archived':action==='restore'&&status==='archived'?'draft':null;}
+export async function handleFAQAdmin(req:Request,env:Env,authorize:()=>Promise<Response|null>){
+ const auth=await authorize();if(auth)return auth;
+ const url=new URL(req.url);
+ if(req.headers.get('origin')&&req.headers.get('origin')!==url.origin)return response({error:'Origin not allowed'},403);
+ try{
+ if(req.method==='GET'){
+ const status=url.searchParams.get('status')||'draft';if(!statuses.includes(status))return response({error:'Invalid status'},400);
+ const rows=await env.DB.prepare('SELECT id,question,answer,category,source_ref,status,revision,updated_at FROM faq_entries WHERE status=? ORDER BY updated_at DESC,id LIMIT 100').bind(status).all();
+ return response({entries:rows.results});
+ }
+ if(!['POST','PATCH'].includes(req.method))return response({error:'Method not allowed'},405);
+ if(!req.headers.get('content-type')?.startsWith('application/json'))return response({error:'JSON required'},415);
+ let b:Record<string,unknown>;
+ try{const reader=req.body?.getReader();if(!reader)return response({error:'Invalid body'},400);let size=0,raw='';const decoder=new TextDecoder();while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>20000){await reader.cancel();return response({error:'Too large'},413);}raw+=decoder.decode(value,{stream:true});}b=JSON.parse(raw+decoder.decode());if(!b||typeof b!=='object'||Array.isArray(b))throw Error();}catch{return response({error:'Invalid JSON'},400);}
+ if(req.method==='POST'){
+ if(!validFAQContent(b))return response({error:'Invalid content or source'},400);
+ const id=crypto.randomUUID();
+ await env.DB.prepare("INSERT INTO faq_entries(id,question,answer,category,source_ref,status) VALUES(?,?,?,?,?,'draft')").bind(id,b.question,b.answer,b.category,b.source_ref).run();
+ return response({id},201);
+ }
+ if(typeof b.id!=='string'||!/^[a-f0-9-]{36}$/.test(b.id)||!Number.isSafeInteger(b.revision)||typeof b.action!=='string')return response({error:'Invalid revision or action'},400);
+ const row=await env.DB.prepare('SELECT * FROM faq_entries WHERE id=?').bind(b.id).first<{status:string;revision:number;question:string;answer:string;category:string;source_ref:string}>();
+ if(!row)return response({error:'Not found'},404);
+ if(row.revision!==b.revision)return response({error:'Revision conflict'},409);
+ let result;
+ if(b.action==='edit'){
+ if(row.status==='archived'||!validFAQContent(b))return response({error:'Invalid edit'},400);
+ result=await env.DB.prepare("UPDATE faq_entries SET question=?,answer=?,category=?,source_ref=?,status='draft',revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND status=?").bind(b.question,b.answer,b.category,b.source_ref,b.id,b.revision,row.status).run();
+ }else{
+ const next=nextFAQStatus(row.status,b.action);
+ if(!next||b.confirm!==true||(next==='approved'&&(!validFAQContent(row)|| (row.category==='training'&&env.TRAINING_PUBLIC_APPROVED!=='true'))))return response({error:'Invalid transition or confirmation'},400);
+ result=await env.DB.prepare('UPDATE faq_entries SET status=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND status=?').bind(next,b.id,b.revision,row.status).run();
+ }
+ return result.meta.changes===1?response({ok:true}):response({error:'Revision conflict'},409);
+ }catch{return response({error:'FAQ Manager unavailable. Schema may not be initialized.'},503);}
+}

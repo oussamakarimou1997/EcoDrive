@@ -1,3 +1,4 @@
+import {FAQManager} from './FAQManager';
 import React, { useState, useRef } from 'react';
 import { Search, BookOpen, Bus, MapPin, Users, Tag, Building2, ArrowRight, Info, Loader2, FileText } from 'lucide-react';
 import type { ActiveTab } from './Header';
@@ -32,6 +33,7 @@ export function FAQPage({onNavigate}:{onNavigate:(tab:ActiveTab)=>void}) {
   const sequence=useRef(0);
   async function search(value:string, filter:Category){const id=++sequence.current;setSubmitted(value.trim());if(!value.trim()){setResult({status:'idle'});return;}setResult({status:'loading'});try{const response=await fetch('/api/faq/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:value.trim(),category:filter}),signal:AbortSignal.timeout(20000)});const data=await response.json();if(id!==sequence.current)return;setResult(response.ok?data:{status:'error',error:data.error||'Search unavailable'});}catch{if(id===sequence.current)setResult({status:'error',error:'Search unavailable. Open a source page or retry.'});}}
   return <section className="space-y-5">
+    <FAQManager/>
     <div className="rounded-2xl bg-[#064E3B] dark:bg-[#043427] text-white p-5 sm:p-8">
       <div className="flex items-center gap-2 text-emerald-200 text-xs font-semibold uppercase tracking-wider"><Search className="w-4 h-4"/>Knowledge directory</div>
       <h2 className="text-2xl sm:text-3xl font-bold mt-3">How can we help you?</h2>
