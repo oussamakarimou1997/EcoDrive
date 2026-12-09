@@ -1,0 +1,296 @@
+[
+  {
+    "query": "What is the validity of the learning permit?",
+    "module": 4,
+    "page": 2,
+    "expected": "Learning Permit valid 3 months"
+  },
+  {
+    "query": "How long is the learning permit valid?",
+    "module": 4,
+    "page": 2,
+    "expected": "Learning Permit valid 3 months"
+  },
+  {
+    "query": "When does the learning permit expire?",
+    "module": 4,
+    "page": 2,
+    "expected": "Learning Permit valid 3 months"
+  },
+  {
+    "query": "What is the validity of the RTA file?",
+    "module": 4,
+    "page": 2,
+    "expected": "RTA File valid 6 months from last RTA test attended"
+  },
+  {
+    "query": "How long is the RTA file valid?",
+    "module": 4,
+    "page": 2,
+    "expected": "RTA File valid 6 months from last RTA test attended"
+  },
+  {
+    "query": "What packages are available for LMV?",
+    "module": 1,
+    "page": 5,
+    "expected": "LMV packages Regular, Flexi, Lumpsum, VIP"
+  },
+  {
+    "query": "Which package options exist for light motor vehicle?",
+    "module": 1,
+    "page": 5,
+    "expected": "LMV packages Regular, Flexi, Lumpsum, VIP"
+  },
+  {
+    "query": "What is the cancellation notice period for the VIP package?",
+    "module": 1,
+    "page": 6,
+    "expected": "4-hour cancellation"
+  },
+  {
+    "query": "How much notice to cancel VIP training?",
+    "module": 1,
+    "page": 6,
+    "expected": "4-hour cancellation"
+  },
+  {
+    "query": "What is the Flexi cancellation notice?",
+    "module": 1,
+    "page": 6,
+    "expected": "12-hour cancellation"
+  },
+  {
+    "query": "When must I cancel a Flexi class?",
+    "module": 1,
+    "page": 6,
+    "expected": "12-hour cancellation"
+  },
+  {
+    "query": "What is the Regular cancellation notice?",
+    "module": 1,
+    "page": 6,
+    "expected": "48-hour cancellation"
+  },
+  {
+    "query": "What is the Lumpsum cancellation notice?",
+    "module": 1,
+    "page": 6,
+    "expected": "48-hour cancellation"
+  },
+  {
+    "query": "What is the minimum age for Heavy Bus training?",
+    "module": 2,
+    "page": 6,
+    "expected": "learners above 21 years"
+  },
+  {
+    "query": "How old must HVB learners be?",
+    "module": 2,
+    "page": 6,
+    "expected": "learners above 21 years"
+  },
+  {
+    "query": "What is the minimum age for Heavy Truck?",
+    "module": 2,
+    "page": 3,
+    "expected": "learners above 20 years"
+  },
+  {
+    "query": "What is the age requirement for HVT?",
+    "module": 2,
+    "page": 3,
+    "expected": "learners above 20 years"
+  },
+  {
+    "query": "How many mandatory theory lectures are required for Heavy Truck?",
+    "module": 2,
+    "page": 4,
+    "expected": "9 mandatory theory lectures"
+  },
+  {
+    "query": "How many theory lessons are required for HVT?",
+    "module": 2,
+    "page": 4,
+    "expected": "9 mandatory theory lectures"
+  },
+  {
+    "query": "How many mandatory theory lectures for Heavy Bus?",
+    "module": 2,
+    "page": 7,
+    "expected": "8 mandatory theory lectures"
+  },
+  {
+    "query": "How many theory lessons for HVB?",
+    "module": 2,
+    "page": 7,
+    "expected": "8 mandatory theory lectures"
+  },
+  {
+    "query": "How many mandatory theory lectures for motorcycle?",
+    "module": 1,
+    "page": 10,
+    "expected": "8 mandatory theory lectures"
+  },
+  {
+    "query": "How many training hours without a valid foreign motorcycle license?",
+    "module": 1,
+    "page": 8,
+    "expected": "minimum 20 hours"
+  },
+  {
+    "query": "At what age is the LMV license issued?",
+    "module": 1,
+    "page": 13,
+    "expected": "license issued at 18"
+  },
+  {
+    "query": "How many passengers does a Heavy Bus hold?",
+    "module": 2,
+    "page": 6,
+    "expected": "more than 26 passengers excluding driver"
+  },
+  {
+    "query": "How many articulated training hours are mandatory for Heavy Truck?",
+    "module": 2,
+    "page": 4,
+    "expected": "mandatory 4 hours articulated training"
+  },
+  {
+    "query": "How many theory hours are required for Heavy Forklift?",
+    "module": 2,
+    "page": 8,
+    "expected": "5 hours theory including 5 lectures"
+  },
+  {
+    "query": "How many weekly hours are available in VIP?",
+    "module": 1,
+    "page": 6,
+    "expected": "56 hours weekly"
+  },
+  {
+    "query": "How many weekly hours are available in Flexi?",
+    "module": 1,
+    "page": 6,
+    "expected": "14 hours weekly"
+  },
+  {
+    "query": "How many weekly hours are available in Regular?",
+    "module": 1,
+    "page": 6,
+    "expected": "6 hours weekly"
+  },
+  {
+    "query": "How many weekly hours are available in Lumpsum?",
+    "module": 1,
+    "page": 6,
+    "expected": "10 hours weekly"
+  },
+  {
+    "query": "Who is eligible for the GCC package besides GCC license holders?",
+    "module": 1,
+    "page": 15,
+    "expected": "Golden Visa holders and Cabin Crew eligible for GCC package"
+  },
+  {
+    "query": "What documents does POD require?",
+    "module": 4,
+    "page": 3,
+    "expected": "medical report and Sanad Card"
+  },
+  {
+    "query": "What proof is needed for other-emirate visa holders living in Dubai?",
+    "module": 4,
+    "page": 13,
+    "expected": "Ejari tenancy contract or title deed"
+  },
+  {
+    "query": "What proof is needed for other-emirate visa holders studying in Dubai?",
+    "module": 4,
+    "page": 13,
+    "expected": "official school or college enrollment letter"
+  },
+  {
+    "query": "How long does the other emirate visa review take?",
+    "module": 4,
+    "page": 15,
+    "expected": "2 working days"
+  },
+  {
+    "query": "When will the selected driving school contact the applicant after submission?",
+    "module": 4,
+    "page": 11,
+    "expected": "3 working days"
+  },
+  {
+    "query": "How can staff search a customer profile?",
+    "module": 3,
+    "page": 3,
+    "expected": "LP number, ECO ID or mobile number"
+  },
+  {
+    "query": "Which instructor slot statuses are shown?",
+    "module": 3,
+    "page": 6,
+    "expected": "available, blocked, booked"
+  },
+  {
+    "query": "What does Integrator DI track?",
+    "module": 3,
+    "page": 7,
+    "expected": "tracks CTS lecture attendance"
+  },
+  {
+    "query": "When can staff book a theory test after manual lecture updating?",
+    "module": 5,
+    "page": 1,
+    "expected": "30 minutes"
+  },
+  {
+    "query": "How long does a road test CTS escalation take?",
+    "module": 5,
+    "page": 1,
+    "expected": "48 hours"
+  },
+  {
+    "query": "What does a green dot in ECO System mean?",
+    "module": 5,
+    "page": 1,
+    "expected": "successful class completion in RTA"
+  },
+  {
+    "query": "What does Pay The Required Fees Error mean?",
+    "module": 5,
+    "page": 2,
+    "expected": "test payment is not reflected in RTA"
+  },
+  {
+    "query": "When should staff escalate a persistent empty wallet booking glitch?",
+    "module": 5,
+    "page": 3,
+    "expected": "24 hours"
+  },
+  {
+    "query": "When can the gear category be changed after Golden Chance reactivation?",
+    "module": 4,
+    "page": 21,
+    "expected": "only after reactivation"
+  },
+  {
+    "query": "Which RTA categories are not offered?",
+    "module": 1,
+    "page": 3,
+    "expected": "Category 5 Light Bus and 7 Light Mechanical Equipment are not offered"
+  },
+  {
+    "query": "What is the price of a spaceship license?",
+    "expected": null
+  },
+  {
+    "query": "What is the validity of a submarine permit?",
+    "expected": null
+  },
+  {
+    "query": "How many mandatory theory lectures for helicopter training?",
+    "expected": null
+  }
+]
