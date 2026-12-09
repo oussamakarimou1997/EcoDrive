@@ -23,6 +23,12 @@ export async function handleFAQAdmin(req:Request,env:Env,authorize:()=>Promise<R
  const rows=await env.DB.prepare('SELECT id,question,answer,category,source_ref,status,revision,updated_at FROM faq_entries WHERE status=? ORDER BY updated_at DESC,id LIMIT 100').bind(status).all();
  return response({entries:rows.results});
  }
+ return await handleFAQMutation(req,env);
+ }catch{return response({error:'FAQ Manager unavailable. Schema may not be initialized.'},503);}
+}
+// Internal mutation implementation; not registered as a route. The public handler remains locked.
+export async function handleFAQMutation(req:Request,env:Env){
+ try{
  if(!['POST','PATCH'].includes(req.method))return response({error:'Method not allowed'},405);
  if(!req.headers.get('content-type')?.startsWith('application/json'))return response({error:'JSON required'},415);
  let b:Record<string,unknown>;
