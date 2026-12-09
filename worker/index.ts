@@ -899,6 +899,7 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
     }
 
     if (pathname === '/api/admin/verify' && method === 'POST') {
+      if (!await verifyFAQPreview(request, env)) return faqPreviewUnavailable();
       const clientKey = getClientKey(request);
       try {
         const secondsLeft = await checkVerifyRateLimit(env.DB, clientKey);
@@ -943,6 +944,7 @@ async function handleApiRequest(request: Request, env: Env, url: URL): Promise<R
     }
 
     if (pathname === '/api/admin/logout' && method === 'POST') {
+      if (!await verifyFAQPreview(request, env)) return faqPreviewUnavailable();
       try {
         const token = extractBearerToken(request);
         await revokeAdminSessionToken(env.DB, token, env.ADMIN_ACCESS_CODE);
