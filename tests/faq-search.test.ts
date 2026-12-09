@@ -95,3 +95,9 @@ test('generic lecture words alone cannot establish a subject',()=>{
  const e={tab:'training' as const,title:'Module',page:10,text:'Motorcycle journey: 8 mandatory theory lectures.'};
  expect(trainingAnswerCandidates([e],'How many mandatory theory lectures for hovercraft training?')).toEqual([]);
 });
+
+test('procedural extraction uses reviewed source rather than unrelated live records',async()=>{
+ for(const [q,expected] of [['What documents does POD require?','medical report and Sanad Card'],['Which instructor slot statuses are shown?','available, blocked, booked'],['What does Pay The Required Fees Error mean?','test payment is not reflected in RTA'],['How long does the other emirate visa review take?','2 working days']]){
+ const r=await search(q,'all');expect(r.answer.text).toContain(expected);expect(r.answer.references).toHaveLength(1);
+ }
+});
