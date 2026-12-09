@@ -10,15 +10,33 @@ test('cross origin rejected before authorization',async()=>{const env={} as Env;
 test('authorization errors fail closed',async()=>{const r=await handleFAQAdmin(new Request('https://example.test/api/admin/faq/entries'),{} as Env,async()=>{throw Error('secret');});expect(r.status).toBe(503);expect(await r.text()).not.toContain('secret');});
 
 const fixture={id:'12345678-1234-1234-1234-123456789abc',revision:3,status:'draft',question:'Price?',answer:'See catalog',category:'prices',source_ref:'page:prices'};
-function mockMutation(row:typeof fixture|null,changes:number){
+function mockMutation(row:typeof fixture|null,changes:number,candidates:{id:string;question:string;status:string}[]=[]){
  const calls:{sql:string;args:unknown[]}[]=[];
- const env={DB:{prepare(sql:string){return {bind(...args:unknown[]){calls.push({sql,args});return {first:async()=>row,run:async()=>({meta:{changes}})};}};}}} as unknown as Env;
+ const env={DB:{prepare(sql:string){return {bind(...args:unknown[]){calls.push({sql,args});return {first:async()=>row,all:async()=>({results:candidates}),run:async()=>({meta:{changes}})};}};}}} as unknown as Env;
  return {env,calls};
 }
 const patch=(body:object)=>new Request('https://example.test/api/admin/faq/entries',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 test('stale revision rejected without update',async()=>{const {env,calls}=mockMutation(fixture,1);const r=await handleFAQMutation(patch({id:fixture.id,revision:2,action:'approve',confirm:true}),env);expect(r.status).toBe(409);expect(calls.length).toBe(1);});
-test('concurrent update returns conflict using atomic revision and status predicate',async()=>{const {env,calls}=mockMutation(fixture,0);const r=await handleFAQMutation(patch({id:fixture.id,revision:3,action:'approve',confirm:true}),env);expect(r.status).toBe(409);expect(calls[1].sql).toContain('WHERE id=? AND revision=? AND status=?');expect(calls[1].args).toEqual(['approved',fixture.id,3,'draft']);});
-test('confirmed approval updates exactly one matching revision',async()=>{const {env,calls}=mockMutation(fixture,1);const r=await handleFAQMutation(patch({id:fixture.id,revision:3,action:'approve',confirm:true}),env);expect(r.status).toBe(200);expect(calls[1].sql).toContain('revision=revision+1');});
+test('concurrent update returns conflict using atomic revision and status predicate',async()=>{const {env,calls}=mockMutation(fixture,0);const r=await handleFAQMutation(patch({id:fixture.id,revision:3,action:'approve',confirm:true}),env);expect(r.status).toBe(409);expect(calls[2].sql).toContain('WHERE id=? AND revision=? AND status=?');expect(calls[2].args).toEqual(['approved',fixture.id,3,'draft']);});
+test('confirmed approval updates exactly one matching revision',async()=>{const {env,calls}=mockMutation(fixture,1);const r=await handleFAQMutation(patch({id:fixture.id,revision:3,action:'approve',confirm:true}),env);expect(r.status).toBe(200);expect(calls[2].sql).toContain('revision=revision+1');});
 test('unconfirmed edit and approval never update',async()=>{for(const action of ['edit','approve']){const {env,calls}=mockMutation(fixture,1);const r=await handleFAQMutation(patch({...fixture,action}),env);expect(r.status).toBe(400);expect(calls.length).toBe(1);}});
-test('approved edit returns to draft with atomic revision predicate',async()=>{const {env,calls}=mockMutation({...fixture,status:'approved'},1);const r=await handleFAQMutation(patch({...fixture,action:'edit',confirm:true}),env);expect(r.status).toBe(200);expect(calls[1].sql).toContain("status='draft',revision=revision+1");expect(calls[1].args.slice(-3)).toEqual([fixture.id,3,'approved']);});
+test('approved edit returns to draft with atomic revision predicate',async()=>{const {env,calls}=mockMutation({...fixture,status:'approved'},1);const r=await handleFAQMutation(patch({...fixture,action:'edit',confirm:true}),env);expect(r.status).toBe(200);expect(calls[2].sql).toContain("status='draft',revision=revision+1");expect(calls[2].args.slice(-3)).toEqual([fixture.id,3,'approved']);});
 test('invalid private content cannot create draft',async()=>{const {env,calls}=mockMutation(null,1);const r=await handleFAQMutation(new Request('https://example.test/api/admin/faq/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...fixture,answer:'Call 0501234567'})}),env);expect(r.status).toBe(400);expect(calls.length).toBe(0);});
+
+test('duplicate approval and edit are blocked before write',async()=>{
+ for(const action of ['approve','edit']){
+ const {env,calls}=mockMutation(fixture,1,[{id:'other',question:'PRICE!',status:'approved'}]);
+ const r=await handleFAQMutation(patch({...fixture,action,confirm:true}),env);
+ expect(r.status).toBe(409);expect(calls.every(c=>c.sql.startsWith('SELECT'))).toBe(true);
+ }
+});
+test('similar question requires explicit confirmation; self and archived excluded',async()=>{
+ const row={...fixture,question:'What is the theory test price'};
+ const candidates=[{id:'other',question:'What is the theory test cost',status:'draft'},{id:row.id,question:row.question,status:'draft'},{id:'old',question:row.question,status:'archived'}];
+ for(const confirmSimilar of [false,true]){
+ const {env,calls}=mockMutation(row,1,candidates);
+ const r=await handleFAQMutation(patch({...row,action:'approve',confirm:true,confirmSimilar}),env);
+ expect(r.status).toBe(confirmSimilar?200:409);
+ expect(calls.some(c=>c.sql.startsWith('UPDATE'))).toBe(confirmSimilar);
+ }
+});

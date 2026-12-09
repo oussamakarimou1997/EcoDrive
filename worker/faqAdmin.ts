@@ -1,3 +1,4 @@
+import {duplicateCheck} from './faqDuplicates';
 import type {Env} from './types';
 import {getReviewedTrainingSource} from './trainingSources';
 const categories=['training','prices','transport','branches','branch-info','instructors'];
@@ -35,6 +36,9 @@ export async function handleFAQMutation(req:Request,env:Env){
  try{const reader=req.body?.getReader();if(!reader)return response({error:'Invalid body'},400);let size=0,raw='';const decoder=new TextDecoder();while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>20000){await reader.cancel();return response({error:'Too large'},413);}raw+=decoder.decode(value,{stream:true});}b=JSON.parse(raw+decoder.decode());if(!b||typeof b!=='object'||Array.isArray(b))throw Error();}catch{return response({error:'Invalid JSON'},400);}
  if(req.method==='POST'){
  if(!validFAQContent(b))return response({error:'Invalid content or source'},400);
+ const duplicate=await duplicateCheck(env,String(b.question),undefined);
+ if(duplicate.blocked)return response({error:'Duplicate question'},409);
+ if(duplicate.warnings.length&&b.confirmSimilar!==true)return response({error:'Similar questions require confirmation',warnings:duplicate.warnings},409);
  const id=crypto.randomUUID();
  await env.DB.prepare("INSERT INTO faq_entries(id,question,answer,category,source_ref,status) VALUES(?,?,?,?,?,'draft')").bind(id,b.question,b.answer,b.category,b.source_ref).run();
  return response({id},201);
@@ -46,10 +50,19 @@ export async function handleFAQMutation(req:Request,env:Env){
  let result;
  if(b.action==='edit'){
  if(row.status==='archived'||b.confirm!==true||!validFAQContent(b))return response({error:'Invalid edit'},400);
+ const duplicate=await duplicateCheck(env,String(b.question),b.id);
+ if(duplicate.blocked)return response({error:'Duplicate question'},409);
+ if(duplicate.warnings.length&&b.confirmSimilar!==true)return response({error:'Similar questions require confirmation',warnings:duplicate.warnings},409);
  result=await env.DB.prepare("UPDATE faq_entries SET question=?,answer=?,category=?,source_ref=?,status='draft',revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND status=?").bind(b.question,b.answer,b.category,b.source_ref,b.id,b.revision,row.status).run();
  }else{
  const next=nextFAQStatus(row.status,b.action);
  if(!next||b.confirm!==true||(next==='approved'&&(!validFAQContent(row)|| (row.category==='training'&&env.TRAINING_PUBLIC_APPROVED!=='true'))))return response({error:'Invalid transition or confirmation'},400);
+ if(next==='approved'||b.action==='restore'){
+ const duplicate=await duplicateCheck(env,row.question,b.id);
+ if(duplicate.blocked)return response({error:'Duplicate question'},409);
+ if(duplicate.warnings.length&&b.confirmSimilar!==true)return response({error:'Similar questions require confirmation',warnings:duplicate.warnings},409);
+ 
+ }
  result=await env.DB.prepare('UPDATE faq_entries SET status=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND status=?').bind(next,b.id,b.revision,row.status).run();
  }
  return result.meta.changes===1?response({ok:true}):response({error:'Revision conflict'},409);

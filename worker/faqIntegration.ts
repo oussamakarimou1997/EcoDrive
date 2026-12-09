@@ -2,9 +2,8 @@ import type {Env} from './types';
 import {validFAQContent} from './faqAdmin';
 import {getReviewedTrainingSource} from './trainingSources';
 export type ApprovedFAQ={id:string;question:string;answer:string;category:string;source_ref:string;revision:number;status:string};
-export const normalizeFAQ=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-export function similarity(a:string,b:string){const x=new Set(normalizeFAQ(a).split(' ').filter(Boolean)),y=new Set(normalizeFAQ(b).split(' ').filter(Boolean));return [...x].filter(t=>y.has(t)).length/Math.max(1,new Set([...x,...y]).size);}
-export function duplicates(question:string,rows:ApprovedFAQ[],exclude?:string){return rows.filter(r=>r.id!==exclude&&r.status!=='archived').map(r=>({id:r.id,exact:normalizeFAQ(question)===normalizeFAQ(r.question),score:similarity(question,r.question)})).filter(r=>r.exact||r.score>=.75).sort((a,b)=>b.score-a.score);}
+import {normalizeFAQ} from './faqDuplicates';
+export {normalizeFAQ,similarity,duplicates} from './faqDuplicates';
 export function reviewedExcerpt(ref:string){const m=ref.match(/^module:([1-5]):page:([1-9]\d*)$/);if(!m)return null;const s=getReviewedTrainingSource(Number(m[1]));return s?.privacyReviewed===true?s.pages.find(p=>p.page===Number(m[2]))?.text||null:null;}
 export type CurrentEvidence={tab:string;text:string};
 export function eligibleFAQ(row:ApprovedFAQ,env:Env,current:readonly CurrentEvidence[]=[]){
