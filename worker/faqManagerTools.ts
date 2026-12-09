@@ -1,3 +1,4 @@
+import {collectFAQEvidence} from './faqSearch';
 import type {Env} from './types';
 import {generateFAQDraft,reviewFAQDraft} from './faqAI';
 import {duplicateCheck} from './faqDuplicates';
@@ -15,7 +16,10 @@ export async function runManagerTool(env:Env,action:string,body:Record<string,un
  if(typeof body.id!=='string'||!Number.isSafeInteger(body.revision))throw Error('Invalid entry');
  const row=await env.DB.prepare('SELECT id,question,answer,category,source_ref,revision,status FROM faq_entries WHERE id=? AND revision=?').bind(body.id,body.revision).first<ApprovedFAQ>();
  if(!row)throw Error('Revision conflict');
- return action==='review'?reviewFAQDraft(env,row):refreshKnowledge(env,row);
+ if(action==='review')return reviewFAQDraft(env,row);
+ const {evidence,failures}=await collectFAQEvidence(env,row.category);
+ if(failures.length)throw Error('Source unavailable');
+ return refreshKnowledge(env,row,evidence);
  }
  throw Error('Invalid tool');
 }
