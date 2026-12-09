@@ -6,15 +6,18 @@ const response=(data:unknown,status=200)=>new Response(JSON.stringify(data),{sta
 const safe=(v:unknown,max:number):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!/[\u0000-\u0008\u000b-\u001f]|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\+?\d[\d ()-]{7,}\d/i.test(v);
 export function validFAQContent(b:Record<string,unknown>){
  if(!safe(b.question,500)||!safe(b.answer,4000)||typeof b.category!=='string'||!categories.includes(b.category)||!safe(b.source_ref,100))return false;
- if(b.category==='training'){const m=b.source_ref.match(/^module:([1-5]):page:([1-9]\d*)$/);return !!m&&getReviewedTrainingSource(Number(m[1]))?.pages.some(p=>p.page===Number(m[2]))===true;}
+ if(b.category==='training'){const m=b.source_ref.match(/^module:([1-5]):page:([1-9]\d*)$/);const source=m?getReviewedTrainingSource(Number(m[1])):null;return !!m&&source?.privacyReviewed===true&&source.pages.some(p=>p.page===Number(m[2]));}
  return b.source_ref==='page:'+b.category;
 }
 export function nextFAQStatus(status:string,action:string){return action==='approve'&&status==='draft'?'approved':action==='reject'&&status==='draft'?'rejected':action==='archive'&&['draft','approved','rejected'].includes(status)?'archived':action==='restore'&&status==='archived'?'draft':null;}
+export function faqManagerWritesEnabled(method:string){return method==='GET';}
 export async function handleFAQAdmin(req:Request,env:Env,authorize:()=>Promise<Response|null>){
- const auth=await authorize();if(auth)return auth;
  const url=new URL(req.url);
  if(req.headers.get('origin')&&req.headers.get('origin')!==url.origin)return response({error:'Origin not allowed'},403);
  try{
+ const auth=await authorize();if(auth)return auth;
+ // Fail closed until the separately authorized preview migration and runtime identity gate.
+ if(!faqManagerWritesEnabled(req.method))return response({error:'FAQ Manager writes are not enabled yet'},503);
  if(req.method==='GET'){
  const status=url.searchParams.get('status')||'draft';if(!statuses.includes(status))return response({error:'Invalid status'},400);
  const rows=await env.DB.prepare('SELECT id,question,answer,category,source_ref,status,revision,updated_at FROM faq_entries WHERE status=? ORDER BY updated_at DESC,id LIMIT 100').bind(status).all();
@@ -30,13 +33,13 @@ export async function handleFAQAdmin(req:Request,env:Env,authorize:()=>Promise<R
  await env.DB.prepare("INSERT INTO faq_entries(id,question,answer,category,source_ref,status) VALUES(?,?,?,?,?,'draft')").bind(id,b.question,b.answer,b.category,b.source_ref).run();
  return response({id},201);
  }
- if(typeof b.id!=='string'||!/^[a-f0-9-]{36}$/.test(b.id)||!Number.isSafeInteger(b.revision)||typeof b.action!=='string')return response({error:'Invalid revision or action'},400);
+ if(typeof b.id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(b.id)||(!Number.isSafeInteger(b.revision)||Number(b.revision)<1)||typeof b.action!=='string')return response({error:'Invalid revision or action'},400);
  const row=await env.DB.prepare('SELECT * FROM faq_entries WHERE id=?').bind(b.id).first<{status:string;revision:number;question:string;answer:string;category:string;source_ref:string}>();
  if(!row)return response({error:'Not found'},404);
  if(row.revision!==b.revision)return response({error:'Revision conflict'},409);
  let result;
  if(b.action==='edit'){
- if(row.status==='archived'||!validFAQContent(b))return response({error:'Invalid edit'},400);
+ if(row.status==='archived'||b.confirm!==true||!validFAQContent(b))return response({error:'Invalid edit'},400);
  result=await env.DB.prepare("UPDATE faq_entries SET question=?,answer=?,category=?,source_ref=?,status='draft',revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND status=?").bind(b.question,b.answer,b.category,b.source_ref,b.id,b.revision,row.status).run();
  }else{
  const next=nextFAQStatus(row.status,b.action);
