@@ -4,8 +4,8 @@ import type { Env } from './types';
 import { getReviewedTrainingSource } from './trainingSources';
 import {currentKnowledge} from './faqKnowledge';
 import {recordSearchAggregate} from './faqAnalytics';
-import {consumePersistentLimit,privateRateBucket} from './faqRateLimit';
-import {approvedFAQs,normalizeFAQ,faqLiveWritesEnabled} from './faqIntegration';
+import {consumePersistentLimit,privateRateBucket,cleanupExpiredLimits} from './faqRateLimit';
+import {approvedFAQs,normalizeFAQ} from './faqIntegration';
 import { BRANCHES_DATA } from '../src/data/branchesData';
 
 const categories = ['all','training','prices','transport','branches','branch-info','instructors'] as const;
@@ -89,8 +89,8 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
  const {query,category='all'}=body as {query?:unknown;category?:unknown};
  if(typeof query!=='string'||query.trim().length<2||query.length>500||typeof category!=='string'||!categories.includes(category as Category)||!safe(query))return reply({error:'Enter a valid question without personal contact details.'},400);
  const analytics=await verifyFAQPreview(request,env);
- const writes=faqLiveWritesEnabled();
- if(writes){const secret=(env as Env & {FAQ_RATE_SECRET?:string}).FAQ_RATE_SECRET;if(!secret)return reply({error:'Search unavailable'},503);try{const bucket=await privateRateBucket(request.headers.get('cf-connecting-ip')||'unknown',secret);if(!(await consumePersistentLimit(env,bucket)).allowed)return reply({error:'Too many searches'},429);}catch{return reply({error:'Search unavailable'},503);}}
+ const writes=analytics;
+ if(writes){const secret=(env as Env & {FAQ_RATE_SECRET?:string}).FAQ_RATE_SECRET;if(!secret)return reply({error:'Search unavailable'},503);try{const bucket=await privateRateBucket(request.headers.get('cf-connecting-ip')||'unknown',secret);if(!(await consumePersistentLimit(env,bucket)).allowed)return reply({error:'Too many searches'},429);await cleanupExpiredLimits(env);}catch{return reply({error:'Search unavailable'},503);}}
  const finish=async(data:{status:string;[key:string]:unknown})=>{if(analytics){try{await recordSearchAggregate(env,category,data.status==='answer'?'answer':'empty');}catch{/* aggregate failure does not expose data */}}return reply(data);};
  const terms=faqTerms(query);if(!terms.length)return finish({status:'empty'});
  const {evidence,failures}=await collectFAQEvidence(env,category);const selected=(c:Category)=>category==='all'||category===c;
