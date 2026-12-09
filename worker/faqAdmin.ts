@@ -12,7 +12,7 @@ export function validFAQContent(b:Record<string,unknown>){
  return b.source_ref==='page:'+b.category;
 }
 export function nextFAQStatus(status:string,action:string){return action==='approve'&&status==='draft'?'approved':action==='reject'&&status==='draft'?'rejected':action==='archive'&&['draft','approved','rejected'].includes(status)?'archived':action==='restore'&&status==='archived'?'draft':null;}
-export function faqManagerWritesEnabled(method:string){return method==='GET';}
+export function faqManagerWritesEnabled(method:string):boolean{return method==='GET';}
 export async function handleFAQAdmin(req:Request,env:Env,authorize:()=>Promise<Response|null>){
  const url=new URL(req.url);
  if(req.headers.get('origin')&&req.headers.get('origin')!==url.origin)return response({error:'Origin not allowed'},403);
