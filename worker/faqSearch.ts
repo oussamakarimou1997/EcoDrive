@@ -9,6 +9,23 @@ type Category = typeof categories[number];
 type Evidence = {title:string;tab:Exclude<Category,'all'>;page?:number;text:string;question?:string;managed?:boolean};
 const stop = new Set('what is are the a an how do does can i me my you your to for of in on and or please tell about where when much many'.split(' '));
 export function faqTerms(q:string) {return [...new Set(q.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])].filter(t=>t.length>1&&!stop.has(t)).slice(0,24);}
+// Rank only validated evidence; source priority breaks relevance ties.
+export function rankFAQEvidence(evidence:readonly Evidence[],query:string):Evidence[]{
+ const terms=faqTerms(query), normalized=normalizeFAQ(query);
+ const scored=evidence.map(e=>{
+  const words=new Set((e.text+' '+e.title).toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]);
+  const questionWords=new Set((e.question||'').toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]);
+  const matched=terms.filter(t=>words.has(t)||questionWords.has(t)).length;
+  const exact=!!e.question&&normalizeFAQ(e.question)===normalized;
+  const live=e.tab==='prices'||e.tab==='transport';
+  return {e,matched,exact,live};
+ }).filter(x=>x.matched>0||x.exact).sort((a,b)=>
+  Number(b.exact)-Number(a.exact)||b.matched-a.matched||Number(b.live)-Number(a.live)||
+  Number(!!a.e.managed)-Number(!!b.e.managed)||a.e.title.localeCompare(b.e.title)||
+  (a.e.page||0)-(b.e.page||0)||a.e.text.localeCompare(b.e.text));
+ const seen=new Set<string>();
+ return scored.filter(({e})=>{const key=JSON.stringify([e.tab,e.title,e.page??null,e.text.trim()]);if(seen.has(key))return false;seen.add(key);return true;}).slice(0,8).map(x=>x.e);
+}
 const limits = new Map<string,{count:number;until:number}>();
 let globalWindow={count:0,until:0};
 function allowed(ip:string) {
@@ -75,7 +92,7 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
    if(source)evidence.push({...source,question:row.question,managed:true});
   }
  }catch{/* optional FAQ source unavailable; existing sources remain usable */}
- const ranked=evidence.map(e=>({e,score:(e.question&&normalizeFAQ(e.question)===normalizeFAQ(query)?100:0)+terms.filter(t=>(e.text+' '+e.title+' '+(e.question||'')).toLowerCase().match(/[\p{L}\p{N}]+/gu)?.includes(t)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.e.title.localeCompare(b.e.title)||a.e.text.localeCompare(b.e.text)).slice(0,8).map(x=>x.e);
+ const ranked=rankFAQEvidence(evidence,query);
  if(!ranked.length)return reply({status:'empty',partial:failures.length>0});
  // AI selects reviewed excerpts only. Never send raw user input, live rows or raw PDFs.
  let chosen=ranked.slice(0,4),mode='keyword';

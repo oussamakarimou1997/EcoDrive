@@ -4,7 +4,7 @@ import {getReviewedTrainingSource} from '../worker/trainingSources';
 let aiOutput='[0]', aiFails=false, transientFailures=0, permanentFailure=false;
 const calls:any[]=[];
 mock.module('@google/genai',()=>({Type:{ARRAY:'ARRAY',INTEGER:'INTEGER'},GoogleGenAI:class {models={generateContent:async (arg:any)=>{calls.push(arg);if(transientFailures>0){transientFailures--;throw Object.assign(Error('private error'),{status:503});}if(permanentFailure)throw Object.assign(Error('private error'),{status:404});if(aiFails)throw Error('offline');return {text:aiOutput};}}}}));
-const {handleFAQSearch}=await import('../worker/faqSearch');
+const {handleFAQSearch,rankFAQEvidence}=await import('../worker/faqSearch');
 let ip=0;
 const queries:string[]=[];
 const db={prepare(sql:string){queries.push(sql);if(!/^SELECT /i.test(sql))throw Error('write forbidden');return {all:async()=>({results:sql.includes('FROM prices')?[{category:'LMV',product_name:'Theory test',price_display:'293.5',currency:'AED',private:'secret@example.com'}]:sql.includes('FROM instructors')?[{branch:'Head Office',total:12,Name:'Private Person',mobile:'971501234567'}]:sql.includes('FROM branch_info')?[{office:'Test Office',location:'Test Street',phone:'971501234567'}]:[{center:'DIC',route_code:'A1',title:'Metro route',stop:'Metro station',pickup_time:'08:00'}]})};}};
@@ -21,3 +21,13 @@ test('AI selection, injection containment, invalid IDs and outage fallback',asyn
 test('per-client rate limit and SQL read-only',async()=>{for(let i=0;i<8;i++)expect((await handleFAQSearch(req({query:'theory test',category:'prices'},{ip:'rate-test'}),env)).status).toBe(200);const r=await handleFAQSearch(req({query:'theory test'},{ip:'rate-test'}),env);expect(r.status).toBe(429);expect(r.headers.get('Retry-After')).toBe('60');expect(queries.every(q=>/^SELECT /i.test(q)&&!q.includes('admin_')&&!q.includes('backups'))).toBe(true);});
 
 test('bounded transient retry and permanent model failure fallback',async()=>{const e={...env,GEMINI_API_KEY:'mock-only'};aiOutput='[0]';let before=calls.length;transientFailures=1;expect((await search('heavy truck','training',e)).mode).toBe('ai-selected');expect(calls.length-before).toBe(2);before=calls.length;transientFailures=2;expect((await search('heavy truck','training',e)).mode).toBe('keyword');expect(calls.length-before).toBe(2);before=calls.length;permanentFailure=true;expect((await search('heavy truck','training',e)).mode).toBe('keyword');expect(calls.length-before).toBe(1);permanentFailure=false;});
+
+test('source ranking prioritizes live evidence on ties and deduplicates identical references',()=>{
+ const price={tab:'prices' as const,title:'Prices',text:'Theory test 293.5 AED'};
+ const training={tab:'training' as const,title:'Module',page:1,text:'Theory test guidance'};
+ const alias={...price,managed:true,question:'Theory test'};
+ expect(rankFAQEvidence([training,price,alias],'theory test')).toEqual([alias,training]);
+ expect(rankFAQEvidence([training,price],'theory test')[0]).toEqual(price);
+ expect(rankFAQEvidence([price,alias],'unrelated')).toEqual([]);
+ expect(rankFAQEvidence([price,{...price,text:'Theory test second service'}],'theory test')).toHaveLength(2);
+});
