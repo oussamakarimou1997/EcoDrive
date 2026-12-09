@@ -42,3 +42,5 @@ test('similar question requires explicit confirmation; self and archived exclude
 });
 
 test('below threshold does not require similarity confirmation',async()=>{const row={...fixture,question:'What is the theory test price'};const {env}=mockMutation(row,1,[{id:'other',question:'What is the theory test cost',status:'draft'}]);expect((await handleFAQMutation(patch({...row,action:'approve',confirm:true}),env)).status).toBe(200);});
+
+test('new manager tools remain locked before auth and database access',async()=>{for(const tool of ['generate','review','duplicates','refresh','stats']){const r=await handleFAQAdmin(new Request('https://example.test/api/admin/faq/entries?tool='+tool,{method:'POST'}),{get DB(){throw Error('DB accessed');}} as unknown as Env,async()=>{throw Error('auth accessed');});expect(r.status).toBe(503);expect(await r.text()).toContain('locked');}});

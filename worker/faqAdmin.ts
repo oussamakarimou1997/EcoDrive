@@ -15,6 +15,7 @@ export function faqManagerWritesEnabled(method:string){return method==='GET';}
 export async function handleFAQAdmin(req:Request,env:Env,authorize:()=>Promise<Response|null>){
  const url=new URL(req.url);
  if(req.headers.get('origin')&&req.headers.get('origin')!==url.origin)return response({error:'Origin not allowed'},403);
+ if(url.searchParams.has('tool'))return response({error:'FAQ tools are locked'},503);
  try{
  const auth=await authorize();if(auth)return auth;
  // Fail closed until the separately authorized preview migration and runtime identity gate.
