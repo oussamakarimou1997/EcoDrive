@@ -15,10 +15,10 @@ const stop = new Set('what is are the a an how do does can i me my you your to f
 export function faqTerms(q:string) {return [...new Set(q.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])].filter(t=>t.length>1&&!stop.has(t)).slice(0,24);}
 // Rank only validated evidence; source priority breaks relevance ties.
 export function rankFAQEvidence(evidence:readonly Evidence[],query:string):Evidence[]{
- const terms=faqTerms(query), normalized=normalizeFAQ(query);
+ const terms=faqTerms(conceptText(query)), normalized=normalizeFAQ(query);
  const scored=evidence.map(e=>{
-  const words=new Set((e.text+' '+e.title).toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]);
-  const questionWords=new Set((e.question||'').toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]);
+  const words=new Set(conceptText(e.text+' '+e.title).match(/[\p{L}\p{N}]+/gu)||[]);
+  const questionWords=new Set(conceptText(e.question||'').match(/[\p{L}\p{N}]+/gu)||[]);
   const matched=terms.filter(t=>words.has(t)||questionWords.has(t)).length;
   const exact=!!e.question&&normalizeFAQ(e.question)===normalized;
   const live=e.tab==='prices'||e.tab==='transport';
@@ -39,11 +39,32 @@ export function faqIntent(query:string):Category{
  if(/\b(instructor|instructors)\b/.test(q))return 'instructors';
  return 'all';
 }
+// Match the requested attribute as well as the subject. No external model or private data.
+const attributePatterns: [RegExp,RegExp][]=[
+ [/\b(validity|valid for|expire|expiry|expiration|how long.*valid)\b/,/\b(validity|valid|expires?|expiry|expiration)\b/],
+ [/\b(minimum age|how old|age requirement)\b/,/\b(age|years old|above \d+ years|at least \d+ years)\b/],
+ [/\b(cancellation|cancel|cancelling)\b/,/\b(cancel|cancellation|cancelling)\b/],
+ [/\b(lectures|theory lessons)\b/,/\b(lectures|theory lessons)\b/],
+ [/\b(packages|package options)\b/,/\b(packages|package)\b/]
+];
+function conceptText(value:string){
+ return normalizeFAQ(value).replace(/\bheavy bus\b/g,'hvb').replace(/\bheavy truck\b/g,'hvt').replace(/\blight motor vehicle\b/g,'lmv').replace(/\bmotorcycle\b/g,'mot').replace(/\blearners? permit\b/g,'learning permit');
+}
+export function attributeEvidence(evidence:readonly Evidence[],query:string):Evidence[]{
+ const q=conceptText(query);
+ const attribute=attributePatterns.find(([pattern])=>pattern.test(q));
+ if(!attribute)return rankFAQEvidence(evidence,query);
+ const subjects=['hvb','hvt','lmv','mot','hme','vip','learning permit'].filter(x=>new RegExp('\\b'+x+'\\b').test(q));
+ return rankFAQEvidence(evidence.filter(e=>{
+  const body=conceptText(e.text);
+  return attribute[1].test(body)&&subjects.every(x=>new RegExp('\\b'+x+'\\b').test(body));
+ }),q);
+}
 export function intentEvidence(evidence:readonly Evidence[],query:string,category:string):Evidence[]{
  const intent=category==='all'?faqIntent(query):category;
  const q=normalizeFAQ(query);
  const eligible=evidence.filter(e=>intent==='all'||e.tab===intent).filter(e=>!(e.tab==='training'&&/\b(age|eligibility|how old)\b/.test(q)&&/exclude age and eligibility questions/i.test(e.text)));
- return rankFAQEvidence(eligible,query);
+ return attributeEvidence(eligible,query);
 }
 const limits = new Map<string,{count:number;until:number}>();
 let globalWindow={count:0,until:0};
