@@ -247,7 +247,11 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
    if(source)evidence.push({...source,question:row.question,managed:true});
   }
  }catch{/* optional FAQ source unavailable; existing sources remain usable */}
- const ranked=intentEvidence(evidence,query,category);
+ // For policy questions with no explicit live-data intent, prefer reviewed training.
+ const natural=/^(what|which|how|when|where|why|who|at what|can|does|is|are)\b/i.test(query.trim());
+ const inferred=faqIntent(query);
+ const policy=natural&&category==='all'&&inferred==='all'&&/\b(training|test|exam|assessment|license|licence|course|application|payment|wallet|package|documents|permit)\b/i.test(query);
+ const ranked=intentEvidence(evidence,query,policy?'training':category);
  if(!ranked.length)return finish({status:'empty',partial:failures.length>0});
  const direct=directTrainingAnswer(ranked,query)||proceduralAnswer(ranked,query);
  if(direct)return finish({status:'answer',answer:{text:direct.text,references:[{title:direct.source.title,tab:direct.source.tab,page:direct.source.page}]},mode:'keyword',partial:failures.length>0});

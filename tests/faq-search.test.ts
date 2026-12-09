@@ -131,3 +131,12 @@ test('contextual AI reranking sends reviewed context but returns only selected s
  expect(r.answer.text).toBe(payload.excerpts[0].text);
  expect(r.answer.references).toHaveLength(1);
 });
+
+test('natural policy questions with mixed evidence use reviewed training rather than price fallback',async()=>{
+ aiOutput='[0]';
+ const r=await search('What happens if motorcycle students fail their yard test?','all',{...env,GEMINI_API_KEY:'mock-only'});
+ expect(r.status).toBe('answer');
+ expect(r.mode).toBe('ai-selected');
+ expect(r.answer.references).toHaveLength(1);
+ expect(r.answer.references[0].tab).toBe('training');
+});
