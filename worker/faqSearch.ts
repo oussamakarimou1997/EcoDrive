@@ -121,7 +121,22 @@ export function directTrainingAnswer(ranked:readonly Evidence[],query:string){
 
 
  // For natural-language training questions, select literal sentences rather than entire pages.
- export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string):Evidence[]{
+ 
+// Keep answer spans verbatim and separate from their surrounding reviewed context.
+// Context is for retrieval only; it must never be returned as an answer automatically.
+export function contextualTrainingChunks(evidence:readonly Evidence[]){
+ return evidence.filter(e=>e.tab==='training'&&!e.managed).flatMap(source=>{
+  const sentences=source.text.split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+  return sentences.map((text,index)=>({
+   source, text, index,
+   context:source.text,
+   previous:sentences[index-1]||'',
+   next:sentences[index+1]||''
+  })).filter(chunk=>chunk.text.length<=650&&chunk.context.length<=4000);
+ });
+}
+
+export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string):Evidence[]{
   const q=conceptText(query);
   const attribute=attributePatterns.find(([pattern])=>pattern.test(q));
   const subjects=['hvb','hvt','lmv','mot','hme','vip','learning permit','rta file'].filter(x=>new RegExp('\\b'+x+'\\b').test(q));
