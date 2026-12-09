@@ -90,3 +90,8 @@ test('weekly hours and cancellation paraphrases use one source',async()=>{
  const r=await search(q,'all');expect(r.answer.text).toBe(answer);expect(r.answer.references).toHaveLength(1);
  }
 });
+
+test('generic lecture words alone cannot establish a subject',()=>{
+ const e={tab:'training' as const,title:'Module',page:10,text:'Motorcycle journey: 8 mandatory theory lectures.'};
+ expect(trainingAnswerCandidates([e],'How many mandatory theory lectures for hovercraft training?')).toEqual([]);
+});
