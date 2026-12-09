@@ -59,3 +59,13 @@ test('attribute and subject matching rejects unrelated excerpts and supports veh
  expect(attributeEvidence([permit,fee],'What is the validity of the learning permit?')).toEqual([permit]);
  expect(attributeEvidence([fee],'What is the validity of the learning permit?')).toEqual([]);
 });
+
+test('direct answers from actual reviewed sources exclude unrelated rows',async()=>{
+ for(const [q,expected,page] of [
+ ['What is the validity of the learning permit?','Learning Permit valid 3 months.',2],
+ ['What packages are available for LMV?','LMV packages Regular, Flexi, Lumpsum, VIP.',5],
+ ['What is the minimum age for Heavy Bus training?','Heavy Bus category 6; learners above 21 years.',6],
+ ['How many mandatory theory lectures are required for Heavy Truck?','Heavy Truck: 9 mandatory theory lectures.',4],
+ ['What is the cancellation notice period for the VIP package?','VIP: 4-hour cancellation.',6]
+ ] as const){const r=await search(q,'all');expect(r.answer.text).toBe(expected);expect(r.answer.references).toHaveLength(1);expect(r.answer.references[0].page).toBe(page);}
+});

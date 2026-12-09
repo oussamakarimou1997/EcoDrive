@@ -66,6 +66,29 @@ export function intentEvidence(evidence:readonly Evidence[],query:string,categor
  const eligible=evidence.filter(e=>intent==='all'||e.tab===intent).filter(e=>!(e.tab==='training'&&/\b(age|eligibility|how old)\b/.test(q)&&/exclude age and eligibility questions/i.test(e.text)));
  return attributeEvidence(eligible,query);
 }
+
+export function directTrainingAnswer(ranked:readonly Evidence[],query:string){
+ const q=conceptText(query);
+ const subjects=['learning permit','rta file','hvb','hvt','lmv','mot','vip','regular','flexi','lumpsum'].filter(x=>new RegExp('\\b'+x+'\\b').test(q));
+ if(subjects.length!==1)return null;
+ const subject=subjects[0];
+ const names:Record<string,string>={hvb:'Heavy Bus',hvt:'Heavy Truck',lmv:'LMV',mot:'Motorcycle',vip:'VIP',regular:'Regular',flexi:'Flexi',lumpsum:'Lumpsum','learning permit':'Learning Permit','rta file':'RTA File'};
+ const name=names[subject];
+ let pattern:RegExp|undefined;
+ if(/\b(validity|valid for|expire|expiry|expiration|how long.*valid)\b/.test(q))pattern=new RegExp('\\b'+name+' valid(?:ity)? (?:for )?\\d+ months?(?: from last RTA test attended)?','i');
+ else if(/\b(minimum age|how old|age requirement)\b/.test(q))pattern=new RegExp('\\b'+name+'(?: category \\d+;)? learners above \\d+ years(?: and \\d+ months)?','i');
+ else if(/\b(lectures|theory lessons)\b/.test(q)&&/\b(mandatory|required|how many)\b/.test(q))pattern=new RegExp('\\b'+name+' journey:[^.]*?\\b(\\d+ mandatory theory lectures)','i');
+ else if(/\b(packages|package options)\b/.test(q)&&subject==='lmv')pattern=/\bLMV packages [^.]+/i;
+ else if(/\b(cancellation|cancel|cancelling)\b/.test(q))pattern=new RegExp('\\b'+name+':[^.]*?\\b(\\d+-hour cancellation)','i');
+ if(!pattern)return null;
+ const matches=ranked.filter(e=>e.tab==='training').flatMap(e=>{
+  const m=e.text.match(pattern);if(!m)return [];
+  return [{text:m[1]?name+': '+m[1]+'.':m[0]+'.',source:e}];
+ });
+ if(!matches.length||new Set(matches.map(m=>m.text.toLowerCase())).size!==1)return null;
+ return matches[0];
+}
+
 const limits = new Map<string,{count:number;until:number}>();
 let globalWindow={count:0,until:0};
 function allowed(ip:string) {
@@ -144,6 +167,8 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
  }catch{/* optional FAQ source unavailable; existing sources remain usable */}
  const ranked=intentEvidence(evidence,query,category);
  if(!ranked.length)return finish({status:'empty',partial:failures.length>0});
+ const direct=directTrainingAnswer(ranked,query);
+ if(direct)return finish({status:'answer',answer:{text:direct.text,references:[{title:direct.source.title,tab:direct.source.tab,page:direct.source.page}]},mode:'keyword',partial:failures.length>0});
  // AI selects reviewed excerpts only. Never send raw user input, live rows or raw PDFs.
  let chosen=ranked.slice(0,4),mode='keyword';
  const reviewed=ranked.filter(e=>e.tab==='training'&&!e.managed);
