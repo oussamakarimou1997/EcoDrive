@@ -44,7 +44,7 @@ test('intent routes policy questions away from unrelated live rows',()=>{
  expect(intentEvidence([vip,instructor],'What is the cancellation notice period for the VIP package?','all')).toEqual([vip]);
  expect(intentEvidence([bus,forklift],'What is the minimum age for Heavy Bus training?','all')).toEqual([bus]);
  expect(faqIntent('What packages are available for LMV?')).toBe('training');
- expect(intentEvidence([price,permit],'learning permit validity','prices')).toEqual([price]);
+ expect(intentEvidence([price,permit],'learning permit validity','prices')).toEqual([]);
 });
 
 test('attribute and subject matching rejects unrelated excerpts and supports vehicle aliases',()=>{
