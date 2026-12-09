@@ -1,3 +1,4 @@
+import {verifyFAQPreview} from './faqPreviewGate';
 import {managerToolsEnabled,runManagerTool} from './faqManagerTools';
 import {duplicateCheck,duplicateSnapshotGuard} from './faqDuplicates';
 import type {Env} from './types';
@@ -17,12 +18,13 @@ export async function handleFAQAdmin(req:Request,env:Env,authorize:()=>Promise<R
  const url=new URL(req.url);
  if(req.headers.get('origin')&&req.headers.get('origin')!==url.origin)return response({error:'Origin not allowed'},403);
  const tool=url.searchParams.get('tool');
+ const previewWrite=req.method!=='GET'&&['POST','PATCH'].includes(req.method)&&await verifyFAQPreview(req,env);
  if(tool!==null&&!managerToolsEnabled())return response({error:'FAQ tools are locked'},503);
- if(!faqManagerWritesEnabled(req.method))return response({error:'FAQ Manager writes are not enabled yet'},503);
+ if(!faqManagerWritesEnabled(req.method)&&!previewWrite)return response({error:'FAQ Manager writes are not enabled yet'},503);
  try{
  const auth=await authorize();if(auth)return auth;
  // Fail closed until the separately authorized preview migration and runtime identity gate.
- if(!faqManagerWritesEnabled(req.method))return response({error:'FAQ Manager writes are not enabled yet'},503);
+ if(!faqManagerWritesEnabled(req.method)&&!previewWrite)return response({error:'FAQ Manager writes are not enabled yet'},503);
  if(tool!==null){
  if(req.method!=='POST')return response({error:'Method not allowed'},405);
  if(!req.headers.get('content-type')?.startsWith('application/json'))return response({error:'JSON required'},415);
