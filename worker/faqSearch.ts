@@ -109,6 +109,7 @@ export function directTrainingAnswer(ranked:readonly Evidence[],query:string){
  const name=names[subject];
  let pattern:RegExp|undefined;
  if(/\b(validity|valid for|expire|expiry|expiration|how long.*valid)\b/.test(q))pattern=new RegExp('\\b'+name+' valid(?:ity)? (?:for )?\\d+ months?(?: from last RTA test attended)?','i');
+ else if(/\b(minimum age|how old|age requirement)\b/.test(q)&&subject==='mot')pattern=/\bMotorcycle training[^.]*\.\s*Minimum age \d+(?: years)?/i;
  else if(/\b(minimum age|how old|age requirement)\b/.test(q))pattern=new RegExp('\\b'+name+'(?: category \\d+;)? learners above \\d+ years(?: and \\d+ months)?','i');
  else if(/\b(lectures|theory lessons)\b/.test(q)&&/\b(mandatory|required|how many)\b/.test(q))pattern=new RegExp('\\b'+name+' journey:[^.]*?\\b(\\d+ mandatory theory lectures)','i');
  else if(/\b(packages|package options)\b/.test(q)&&subject==='lmv')pattern=/\bLMV packages [^.]+/i;
@@ -199,7 +200,12 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
   if(/\bmust be carried\b[^.!?]*\botherwise\b/i.test(span)){
    contextWords.add('miss');spanWords.add('miss');
   }
-  if(!anchors.length||!anchors.some(w=>spanWords.has(w)))return false;
+  // A standalone age sentence can inherit its subject from the immediately preceding sentence only.
+  const ageSpan=/^Minimum age \d+(?: years)?[.!]?$/i.test(span.trim());
+  const ageQuery=/\b(minimum age|how old|age requirement)\b/.test(conceptText(query));
+  const preceding=context.slice(0,context.indexOf(span)).trim().split(/(?<=[.!?])\s+/).pop()||'';
+  const inheritedAge=ageSpan&&ageQuery&&anchors.length>0&&anchors.every(w=>tokens(preceding).includes(w));
+  if(!anchors.length||(!inheritedAge&&!anchors.some(w=>spanWords.has(w))))return false;
   if(anchors.some(w=>!contextWords.has(w)))return false;
   const attribute=attributePatterns.find(([pattern])=>pattern.test(conceptText(query)));
   return !attribute||attribute[1].test(conceptText(span));
