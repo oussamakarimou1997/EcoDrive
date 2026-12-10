@@ -344,3 +344,24 @@ test('compound recognized attributes require coverage of each attribute',()=>{
  expect(validateContextualAnswer(q,'Motorcycle license minimum age 17 years.',complete)).toBe(false);
  expect(validateContextualAnswer(q,'Motorcycle license validity 2 years.',complete)).toBe(false);
 });
+
+test('expanded contextual shortlist recovers valid evidence after rejected higher ranks',()=>{
+ const q='How many night hours are included in beginner heavy bus training?';
+ const decoys=Array.from({length:20},(_,i)=>({tab:'training' as const,title:'Decoy '+i,page:1,text:'Heavy Bus beginner night training hours are included.'}));
+ const valid={tab:'training' as const,title:'Reviewed',page:1,text:'Heavy Bus beginner night training requires 1 hour.'};
+ const evidence=[...decoys,valid];
+ const shortlist=rankContextualChunks(evidence,q);
+ expect(shortlist).toHaveLength(16);
+ expect(shortlist.filter(c=>validateContextualAnswer(q,c.text,c.context))).toHaveLength(0);
+ const recovered=rankContextualChunks(evidence,q,64).filter(c=>validateContextualAnswer(q,c.text,c.context)).slice(0,16);
+ expect(recovered).toHaveLength(1);
+ expect(recovered[0]?.text).toBe(valid.text);
+});
+test('expanded contextual recovery retains inspection and AI shortlist bounds',()=>{
+ const q='How many night hours for beginner heavy bus training?';
+ const evidence=Array.from({length:80},(_,i)=>({tab:'training' as const,title:'Reviewed '+i,page:1,text:'Heavy Bus beginner night training requires 1 hour.'}));
+ const inspected=rankContextualChunks(evidence,q,64);
+ expect(inspected).toHaveLength(64);
+ expect(inspected.filter(c=>validateContextualAnswer(q,c.text,c.context)).slice(0,16)).toHaveLength(16);
+ expect(inspected.filter(c=>validateContextualAnswer('How many night hours for submarine training?',c.text,c.context))).toHaveLength(0);
+});
