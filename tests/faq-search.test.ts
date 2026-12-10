@@ -328,3 +328,19 @@ test('continuation chunks never join pages or unrelated sentences',()=>{
  const long={...first,text:'A'.repeat(630)+'. Wait until the wallet is funded.'};
  expect(contextualTrainingChunks([long]).every(c=>c.text.length<=650)).toBe(true);
 });
+
+test('compound renewal questions require location and fee inclusion evidence',()=>{
+ const q='Where can a learning permit be renewed and is the fee included?';
+ const complete='Learning Permit renewal directly on RTA website incurs extra fee not included in Eco Drive packages.';
+ expect(validateContextualAnswer(q,complete,complete)).toBe(true);
+ expect(validateContextualAnswer(q,'Learning Permit renewal directly on RTA website.',complete)).toBe(false);
+ expect(validateContextualAnswer(q,'Learning Permit renewal incurs extra fee not included.',complete)).toBe(false);
+ expect(validateContextualAnswer(q,'Learning Permit renewal directly on RTA website incurs extra fee.',complete)).toBe(false);
+});
+test('compound recognized attributes require coverage of each attribute',()=>{
+ const q='What is the minimum age and validity of a motorcycle license?';
+ const complete='Motorcycle license minimum age 17 years; validity 2 years.';
+ expect(validateContextualAnswer(q,complete,complete)).toBe(true);
+ expect(validateContextualAnswer(q,'Motorcycle license minimum age 17 years.',complete)).toBe(false);
+ expect(validateContextualAnswer(q,'Motorcycle license validity 2 years.',complete)).toBe(false);
+});
