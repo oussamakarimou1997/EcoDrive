@@ -634,3 +634,21 @@ test('CTS attendance recovery does not bypass reviewed training approval',async(
  const result=await search(remainingReviewedCases[1].query,'training',{...env,TRAINING_PUBLIC_APPROVED:'false'});
  expect(result.status).toBe('empty');
 });
+
+for(const c of [
+ {query:remainingReviewedCases[0].query,answer:remainingReviewedCases[0].answer,page:2},
+ {query:'How many LMV training hours are required without a home-country license?',answer:'LMV 20 hours for less than 2 years experience or no home-country license.',page:11}
+]){
+ test('stable reviewed answer without AI selection: '+c.query,async()=>{
+  const before=calls.length, previousOutput=aiOutput;
+  aiOutput='[]';
+  try{
+   const result=await search(c.query,'all',{...env,GEMINI_API_KEY:'mock-only'});
+   expect(result.status).toBe('answer');
+   expect(result.mode).toBe('keyword');
+   expect(result.answer?.text).toBe(c.answer);
+   expect(result.answer?.references).toEqual([{title:'Training Module - 1 v.1.pdf',tab:'training',page:c.page}]);
+   expect(calls.length).toBe(before);
+  }finally{aiOutput=previousOutput;}
+ });
+}
