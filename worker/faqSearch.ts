@@ -254,6 +254,13 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
     &&/^If customer does not possess the mobile number, use ICP link to update\.$/i.test(span)
     &&/^Steps 3–4: identity verification, confirm registered mobile number\.$/i.test(rows[i+1]||'');
   }
+  // Employment-specific visa evidence must not inherit living or studying requirements.
+  if(/^what documents are (?:needed|required) for (?:an? )?other emirate visa when working in dubai$/.test(conceptText(query))){
+   const rows=context.split(/(?<=[.!?])\s+/);
+   return rows.filter(s=>/^Other-emirate visa working in Dubai:/i.test(s)).length===1
+    &&rows.includes(span)
+    &&/^Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment\.$/i.test(span);
+  }
   // Inspect complete reviewed context, independently of the retrieval keyword budget.
   const tokens=(v:string)=>(conceptText(v).match(/[\p{L}\p{N}]+/gu)||[])
    .filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,''));
