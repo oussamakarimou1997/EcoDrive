@@ -403,3 +403,22 @@ test('reviewed motorcycle package list binds the correct vehicle and page',async
  expect(result.answer?.text).toBe(mot);
  expect(result.answer?.references).toEqual([{title:'Training Module - 1 v.1.pdf',tab:'training',page:5}]);
 });
+
+test('reviewed package rows preserve vehicle scope and reject unsupported attributes',()=>{
+ const page=getReviewedTrainingSource(1)!.pages.find(p=>p.page===5)!;
+ const rows=page.text.split(/(?<=[.!?])\s+/);
+ for(const [vehicle,index] of [['LMV',0],['motorcycle',1],['heavy truck',2],['heavy bus',2],['HME',2]] as const){
+  const q='Which packages are offered for '+vehicle+' learners?';
+  expect(validateContextualAnswer(q,rows[index],page.text)).toBe(true);
+  for(const [i,row] of rows.entries())if(i!==index)expect(validateContextualAnswer(q,row,page.text)).toBe(false);
+ }
+ for(const row of rows){
+  expect(validateContextualAnswer('Which packages are offered for submarine learners?',row,page.text)).toBe(false);
+  expect(validateContextualAnswer('Which Diamond Elite packages are offered for motorcycle learners?',row,page.text)).toBe(false);
+ }
+ const q='Which packages are offered for motorcycle learners?';
+ const mot=rows[1];
+ expect(validateContextualAnswer(q,mot,rows[0]+' Registration details. '+mot)).toBe(false);
+ expect(validateContextualAnswer(q,mot+' VIP.',page.text)).toBe(false);
+ expect(validateContextualAnswer(q,mot,mot)).toBe(false);
+});
