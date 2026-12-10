@@ -401,5 +401,5 @@ test('reviewed motorcycle package list binds the correct vehicle and page',async
  const result=await search(q,'all',{...env,GEMINI_API_KEY:'mock-only'});
  expect(result.status).toBe('answer');
  expect(result.answer?.text).toBe(mot);
- expect(result.answer?.references).toEqual([{title:'Module - 1',tab:'training',page:5}]);
+ expect(result.answer?.references).toEqual([{title:'Training Module - 1 v.1.pdf',tab:'training',page:5}]);
 });
