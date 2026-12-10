@@ -9,7 +9,7 @@ import {getReviewedTrainingSource} from '../worker/trainingSources';
 let aiOutput='[0]', aiFails=false, transientFailures=0, permanentFailure=false;
 const calls:any[]=[];
 mock.module('@google/genai',()=>({Type:{ARRAY:'ARRAY',INTEGER:'INTEGER'},GoogleGenAI:class {models={generateContent:async (arg:any)=>{calls.push(arg);if(transientFailures>0){transientFailures--;throw Object.assign(Error('private error'),{status:503});}if(permanentFailure)throw Object.assign(Error('private error'),{status:404});if(aiFails)throw Error('offline');return {text:aiOutput};}}}}));
-const {handleFAQSearch,rankFAQEvidence,normalizeFAQConcepts,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer,directVehiclePackages,directPermitRenewal,directWalletReapplication}=await import('../worker/faqSearch');
+const {handleFAQSearch,rankFAQEvidence,normalizeFAQConcepts,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer,directVehiclePackages,directPermitRenewal,directWalletReapplication,directCTSDuration}=await import('../worker/faqSearch');
 let ip=0;
 const queries:string[]=[];
 const db={prepare(sql:string){queries.push(sql);if(!/^SELECT /i.test(sql))throw Error('write forbidden');return {all:async()=>({results:sql.includes('FROM prices')?[{category:'LMV',product_name:'Theory test',price_display:'293.5',currency:'AED',private:'secret@example.com'}]:sql.includes('FROM instructors')?[{branch:'Head Office',total:12,Name:'Private Person',mobile:'971501234567'}]:sql.includes('FROM branch_info')?[{office:'Test Office',location:'Test Street',phone:'971501234567'}]:[{center:'DIC',route_code:'A1',title:'Metro route',stop:'Metro station',pickup_time:'08:00'}]})};}};
@@ -574,4 +574,27 @@ test('reviewed CTS duration returns exact source answer even when AI would absta
   expect(result.answer?.references).toEqual([{title:'RTA Test Booking Errors.pdf',tab:'training',page:1}]);
   expect(calls.length).toBe(before);
  }finally{aiOutput=previousOutput;}
+});
+
+test('direct CTS duration rejects ambiguous, unreviewed and mismatched evidence',()=>{
+ const query='How long does a completed but unupdated road test training CTS issue take?';
+ const answer='For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours.';
+ const page=getReviewedTrainingSource(5)!.pages.find(p=>p.page===1)!;
+ const source={tab:'training' as const,title:'RTA Test Booking Errors.pdf',page:1,text:page.text};
+ expect(directCTSDuration([source],query)?.text).toBe(answer);
+ expect(directCTSDuration([source],query.replace('unupdated','not updated'))?.text).toBe(answer);
+ expect(directCTSDuration([source,{...source,page:2}],query)).toBeNull();
+ expect(directCTSDuration([{...source,managed:true}],query)).toBeNull();
+ expect(directCTSDuration([{...source,tab:'prices'}],query)).toBeNull();
+ expect(directCTSDuration([{...source,text:page.text.replace('48 hours','30 minutes')}],query)).toBeNull();
+ expect(directCTSDuration([{...source,text:page.text.replace('if completed but not updated in RTA','if incomplete')}],query)).toBeNull();
+ expect(directCTSDuration([{...source,text:page.text.replace('For Road Test,','For Theory Test,')}],query)).toBeNull();
+ expect(directCTSDuration([{...source,text:page.text+' '+page.text}],query)).toBeNull();
+ expect(directCTSDuration([source],query.replace('road test','theory test'))).toBeNull();
+ expect(directCTSDuration([source],query.replace('completed but unupdated','incomplete'))).toBeNull();
+ expect(directCTSDuration([source],query.replace('unupdated','updated'))).toBeNull();
+});
+test('CTS duration recovery does not bypass reviewed training approval',async()=>{
+ const result=await search('How long does a completed but unupdated road test training CTS issue take?','training',{...env,TRAINING_PUBLIC_APPROVED:'false'});
+ expect(result.status).toBe('empty');
 });
