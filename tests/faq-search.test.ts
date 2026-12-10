@@ -448,3 +448,29 @@ test('direct package recovery rejects ambiguous or unreviewed rows and extra con
  expect(directVehiclePackages([source],'Which packages are offered for experienced motorcycle learners?')).toBeNull();
  expect(directVehiclePackages([{...source,text:'MOT Regular, Flexi, Lumpsum.'}],q)).toBeNull();
 });
+
+const remainingReviewedCases=[
+ {module:1,page:2,query:"Which values guide Eco Drive's training mission?",answer:"Values: sustainability, integrity, dedication, ethics and customer-centric practices."},
+ {module:3,page:8,query:"Which response fields indicate successful CTS lecture attendance entries?",answer:"Success appears in response code and message for successful entries."},
+ {module:4,page:2,query:"Where can a learning permit be renewed and is the fee included?",answer:"Renewal directly on RTA website incurs extra fee not included in Eco Drive packages."},
+ {module:4,page:5,query:"What should a customer do if they do not possess the registered mobile number?",answer:"If customer does not possess the mobile number, use ICP link to update."},
+ {module:4,page:13,query:"What documents are needed for another emirate visa when working in Dubai?",answer:"Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment."},
+ {module:5,page:2,query:"When should a customer reapply after E-Wallet Account Verification Failed?",answer:"Wait until the wallet is funded before reapplying and avoid clicking the same error more than once."}
+] as const;
+for(const c of remainingReviewedCases){
+ test('reviewed diagnostic retrieval M'+c.module+' p'+c.page+' '+c.query,()=>{
+  const evidence=[1,2,3,4,5].flatMap(module=>getReviewedTrainingSource(module)!.pages.map(p=>({tab:'training' as const,title:'Module '+module,page:p.page,text:p.text})));
+  const source=evidence.find(e=>e.title==='Module '+c.module&&e.page===c.page)!;
+  expect(source.text.includes(c.answer)).toBe(true);
+  const ranked=intentEvidence(evidence,c.query,'all');
+  expect(ranked.some(e=>e===source)).toBe(true);
+  expect(rankContextualChunks(ranked,c.query,64).some(x=>x.source===source&&x.text.includes(c.answer))).toBe(true);
+ });
+ test('reviewed diagnostic validation M'+c.module+' p'+c.page+' '+c.query,()=>{
+  const page=getReviewedTrainingSource(c.module)!.pages.find(p=>p.page===c.page)!;
+  const source={tab:'training' as const,title:'Reviewed',page:c.page,text:page.text};
+  const candidates=contextualTrainingChunks([source]).filter(x=>x.text.includes(c.answer));
+  expect(candidates.length).toBeGreaterThan(0);
+  expect(candidates.some(x=>validateContextualAnswer(c.query,x.text,x.context))).toBe(true);
+ });
+}
