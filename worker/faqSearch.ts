@@ -319,7 +319,14 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
  const natural=/^(what|which|how|when|where|why|who|at what|can|does|is|are)\b/i.test(query.trim());
  const inferred=faqIntent(query);
  const policy=natural&&category==='all'&&inferred==='all'&&/\b(training|test|exam|assessment|license|licence|course|application|payment|wallet|package|documents|permit)\b/i.test(query);
- const ranked=intentEvidence(evidence,query,policy?'training':category);
+ let ranked=intentEvidence(evidence,query,policy?'training':category);
+ // Natural questions with unresolved intent must not concatenate unrelated source families.
+ // Prefer reviewed training when present; otherwise require a single live source family.
+ if(natural&&category==='all'&&inferred==='all'&&!policy){
+  const reviewedTraining=ranked.filter(e=>e.tab==='training'&&!e.managed);
+  if(reviewedTraining.length)ranked=reviewedTraining;
+  else if(new Set(ranked.map(e=>e.tab)).size>1)return finish({status:'empty',partial:failures.length>0});
+ }
  if(!ranked.length)return finish({status:'empty',partial:failures.length>0});
  const direct=directTrainingAnswer(ranked,query)||proceduralAnswer(ranked,query);
  if(direct)return finish({status:'answer',answer:{text:direct.text,references:[{title:direct.source.title,tab:direct.source.tab,page:direct.source.page}]},mode:'keyword',partial:failures.length>0});
