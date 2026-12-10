@@ -248,8 +248,13 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
   if(/\b(?:fail|failed)\b/.test(q)&&!/\b(?:fail|failed)\b/.test(answer))return false;
   if(/\b(?:optional|mandatory)\b/.test(q)&&!/\b(?:optional|mandatory|not required|required|compulsory)\b/.test(answer))return false;
   if(/\bhow many\b/.test(q)&&/\b(?:hours|lectures|lessons|classes)\b/.test(q)&&!/\b\d+\b/.test(answer))return false;
-  const attribute=attributePatterns.find(([pattern])=>pattern.test(q));
-  return !attribute||attribute[1].test(answer);
+  // Compound renewal questions require both the location and fee-inclusion facts.
+  // Do not infer inclusion from a bare fee amount or a renewal location alone.
+  if(/\b(?:renew|renewal)\b/.test(q)&&/\bwhere\b/.test(q)&&/\b(?:fee|fees)\b/.test(q)&&/\bincluded\b/.test(q)){
+   if(!/\b(?:renew|renewal)\b/.test(answer)||!/\b(?:website|portal|office|branch|center|centre)\b/.test(answer)||!/\b(?:fee|fees)\b/.test(answer)||!/\b(?:not included|included|excluded)\b/.test(answer))return false;
+  }
+  const attributes=attributePatterns.filter(([pattern])=>pattern.test(q));
+  return attributes.every(([,pattern])=>pattern.test(answer));
  }
 
 const limits = new Map<string,{count:number;until:number}>();
