@@ -54,8 +54,19 @@ const attributePatterns: [RegExp,RegExp][]=[
  [/\b(lectures|theory lessons)\b/,/\b(lectures|theory lessons)\b/],
  [/\b(packages|package options)\b/,/\b(packages|package)\b/]
 ];
-function normalizeFAQConcepts(value:string){
- return normalizeFAQ(value).replace(/\b(?:another|different) emirate visa\b/g,'other emirate visa').replace(/\bother[- ]emirate visa\b/g,'other emirate visa').replace(/\blicence(s?)\b/g,'license$1');
+// Canonicalize equivalent wording for retrieval only; reviewed answer text stays verbatim.
+export function normalizeFAQConcepts(value:string){
+ return normalizeFAQ(value)
+  .replace(/\b(?:another|different) emirate visa\b/g,'other emirate visa')
+  .replace(/\bother[- ]emirate visa\b/g,'other emirate visa')
+  .replace(/\blicence(s?)\b/g,'license$1')
+  .replace(/\bcompulsory\b/g,'mandatory')
+  .replace(/\b(?:fails|failing|failure|failed)\b/g,'failed')
+  .replace(/\b(?:renewed|renewing|renewal)\b/g,'renewal')
+  .replace(/\b(?:unupdated|not updated)\b/g,'not updated')
+  .replace(/\b(?:e wallet|ewallet)\b/g,'e wallet')
+  .replace(/\b(?:motorbike|motorbikes|motorcycles)\b/g,'motorcycle')
+  .replace(/\b(?:enrolment)\b/g,'enrollment');
 }
 function conceptText(value:string){
  return normalizeFAQConcepts(value).replace(/\bheavy bus\b/g,'hvb').replace(/\bheavy truck\b/g,'hvt').replace(/\blight motor vehicle\b/g,'lmv').replace(/\bmotorcycle\b/g,'mot').replace(/\blearners? permit\b/g,'learning permit');
