@@ -365,3 +365,21 @@ test('expanded contextual recovery retains inspection and AI shortlist bounds',(
  expect(inspected.filter(c=>validateContextualAnswer(q,c.text,c.context)).slice(0,16)).toHaveLength(16);
  expect(inspected.filter(c=>validateContextualAnswer('How many night hours for submarine training?',c.text,c.context))).toHaveLength(0);
 });
+
+test('explicit competing vehicle packages cannot inherit requested vehicle from page',()=>{
+ const lmv='LMV packages Regular, Flexi, Lumpsum, VIP.';
+ const mot='MOT Regular, Flexi, Lumpsum.';
+ const context=lmv+' '+mot;
+ const q='Which packages are offered for motorcycle learners?';
+ expect(validateContextualAnswer(q,lmv,context)).toBe(false);
+ expect(validateContextualAnswer(q,'MOT packages Regular, Flexi, Lumpsum.',context)).toBe(true);
+});
+test('vehicle subject guard preserves matching and subjectless evidence',()=>{
+ const bus='Heavy Bus beginner night training requires 1 hour.';
+ const truck='Heavy Truck beginner night training requires 1 hour.';
+ const context=bus+' '+truck;
+ const q='How many night hours for beginner heavy bus training?';
+ expect(validateContextualAnswer(q,truck,context)).toBe(false);
+ expect(validateContextualAnswer(q,bus,context)).toBe(true);
+ expect(validateContextualAnswer(q,'Beginner night training requires 1 hour.',bus)).toBe(true);
+});
