@@ -159,3 +159,16 @@ test('local contextual validation rejects unknown subjects and missing attribute
  expect(validateContextualAnswer('Hovercraft failed yard test','Failed yard test requires 2 hours training.',context)).toBe(false);
  expect(validateContextualAnswer('Heavy Bus minimum age','Failed yard test requires 2 hours training.',context)).toBe(false);
 });
+
+
+test('equivalent emirate visa wording retains training intent',()=>{
+ for(const wording of ['another emirate visa','different emirate visa','other-emirate visa']){
+  expect(faqIntent('What documents are required for '+wording+'?')).toBe('training');
+ }
+});
+test('standalone minimum age requires adjacent reviewed subject',()=>{
+ const context='Motorcycle training covers balance and turns. Minimum age 17.';
+ expect(validateContextualAnswer('What is the minimum age for motorcycle training?','Minimum age 17.',context)).toBe(true);
+ expect(validateContextualAnswer('What is the minimum age for Heavy Bus training?','Minimum age 17.',context)).toBe(false);
+ expect(validateContextualAnswer('What is the minimum age for hovercraft training?','Minimum age 17.',context)).toBe(false);
+});
