@@ -66,7 +66,10 @@ export function normalizeFAQConcepts(value:string){
   .replace(/\b(?:unupdated|not updated)\b/g,'not updated')
   .replace(/\b(?:e wallet|ewallet)\b/g,'e wallet')
   .replace(/\b(?:motorbike|motorbikes|motorcycles)\b/g,'motorcycle')
-  .replace(/\b(?:enrolment)\b/g,'enrollment');
+  .replace(/\b(?:enrolment)\b/g,'enrollment')
+  .replace(/\b(?:uploaded|uploading|uploads)\b/g,'upload')
+  .replace(/\b(?:reapplying|reapplies|reapplied)\b/g,'reapply')
+  .replace(/\b(?:without|no) (?:a |an )?(?=home country license\b)/g,'without ');
 }
 function conceptText(value:string){
  return normalizeFAQConcepts(value).replace(/\bheavy bus\b/g,'hvb').replace(/\bheavy truck\b/g,'hvt').replace(/\blight motor vehicle\b/g,'lmv').replace(/\bmotorcycle\b/g,'mot').replace(/\blearners? permit\b/g,'learning permit');
