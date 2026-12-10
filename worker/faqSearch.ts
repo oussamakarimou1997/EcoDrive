@@ -33,6 +33,8 @@ export function rankFAQEvidence(evidence:readonly Evidence[],query:string):Evide
 // Intent routing is conservative: explicit category selection remains authoritative.
 export function faqIntent(query:string):Category{
  const q=normalizeFAQ(query);
+ // Administrative instructor scheduling questions belong to reviewed training, not directory totals.
+ if(/\binstructors?\b/.test(q)&&/\bslots?\b/.test(q)&&/\b(status(?:es)?|available|blocked|booked|page|schedule|scheduling)\b/.test(q))return 'training';
  if(/\b(cancellation|cancel|cancelling|weekly hours|hours weekly|passengers|instructor slot|booking error|fees error|manual lecture|cts|green dot|golden chance reactivation|gear category|other emirate visa|pod|gcc package|categories.*offered|selected driving school.*contact|wallet.*glitch)\b/.test(q))return 'training';
  if(/\b(price|prices|cost|fee|fees|aed|charges|how much)\b/.test(q))return 'prices';
  if(/\b(validity|valid for|expire|expiry|expiration|cancellation|cancel|minimum age|how old|lectures|training hours|packages|eligibility|eligible|prerequisites|theory lessons|age requirement)\b/.test(q))return 'training';
@@ -75,7 +77,7 @@ export function proceduralAnswer(ranked:readonly Evidence[],query:string){
  const q=conceptText(query);
  const rules:[RegExp,RegExp][]=[
  [/\bpod\b.*\b(documents|require|proof)\b|\b(documents|proof)\b.*\bpod\b/,/POD requires [^.]+\./i],
- [/\binstructor\b.*\bslot\b.*\b(statuses|status|shown)\b/,/Instructor page shows [^.]+\./i],
+ [/^(?=.*\binstructors?\b)(?=.*\bslots?\b)(?=.*\b(statuses|status|shown)\b)/,/Instructor page shows [^.]+\./i],
  [/\bpay the required fees error\b/,/Pay The Required Fees Error means [^.]+\./i],
  [/\bwallet\b.*\bglitch\b|\bglitch\b.*\bwallet\b/,/If it persists after \d+ hours, email [^.]+\./i],
  [/\bgreen dot\b.*\beco system\b/,/A green dot in ECO System indicates [^;.]+[;.]/i],
