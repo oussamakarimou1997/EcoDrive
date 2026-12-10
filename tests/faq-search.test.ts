@@ -9,7 +9,7 @@ import {getReviewedTrainingSource} from '../worker/trainingSources';
 let aiOutput='[0]', aiFails=false, transientFailures=0, permanentFailure=false;
 const calls:any[]=[];
 mock.module('@google/genai',()=>({Type:{ARRAY:'ARRAY',INTEGER:'INTEGER'},GoogleGenAI:class {models={generateContent:async (arg:any)=>{calls.push(arg);if(transientFailures>0){transientFailures--;throw Object.assign(Error('private error'),{status:503});}if(permanentFailure)throw Object.assign(Error('private error'),{status:404});if(aiFails)throw Error('offline');return {text:aiOutput};}}}}));
-const {handleFAQSearch,rankFAQEvidence,normalizeFAQConcepts,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer,directVehiclePackages,directPermitRenewal}=await import('../worker/faqSearch');
+const {handleFAQSearch,rankFAQEvidence,normalizeFAQConcepts,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer,directVehiclePackages,directPermitRenewal,directWalletReapplication}=await import('../worker/faqSearch');
 let ip=0;
 const queries:string[]=[];
 const db={prepare(sql:string){queries.push(sql);if(!/^SELECT /i.test(sql))throw Error('write forbidden');return {all:async()=>({results:sql.includes('FROM prices')?[{category:'LMV',product_name:'Theory test',price_display:'293.5',currency:'AED',private:'secret@example.com'}]:sql.includes('FROM instructors')?[{branch:'Head Office',total:12,Name:'Private Person',mobile:'971501234567'}]:sql.includes('FROM branch_info')?[{office:'Test Office',location:'Test Street',phone:'971501234567'}]:[{center:'DIC',route_code:'A1',title:'Metro route',stop:'Metro station',pickup_time:'08:00'}]})};}};
@@ -537,4 +537,26 @@ test('reviewed wallet reapplication returns exact source answer even when AI wou
   expect(result.answer?.references).toEqual([{title:'RTA Test Booking Errors.pdf',tab:'training',page:2}]);
   expect(calls.length).toBe(before);
  }finally{aiOutput=previousOutput;}
+});
+
+test('direct wallet recovery rejects ambiguous, unreviewed and mismatched evidence',()=>{
+ const c=remainingReviewedCases[5];
+ const page=getReviewedTrainingSource(5)!.pages.find(p=>p.page===2)!;
+ const source={tab:'training' as const,title:'Reviewed',page:2,text:page.text};
+ expect(directWalletReapplication([source],c.query)?.text).toBe(c.answer);
+ expect(directWalletReapplication([source,{...source,page:3}],c.query)).toBeNull();
+ expect(directWalletReapplication([{...source,managed:true}],c.query)).toBeNull();
+ expect(directWalletReapplication([{...source,tab:'prices'}],c.query)).toBeNull();
+ expect(directWalletReapplication([{...source,text:c.answer}],c.query)).toBeNull();
+ expect(directWalletReapplication([{...source,text:page.text.replace('E-Wallet Account Verification Failed','Pay The Required Fees Error')}],c.query)).toBeNull();
+ expect(directWalletReapplication([{...source,text:page.text.replace(c.answer,'Unrelated advice. '+c.answer)}],c.query)).toBeNull();
+ expect(directWalletReapplication([{...source,text:page.text.replace('wallet is funded','wallet is empty')}],c.query)).toBeNull();
+ expect(directWalletReapplication([{...source,text:page.text+' '+page.text}],c.query)).toBeNull();
+ expect(directWalletReapplication([source],c.query.replace('E-Wallet Account Verification Failed','Pay The Required Fees Error'))).toBeNull();
+ expect(directWalletReapplication([source],c.query.replace('customer','VIP customer'))).toBeNull();
+});
+test('wallet recovery does not bypass reviewed training approval',async()=>{
+ const c=remainingReviewedCases[5];
+ const result=await search(c.query,'training',{...env,TRAINING_PUBLIC_APPROVED:'false'});
+ expect(result.status).toBe('empty');
 });
