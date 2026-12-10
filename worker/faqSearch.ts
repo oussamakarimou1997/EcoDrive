@@ -80,7 +80,7 @@ export function proceduralAnswer(ranked:readonly Evidence[],query:string){
  const q=conceptText(query);
  const rules:[RegExp,RegExp][]=[
  [/^(?=.*\barticulated\b)(?=.*\b(?:fail|failed|failure)\b)(?=.*\bassessment\b)/,/failed articulated assessment requires \d+ hours training\./i],
- [/^(?=.*\bwithout\b)(?=.*\bhome-country license\b)(?=.*\bstep 9\b)/,/Students without home-country license skip step 9 and proceed to step 10\./i],
+ [/^(?=.*\bwithout\b)(?=.*\bhome[- ]country license\b)(?=.*\bstep 9\b)/,/Students without home-country license skip step 9 and proceed to step 10\./i],
  [/^(?=.*\bcustomer profile\b)(?=.*\bsearch\b)/,/Search customer profile using [^.]+\./i],
  [/^(?=.*\blecture attendance\b)(?=.*\bticket\b)(?=.*\b(?:verify|check)\b)/,/Verify lecture attendance through CTS before submitting\./i],
  [/\bpod\b.*\b(documents|require|proof)\b|\b(documents|proof)\b.*\bpod\b/,/POD requires [^.]+\./i],
