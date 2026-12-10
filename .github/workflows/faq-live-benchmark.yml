@@ -1,0 +1,54 @@
+name: FAQ independent preview benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature-faq]
+    paths: ['.github/workflows/faq-live-benchmark.yml']
+permissions:
+  contents: read
+concurrency:
+  group: faq-live-benchmark
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.ref == 'refs/heads/feature-faq'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run fixed preview benchmark
+        run: |
+          node --input-type=module <<'JS'
+          const cases = [["How many passengers does a heavy bus hold excluding its driver?",2,6,"more than 26"],["How many theory lectures are mandatory for heavy truck learners?",2,4,"9 mandatory theory lectures"],["What training follows a failed articulated assessment?",2,4,"2 hours training"],["How many theory lectures must heavy forklift learners complete?",2,8,"5 lectures"],["What is the minimum age for motorcycle training?",1,8,"17"],["How many night hours does a beginner male motorcycle learner need?",1,7,"2 night"],["Which RTA categories are not offered?",1,3,"Light Bus","Light Mechanical Equipment"],["What is the cancellation notice for VIP training?",1,6,"4-hour cancellation"],["How many weekly hours does Flexi training offer?",1,6,"14 hours weekly"],["What is the validity of the learning permit?",4,2,"3 months"],["How long is the RTA file valid after the last attended RTA test?",4,2,"6 months"],["What document is required for students living in Dubai with another emirate visa?",4,13,"Ejari","title deed"],["What document is required for students studying in Dubai with another emirate visa?",4,13,"enrollment letter"],["When can gear category be changed after Golden Chance reactivation?",4,21,"only after reactivation"],["What should students without a home-country license do at step 9?",4,8,"skip step 9"],["Which identifiers can staff use to search a customer profile?",3,3,"LP number","ECO ID","mobile number"],["What slot statuses appear on the instructor page?",3,6,"available","blocked","booked"],["What should staff verify before submitting a lecture attendance ticket?",3,9,"CTS"],["What does a green dot in ECO System indicate?",5,1,"successful class completion"],["What does Pay The Required Fees Error mean?",5,2,"payment is not reflected"],["How long should staff wait after manual lecture updating before booking?",5,1,"30 minutes"],["What should staff do if the empty wallet booking glitch persists after 24 hours?",5,3,"LAIT","DTS","screenshot"],["What is the minimum age for a hovercraft driving license?",0,0],["How many theory lectures are required for a helicopter pilot license?",0,0],["What is the cancellation notice for the Platinum Plus driving package?",0,0]];
+          const base = 'https://feature-faq-ecodrive.karimououssama91.workers.dev';
+          const sleep = ms => new Promise(r=>setTimeout(r,ms));
+          let passed=0, technical=0;
+          for(const [query,module,page,...facts] of cases){
+            try {
+              let response;
+              for(let attempt=0;attempt<2;attempt++){
+                response=await fetch(base+'/api/faq/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,category:'all'}),redirect:'error',signal:AbortSignal.timeout(30000)});
+                if(response.status!==429||attempt===1)break;
+                await sleep(65000);
+              }
+              if(response.status===503)throw new Error('Preview unavailable: stopping benchmark');
+              if(!response.ok)throw new Error('HTTP '+response.status);
+              const data=await response.json();
+              const answer=String(data.answer?.text??'');
+              const refs=data.answer?.references??[];
+              const source=refs.some(r=>r.tab==='training'&&r.page===page&&(module===5?r.title==='RTA Test Booking Errors.pdf':new RegExp('Module - '+module+'(?:\\\\D|$)').test(r.title)));
+              const ok=!data.partial&&(module===0?data.status==='empty':data.status==='answer'&&source&&facts.every(f=>answer.toLowerCase().includes(f.toLowerCase())));
+              passed+=Number(ok);
+              console.log(JSON.stringify({query,ok,status:data.status,mode:data.mode,answer,references:refs,partial:data.partial}));
+            } catch(e){
+              technical++;
+              console.log(JSON.stringify({query,technicalError:String(e)}));
+              if(String(e).includes('Preview unavailable'))break;
+            }
+            await sleep(10000);
+          }
+          console.log(JSON.stringify({passed,total:cases.length,technical,provisionalAccuracy:passed/cases.length,requiresManualReview:true,deploymentVersionVerified:false}));
+          if(technical||passed<24)process.exitCode=1;
+          JS
