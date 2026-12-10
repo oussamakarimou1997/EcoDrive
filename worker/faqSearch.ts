@@ -32,7 +32,7 @@ export function rankFAQEvidence(evidence:readonly Evidence[],query:string):Evide
 }
 // Intent routing is conservative: explicit category selection remains authoritative.
 export function faqIntent(query:string):Category{
- const q=normalizeFAQ(query);
+ const q=normalizeFAQConcepts(query);
  // Administrative instructor scheduling questions belong to reviewed training, not directory totals.
  if(/\binstructors?\b/.test(q)&&/\bslots?\b/.test(q)&&/\b(status(?:es)?|available|blocked|booked|page|schedule|scheduling)\b/.test(q))return 'training';
  if(/\b(cancellation|cancel|cancelling|weekly hours|hours weekly|passengers|instructor slot|booking error|fees error|manual lecture|cts|green dot|golden chance reactivation|gear category|other emirate visa|pod|gcc package|categories.*offered|selected driving school.*contact|wallet.*glitch)\b/.test(q))return 'training';
@@ -50,8 +50,11 @@ const attributePatterns: [RegExp,RegExp][]=[
  [/\b(lectures|theory lessons)\b/,/\b(lectures|theory lessons)\b/],
  [/\b(packages|package options)\b/,/\b(packages|package)\b/]
 ];
+function normalizeFAQConcepts(value:string){
+ return normalizeFAQ(value).replace(/\b(?:another|different) emirate visa\b/g,'other emirate visa').replace(/\bother[- ]emirate visa\b/g,'other emirate visa').replace(/\blicence(s?)\b/g,'license$1');
+}
 function conceptText(value:string){
- return normalizeFAQ(value).replace(/\bheavy bus\b/g,'hvb').replace(/\bheavy truck\b/g,'hvt').replace(/\blight motor vehicle\b/g,'lmv').replace(/\bmotorcycle\b/g,'mot').replace(/\blearners? permit\b/g,'learning permit');
+ return normalizeFAQConcepts(value).replace(/\bheavy bus\b/g,'hvb').replace(/\bheavy truck\b/g,'hvt').replace(/\blight motor vehicle\b/g,'lmv').replace(/\bmotorcycle\b/g,'mot').replace(/\blearners? permit\b/g,'learning permit');
 }
 export function attributeEvidence(evidence:readonly Evidence[],query:string):Evidence[]{
  const q=conceptText(query);
@@ -65,7 +68,7 @@ export function attributeEvidence(evidence:readonly Evidence[],query:string):Evi
 }
 export function intentEvidence(evidence:readonly Evidence[],query:string,category:string):Evidence[]{
  const intent=category==='all'?faqIntent(query):category;
- const q=normalizeFAQ(query);
+ const q=normalizeFAQConcepts(query);
   // An unknown vehicle subject must not be replaced with a known one.
  if(/\b(helicopter|spaceship|submarine|aircraft|airplane|spacecraft)\b/.test(q))return [];
  const eligible=evidence.filter(e=>intent==='all'||e.tab===intent).filter(e=>!(e.tab==='training'&&/\b(age|eligibility|how old)\b/.test(q)&&/exclude age and eligibility questions/i.test(e.text)));
