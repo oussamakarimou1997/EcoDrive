@@ -265,3 +265,20 @@ test('relevance gate distinguishes requirement answers from general lecture desc
 test('age inheritance cannot use context when selected span is absent',()=>{
  expect(validateContextualAnswer('What is the minimum age for motorcycle training?','Minimum age 17.','Motorcycle training covers balance.')).toBe(false);
 });
+
+test('unresolved natural customer question never returns mixed page fallback',async()=>{
+ const q='What should a customer do if they do not possess the registered mobile number?';
+ expect(faqIntent(q)).toBe('all');
+ const result=await search(q,'all');
+ expect(result.status).toBe('empty');
+});
+test('unresolved natural customer question uses only reviewed spans with AI',async()=>{
+ aiOutput='[0]';
+ const q='What should a customer do if they do not possess the registered mobile number?';
+ const result=await search(q,'all',{...env,GEMINI_API_KEY:'mock-only'});
+ if(result.status==='answer'){
+  expect(result.answer.references).toHaveLength(1);
+  expect(result.answer.references[0].tab).toBe('training');
+  expect(result.answer.text).not.toContain('\n\n');
+ }else expect(result.status).toBe('empty');
+});
