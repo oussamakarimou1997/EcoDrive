@@ -4,7 +4,7 @@ import {getReviewedTrainingSource} from '../worker/trainingSources';
 let aiOutput='[0]', aiFails=false, transientFailures=0, permanentFailure=false;
 const calls:any[]=[];
 mock.module('@google/genai',()=>({Type:{ARRAY:'ARRAY',INTEGER:'INTEGER'},GoogleGenAI:class {models={generateContent:async (arg:any)=>{calls.push(arg);if(transientFailures>0){transientFailures--;throw Object.assign(Error('private error'),{status:503});}if(permanentFailure)throw Object.assign(Error('private error'),{status:404});if(aiFails)throw Error('offline');return {text:aiOutput};}}}}));
-const {handleFAQSearch,rankFAQEvidence,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer}=await import('../worker/faqSearch');
+const {handleFAQSearch,rankFAQEvidence,normalizeFAQConcepts,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer}=await import('../worker/faqSearch');
 let ip=0;
 const queries:string[]=[];
 const db={prepare(sql:string){queries.push(sql);if(!/^SELECT /i.test(sql))throw Error('write forbidden');return {all:async()=>({results:sql.includes('FROM prices')?[{category:'LMV',product_name:'Theory test',price_display:'293.5',currency:'AED',private:'secret@example.com'}]:sql.includes('FROM instructors')?[{branch:'Head Office',total:12,Name:'Private Person',mobile:'971501234567'}]:sql.includes('FROM branch_info')?[{office:'Test Office',location:'Test Street',phone:'971501234567'}]:[{center:'DIC',route_code:'A1',title:'Metro route',stop:'Metro station',pickup_time:'08:00'}]})};}};
@@ -209,4 +209,20 @@ test('explicit category remains authoritative for policy wording',()=>{
  const q='Where can a learning permit be renewed and is the fee included?';
  expect(intentEvidence([training,price],q,'all')).toEqual([training]);
  expect(intentEvidence([training,price],q,'prices')).toEqual([price]);
+});
+
+test('canonical concepts preserve equivalent wording and meaningful distinctions',()=>{
+ for(const [a,b] of [
+ ['compulsory','mandatory'],['fails','failed'],['failing','failure'],
+ ['renewed','renewal'],['unupdated','not updated'],['E-Wallet','ewallet'],
+ ['motorbike','motorcycles'],['enrolment','enrollment'],['licence','license']
+ ])expect(normalizeFAQConcepts(a)).toBe(normalizeFAQConcepts(b));
+ for(const [a,b] of [['optional','mandatory'],['passed','failed'],['updated','not updated'],['heavy bus','motorcycle']])
+  expect(normalizeFAQConcepts(a)).not.toBe(normalizeFAQConcepts(b));
+});
+test('concept aliases retain source identity and original evidence',()=>{
+ const source={tab:'training' as const,title:'Module',page:10,text:'Motorcycle journey. Failed road test requires 4 hours training.'};
+ const result=rankFAQEvidence([source],'motorbike failure road test');
+ expect(result).toEqual([source]);
+ expect(faqIntent('Where can a learning permit be renewed?')).toBe('training');
 });
