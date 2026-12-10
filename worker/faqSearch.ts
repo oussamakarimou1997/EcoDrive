@@ -174,7 +174,11 @@ export function rankContextualChunks(evidence:readonly Evidence[],query:string){
   const span=tokens(chunk.text),context=tokens(chunk.context);
   const direct=terms.filter(w=>span.has(w));
   const inherited=terms.filter(w=>context.has(w)&&!span.has(w));
-  const score=direct.reduce((n,w)=>n+2*(weights.get(w)||1),0)+inherited.reduce((n,w)=>n+0.6*(weights.get(w)||1),0);
+  // Prefer explicit condition matches and nearby context over distant page mentions.
+  const nearby=tokens(chunk.previous+' '+chunk.next);
+  const conditions=terms.filter(w=>['fail','beginner','experienc','female','male','without','optional','mandatory','night','yard','road'].includes(w));
+  const conditionBonus=conditions.filter(w=>span.has(w)).reduce((n,w)=>n+1.5*(weights.get(w)||1),0);
+  const score=direct.reduce((n,w)=>n+2*(weights.get(w)||1),0)+inherited.reduce((n,w)=>n+(nearby.has(w)?0.8:0.35)*(weights.get(w)||1),0)+conditionBonus;
   return {...chunk,score,matchedTerms:direct.length+inherited.length};
  }).filter(c=>c.score>0&&c.matchedTerms>=Math.min(2,terms.length)).sort((a,b)=>b.score-a.score||a.source.title.localeCompare(b.source.title)||(a.source.page||0)-(b.source.page||0)||a.index-b.index).slice(0,16);
 }
