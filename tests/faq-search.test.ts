@@ -172,3 +172,15 @@ test('standalone minimum age requires adjacent reviewed subject',()=>{
  expect(validateContextualAnswer('What is the minimum age for Heavy Bus training?','Minimum age 17.',context)).toBe(false);
  expect(validateContextualAnswer('What is the minimum age for hovercraft training?','Minimum age 17.',context)).toBe(false);
 });
+
+
+for(const [q,expected] of [
+ ['What document is required for students living in Dubai with another emirate visa?','Ejari tenancy contract or title deed'],
+ ['What document is required for students studying in Dubai with another emirate visa?','official school or college enrollment letter'],
+ ['With a different emirate visa, what documents are required when living in Dubai?','Ejari tenancy contract or title deed'],
+ ['With an other-emirate visa, what documents are required when studying in Dubai?','official school or college enrollment letter']
+]){
+ test('visa document evidence: '+q,async()=>{
+  const r=await search(q,'all');expect(r.status).toBe('answer');expect(r.answer?.text).toContain(expected);expect(r.answer?.references).toEqual([{title:'Training Module - 4 v.1.pdf',tab:'training',page:13}]);
+ });
+}
