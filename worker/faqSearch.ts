@@ -230,6 +230,14 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
 
  // Conservative local coverage gate: unknown content words cannot silently disappear.
  export function validateContextualAnswer(query:string,span:string,context:string){
+  // Company values are a labeled list; the organization name is implicit in
+  // the reviewed mission/vision page. Limit this exception to that question
+  // shape and a unique verbatim values sentence in the same context.
+  const valuesQuery=conceptText(query);
+  if(/^(?:which|what) values (?:guide|shape|support) eco drive s (?:training )?mission$/.test(valuesQuery)){
+   const rows=context.split(/(?<=[.!?])\s+/).filter(s=>/^Values: [^.!?]+\.$/.test(s));
+   return rows.length===1&&rows[0]===span&&/^Vision: [^.!?]+\. Mission: [^.!?]+\. Values: [^.!?]+\.$/.test(context.trim());
+  }
   // Inspect complete reviewed context, independently of the retrieval keyword budget.
   const tokens=(v:string)=>(conceptText(v).match(/[\p{L}\p{N}]+/gu)||[])
    .filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,''));
