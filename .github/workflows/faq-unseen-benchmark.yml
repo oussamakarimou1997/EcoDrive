@@ -24,6 +24,18 @@ jobs:
           const cases = [["Which values guide Eco Drive's training mission?",1,2,"integrity","ethics"],["Which packages are offered for motorcycle learners?",1,5,"Regular","Flexi","Lumpsum"],["How much cancellation notice is required for Flexi?",1,6,"12-hour"],["How many yard hours does an experienced female motorcycle learner need?",1,7,"6 yard"],["What happens when a motorcycle learner fails the road test?",1,10,"4 hours"],["How many LMV training hours are required without a home-country license?",1,11,"20 hours"],["At what age is an LMV license issued?",1,13,"18"],["Are theory lectures compulsory in the GCC package?",1,15,"optional"],["How many articulated training hours does a beginner heavy truck learner need?",2,2,"4 articulated"],["What is the age requirement for heavy truck learners?",2,3,"above 20"],["How many night hours are included in beginner heavy bus training?",2,5,"1 night"],["How many theory lectures are mandatory for heavy bus learners?",2,7,"8 mandatory"],["What must a forklift learner pass before the RTA yard test?",2,8,"Internal Yard Assessment"],["What does the CDD Info tab display?",3,5,"traffic file number","license application ID"],["What does Integrator DI track?",3,7,"CTS lecture attendance"],["Which response fields indicate successful CTS lecture attendance entries?",3,8,"response code","message"],["Where can a learning permit be renewed and is the fee included?",4,2,"RTA website","not included"],["What should a customer do if they do not possess the registered mobile number?",4,5,"ICP"],["Which copies of an existing driving licence must be uploaded?",4,9,"front","back"],["What documents are needed for another emirate visa when working in Dubai?",4,13,"trade licenses","NOC"],["How long does a completed but unupdated road test training CTS issue take?",5,1,"48 hours"],["When should a customer reapply after E-Wallet Account Verification Failed?",5,2,"funded"],["How many mandatory lectures are required for a submarine license?",0,0],["What is the cancellation notice for the Diamond Elite package?",0,0],["What is the minimum age for a spacecraft driving license?",0,0]];
           const base = 'https://feature-faq-ecodrive.karimououssama91.workers.dev';
           const sleep = ms => new Promise(r=>setTimeout(r,ms));
+          // Package rows must explicitly bind the requested vehicle, not just share facts.
+          const vehicleIds = text => new Set(text.toLowerCase().replace(/\bheavy bus\b/g,'hvb').replace(/\bheavy truck\b/g,'hvt').replace(/\blight motor vehicle\b/g,'lmv').replace(/\b(?:motorcycles?|motorbikes?)\b/g,'mot').match(/\b(?:lmv|mot|hvt|hvb|hme|forklift)\b/g)??[]);
+          const vehicleMatch = (query,answer) => {
+            const requested=vehicleIds(query), actual=vehicleIds(answer);
+            if(!requested.size)return true;
+            if(/\bpackages?\b/i.test(query))return requested.size===1&&actual.size===1&&actual.has([...requested][0]);
+            return !actual.size||[...requested].every(v=>actual.has(v));
+          };
+          const packageQuery='Which packages are offered for motorcycle learners?';
+          for(const [answer,expected] of [['MOT Regular, Flexi, Lumpsum.',true],['LMV packages Regular, Flexi, Lumpsum, VIP.',false],['Regular, Flexi, Lumpsum.',false],['LMV and MOT Regular, Flexi, Lumpsum.',false]]){
+            if(vehicleMatch(packageQuery,answer)!==expected)throw new Error('Vehicle matcher self-test failed');
+          }
           let passed=0, technical=0;
           for(const [query,module,page,...facts] of cases){
             try {
@@ -39,9 +51,9 @@ jobs:
               const answer=String(data.answer?.text??'');
               const refs=data.answer?.references??[];
               const source=refs.some(r=>r.tab==='training'&&r.page===page&&(module===5?r.title==='RTA Test Booking Errors.pdf':r.title==='Training Module - '+module+' v.1.pdf'));
-              const ok=!data.partial&&(module===0?data.status==='empty':data.status==='answer'&&source&&facts.every(f=>answer.toLowerCase().includes(f.toLowerCase())));
+              const ok=!data.partial&&(module===0?data.status==='empty':data.status==='answer'&&source&&vehicleMatch(query,answer)&&facts.every(f=>answer.toLowerCase().includes(f.toLowerCase())));
               passed+=Number(ok);
-              console.log(JSON.stringify({query,ok,status:data.status,mode:data.mode,answer,references:refs,partial:data.partial}));
+              console.log(JSON.stringify({query,ok,status:data.status,mode:data.mode,vehicleMatch:vehicleMatch(query,answer),answer,references:refs,partial:data.partial}));
             } catch(e){
               technical++;
               console.log(JSON.stringify({query,technicalError:String(e)}));
