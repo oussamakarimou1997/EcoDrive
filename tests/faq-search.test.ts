@@ -474,3 +474,26 @@ for(const c of remainingReviewedCases){
   expect(candidates.some(x=>validateContextualAnswer(c.query,x.text,x.context))).toBe(true);
  });
 }
+
+test('scoped reviewed validator repairs reject fabricated or unrelated answer spans',()=>{
+ for(const c of remainingReviewedCases.filter(c=>!(c.module===4&&c.page===2))){
+  const page=getReviewedTrainingSource(c.module)!.pages.find(p=>p.page===c.page)!;
+  expect(validateContextualAnswer(c.query,c.answer,page.text)).toBe(true);
+  expect(validateContextualAnswer(c.query,c.answer+' Extra unsupported requirement.',page.text)).toBe(false);
+  expect(validateContextualAnswer(c.query,'Unrelated registration information.',page.text)).toBe(false);
+ }
+});
+test('scoped reviewed validator repairs reject missing or conflicting context',()=>{
+ const [values,cts,,mobile,visa,wallet]=remainingReviewedCases;
+ for(const c of [values,cts,mobile,wallet]){
+  expect(validateContextualAnswer(c.query,c.answer,c.answer)).toBe(false);
+ }
+ const page=getReviewedTrainingSource(4)!.pages.find(p=>p.page===13)!;
+ expect(validateContextualAnswer(visa.query,'Living in Dubai: Ejari tenancy contract or title deed.',page.text)).toBe(false);
+ expect(validateContextualAnswer(visa.query,'Studying in Dubai: official school or college enrollment letter.',page.text)).toBe(false);
+ expect(validateContextualAnswer(visa.query,visa.answer,page.text+' '+visa.answer)).toBe(false);
+ const walletPage=getReviewedTrainingSource(5)!.pages.find(p=>p.page===2)!;
+ expect(validateContextualAnswer(wallet.query,wallet.answer,walletPage.text.replace('E-Wallet Account Verification Failed','Pay The Required Fees Error'))).toBe(false);
+ const ctsPage=getReviewedTrainingSource(3)!.pages.find(p=>p.page===8)!;
+ expect(validateContextualAnswer(cts.query,cts.answer,ctsPage.text.replace('Response Code','Request Code'))).toBe(false);
+});
