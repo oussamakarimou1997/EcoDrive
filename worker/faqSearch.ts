@@ -155,12 +155,19 @@ export function directTrainingAnswer(ranked:readonly Evidence[],query:string){
 export function contextualTrainingChunks(evidence:readonly Evidence[]){
  return evidence.filter(e=>e.tab==='training'&&!e.managed).flatMap(source=>{
   const sentences=source.text.split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
-  return sentences.map((text,index)=>({
-   source, text, index,
-   context:source.text,
-   previous:sentences[index-1]||'',
-   next:sentences[index+1]||''
-  })).filter(chunk=>chunk.text.length<=650&&chunk.context.length<=4000);
+  return sentences.flatMap((text,index)=>{
+   const chunk={source,text,index,context:source.text,previous:sentences[index-1]||'',next:sentences[index+1]||''};
+   // Explicit continuation sentences may depend on the immediately preceding statement.
+   // Keep both verbatim in a single reviewed span; never join pages or source families.
+   if(index>0&&/^(?:Wait until|Success appears|Renewal directly|If completed|If incomplete)\b/i.test(text)){
+    const start=source.text.indexOf(chunk.previous);
+    const end=source.text.indexOf(text,start+chunk.previous.length);
+    if(start>=0&&end>=0&&/^\s+$/.test(source.text.slice(start+chunk.previous.length,end))){
+     return [chunk,{...chunk,text:source.text.slice(start,end+text.length),index:index-1,previous:sentences[index-2]||''}];
+    }
+   }
+   return [chunk];
+  }).filter(chunk=>chunk.text.length<=650&&chunk.context.length<=4000);
  });
 }
 
