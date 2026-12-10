@@ -139,7 +139,7 @@ export function contextualTrainingChunks(evidence:readonly Evidence[]){
 
 // Local hybrid lexical/context retrieval. No external embedding service or user data transfer.
 export function rankContextualChunks(evidence:readonly Evidence[],query:string){
- const tokens=(v:string)=>new Set(faqTerms(conceptText(v)).map(w=>w.replace(/(?:ing|ed|s)$/,'')).filter(w=>w.length>1));
+ const tokens=(v:string)=>new Set((conceptText(v).match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,'')).filter(w=>w.length>1));
  const terms=[...tokens(query)];
  const chunks=contextualTrainingChunks(evidence);
  const pages=evidence.filter(e=>e.tab==='training'&&!e.managed);
@@ -286,7 +286,7 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
  if(direct)return finish({status:'answer',answer:{text:direct.text,references:[{title:direct.source.title,tab:direct.source.tab,page:direct.source.page}]},mode:'keyword',partial:failures.length>0});
  // AI selects reviewed excerpts only. Never send raw user input, live rows or raw PDFs.
  const precise=/^(what|which|how|when|where|why|who|at what|can|does|is|are)\b/i.test(query.trim())&&ranked.every(e=>e.tab==='training'&&!e.managed);
- const contextual=precise?rankContextualChunks(ranked,query):[];
+ const contextual=precise?rankContextualChunks(ranked,query).filter(c=>validateContextualAnswer(query,c.text,c.context)):[];
  const reviewed=precise?contextual.map(c=>({...c.source,text:c.text})):ranked.filter(e=>e.tab==='training'&&!e.managed);
  if(precise&&!reviewed.length)return finish({status:'empty',partial:failures.length>0});
  let chosen=precise?[] as Evidence[]:ranked.slice(0,4),mode='keyword';
