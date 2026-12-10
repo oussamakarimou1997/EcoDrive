@@ -244,6 +244,12 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
   if(!anchors.length||(!inheritedAge&&!anchors.some(w=>spanWords.has(w))))return false;
   if(anchors.some(w=>!contextWords.has(w)))return false;
   const q=conceptText(query), answer=conceptText(span);
+  // An explicit competing vehicle in the selected span cannot inherit a different
+  // requested vehicle from the page. Subjectless spans retain existing validation.
+  const vehicles=/\b(?:lmv|mot|hvt|hvb|hme|forklift)\b/g;
+  const requestedVehicles=new Set(q.match(vehicles)||[]);
+  const answerVehicles=new Set(answer.match(vehicles)||[]);
+  if(requestedVehicles.size&&answerVehicles.size&&[...requestedVehicles].some(v=>!answerVehicles.has(v)))return false;
   // A page mentioning a condition is not enough: the selected answer must address it.
   if(/\b(?:fail|failed)\b/.test(q)&&!/\b(?:fail|failed)\b/.test(answer))return false;
   if(/\b(?:optional|mandatory)\b/.test(q)&&!/\b(?:optional|mandatory|not required|required|compulsory)\b/.test(answer))return false;
