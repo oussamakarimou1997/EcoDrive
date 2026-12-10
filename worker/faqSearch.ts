@@ -36,7 +36,11 @@ export function faqIntent(query:string):Category{
  // Administrative instructor scheduling questions belong to reviewed training, not directory totals.
  if(/\binstructors?\b/.test(q)&&/\bslots?\b/.test(q)&&/\b(status(?:es)?|available|blocked|booked|page|schedule|scheduling)\b/.test(q))return 'training';
  if(/\b(cancellation|cancel|cancelling|weekly hours|hours weekly|passengers|instructor slot|booking error|fees error|manual lecture|cts|green dot|golden chance reactivation|gear category|other emirate visa|pod|gcc package|categories.*offered|selected driving school.*contact|wallet.*glitch)\b/.test(q))return 'training';
- if(/\b(price|prices|cost|fee|fees|aed|charges|how much)\b/.test(q))return 'prices';
+ // Route policy attributes before incidental monetary words; explicit price amounts remain live.
+ if(/\b(?:renew|renewed|renewal)\b/.test(q)&&/\b(?:permit|license|file)\b/.test(q))return 'training';
+ if(/\b(?:night|yard|road|articulated|practical|theory)\b/.test(q)&&/\b(?:hours|training|lectures|lessons)\b/.test(q)&&!/\b(?:price|cost|aed|charges|fee|fees)\b/.test(q))return 'training';
+ if(/\b(?:values|mission|vision)\b/.test(q)&&/\b(?:eco drive|training|driving education)\b/.test(q))return 'training';
+ if(/\b(?:price|prices|cost|fee|fees|aed|charges|how much)\b/.test(q))return 'prices';
  if(/\b(validity|valid for|expire|expiry|expiration|cancellation|cancel|minimum age|how old|lectures|training hours|packages|eligibility|eligible|prerequisites|theory lessons|age requirement)\b/.test(q))return 'training';
  if(/\b(pickup|bus schedule|bus stop|transportation|shuttle)\b/.test(q))return 'transport';
  if(/\b(instructor|instructors)\b/.test(q))return 'instructors';
