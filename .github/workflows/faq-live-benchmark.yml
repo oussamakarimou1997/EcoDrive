@@ -38,7 +38,7 @@ jobs:
               const data=await response.json();
               const answer=String(data.answer?.text??'');
               const refs=data.answer?.references??[];
-              const source=refs.some(r=>r.tab==='training'&&r.page===page&&(module===5?r.title==='RTA Test Booking Errors.pdf':new RegExp('Module - '+module+'(?:\\\\D|$)').test(r.title)));
+              const source=refs.some(r=>r.tab==='training'&&r.page===page&&(module===5?r.title==='RTA Test Booking Errors.pdf':r.title==='Training Module - '+module+' v.1.pdf'));
               const ok=!data.partial&&(module===0?data.status==='empty':data.status==='answer'&&source&&facts.every(f=>answer.toLowerCase().includes(f.toLowerCase())));
               passed+=Number(ok);
               console.log(JSON.stringify({query,ok,status:data.status,mode:data.mode,answer,references:refs,partial:data.partial}));
