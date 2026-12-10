@@ -216,7 +216,10 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
   const tokens=(v:string)=>(conceptText(v).match(/[\p{L}\p{N}]+/gu)||[])
    .filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,''));
   const generic=new Set(tokens('which who why happens happen if should would could must need required mandatory available shown mean means take long old minimum maximum number count student students learner learners training course courses driving license licence theory lectures lessons age test exam their'));
-  const anchors=tokens(query).filter(w=>!generic.has(w));
+  // Discourse verbs describe the question format, not the requested entity or condition.
+  // Keep unknown nouns, qualifiers, negation and numeric constraints as hard anchors.
+  const discourse=new Set(tokens('guide guides display displays indicate indicates include includes included offer offers offered'));
+  const anchors=tokens(query).filter(w=>!generic.has(w)&&!discourse.has(w));
   const contextWords=new Set(tokens(context));
   const spanWords=new Set(tokens(span));
   // A requirement to carry an item with an otherwise clause describes its absence.
