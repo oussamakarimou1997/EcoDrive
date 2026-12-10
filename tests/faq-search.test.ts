@@ -81,6 +81,8 @@ test('natural language training questions abstain without verified extraction or
 test('procedural intent does not route to fees or instructor totals',()=>{
  for(const q of ['How much notice to cancel VIP training?','How many weekly hours are available in VIP?','Which instructor slot statuses are shown?','What does Pay The Required Fees Error mean?','How long does a road test CTS escalation take?','How many passengers does a Heavy Bus hold?'])expect(faqIntent(q)).toBe('training');
  expect(faqIntent('How much is the learning permit?')).toBe('prices');
+ expect(faqIntent('What slot statuses appear on the instructor page?')).toBe('training');
+ expect(faqIntent('How many instructors are at Al Karama?')).toBe('instructors');
 });
 test('unsupported vehicle does not inherit driving course facts',async()=>{
  expect((await search('How many mandatory theory lectures for helicopter training?','all',{...env,GEMINI_API_KEY:'mock-only'})).status).toBe('empty');
@@ -97,7 +99,7 @@ test('generic lecture words alone cannot establish a subject',()=>{
 });
 
 test('procedural extraction uses reviewed source rather than unrelated live records',async()=>{
- for(const [q,expected] of [['What documents does POD require?','medical report and Sanad Card'],['Which instructor slot statuses are shown?','available, blocked, booked'],['What does Pay The Required Fees Error mean?','test payment is not reflected in RTA'],['How long does the other emirate visa review take?','2 working days']]){
+ for(const [q,expected] of [['What documents does POD require?','medical report and Sanad Card'],['Which instructor slot statuses are shown?','available, blocked, booked'],['What slot statuses appear on the instructor page?','available, blocked, booked'],['What does Pay The Required Fees Error mean?','test payment is not reflected in RTA'],['How long does the other emirate visa review take?','2 working days']]){
  const r=await search(q,'all');expect(r.answer.text).toContain(expected);expect(r.answer.references).toHaveLength(1);
  }
 });
