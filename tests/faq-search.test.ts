@@ -282,3 +282,17 @@ test('unresolved natural customer question uses only reviewed spans with AI',asy
   expect(result.answer.text).not.toContain('\n\n');
  }else expect(result.status).toBe('empty');
 });
+
+test('question framing verbs do not require literal evidence matches',()=>{
+ const span='Heavy Bus beginner 20 hours: 2 stage 1, 13 stage 2 and 3, 1 night, 4 stage 4.';
+ expect(validateContextualAnswer('How many night hours are included in beginner heavy bus training?',span,span)).toBe(true);
+ const values='Values: sustainability, integrity, dedication, ethics and customer-centric practices.';
+ expect(validateContextualAnswer('Which values guide training?',values,values)).toBe(true);
+});
+test('framing relaxation preserves subject and condition anchors',()=>{
+ const span='Heavy Bus beginner 20 hours: 2 stage 1, 13 stage 2 and 3, 1 night, 4 stage 4.';
+ expect(validateContextualAnswer('How many night hours are included in beginner heavy truck training?',span,span)).toBe(false);
+ expect(validateContextualAnswer('How many night hours are included in experienced heavy bus training?',span,span)).toBe(false);
+ expect(validateContextualAnswer('How many night hours are included in beginner heavy bus training for 30 hours?',span,span)).toBe(false);
+ expect(validateContextualAnswer('Which submarine values guide training?',span,span)).toBe(false);
+});
