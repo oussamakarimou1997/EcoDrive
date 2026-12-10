@@ -383,3 +383,18 @@ test('vehicle subject guard preserves matching and subjectless evidence',()=>{
  expect(validateContextualAnswer(q,bus,context)).toBe(true);
  expect(validateContextualAnswer(q,'Beginner night training requires 1 hour.',bus)).toBe(true);
 });
+
+// Real reviewed source, not a synthetic package sentence.
+test('reviewed motorcycle package list binds the correct vehicle and page',async()=>{
+ const page=getReviewedTrainingSource(1)!.pages.find(p=>p.page===5)!;
+ const q='Which packages are offered for motorcycle learners?';
+ const mot='MOT Regular, Flexi, Lumpsum.';
+ expect(page.text.includes(mot)).toBe(true);
+ expect(validateContextualAnswer(q,'LMV packages Regular, Flexi, Lumpsum, VIP.',page.text)).toBe(false);
+ expect(validateContextualAnswer(q,mot,page.text)).toBe(true);
+ aiOutput='[0]';
+ const result=await search(q,'all',{...env,GEMINI_API_KEY:'mock-only'});
+ expect(result.status).toBe('answer');
+ expect(result.answer?.text).toBe(mot);
+ expect(result.answer?.references).toEqual([{title:'Module - 1',tab:'training',page:5}]);
+});
