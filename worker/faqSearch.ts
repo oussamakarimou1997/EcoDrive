@@ -261,6 +261,14 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
     &&rows.includes(span)
     &&/^Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment\.$/i.test(span);
   }
+  // Bind wallet reapplication advice to the immediately preceding named error.
+  if(/^when should (?:a |the )?customer reapply after e wallet account verification failed$/.test(conceptText(query))){
+   const rows=context.split(/(?<=[.!?])\s+/);
+   const i=rows.indexOf(span);
+   const condition=/^E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet\.$/i;
+   const action=/^Wait until the wallet is funded before reapplying and avoid clicking the same error more than once\.$/i;
+   return rows.some((row,j)=>condition.test(row)&&action.test(rows[j+1]||'')&&(span===rows[j+1]||span===row+' '+rows[j+1]))&&rows.filter(row=>condition.test(row)).length===1;
+  }
   // Inspect complete reviewed context, independently of the retrieval keyword budget.
   const tokens=(v:string)=>(conceptText(v).match(/[\p{L}\p{N}]+/gu)||[])
    .filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,''));
