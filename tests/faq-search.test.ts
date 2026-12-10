@@ -243,3 +243,25 @@ test('contextual ranking weights adjacent subject more than distant subject',()=
  expect(distant).toBeDefined();
  expect(adjacent!.score).toBeGreaterThan(distant!.score);
 });
+
+test('relevance gate requires failure condition in selected span',()=>{
+ const context='Motorcycle journey includes road test. Failed road test requires 4 hours training.';
+ const q='What happens if motorcycle learners fail the road test?';
+ expect(validateContextualAnswer(q,'Motorcycle journey includes road test.',context)).toBe(false);
+ expect(validateContextualAnswer(q,'Failed road test requires 4 hours training.',context)).toBe(true);
+});
+test('relevance gate requires quantitative answer for training hours',()=>{
+ const context='Heavy Bus night training is included. Heavy Bus night training requires 1 hour.';
+ const q='How many night training hours for Heavy Bus?';
+ expect(validateContextualAnswer(q,'Heavy Bus night training is included.',context)).toBe(false);
+ expect(validateContextualAnswer(q,'Heavy Bus night training requires 1 hour.',context)).toBe(true);
+});
+test('relevance gate distinguishes requirement answers from general lecture descriptions',()=>{
+ const context='GCC package theory lectures cover traffic rules. GCC package theory lectures are optional.';
+ const q='Are theory lectures compulsory in the GCC package?';
+ expect(validateContextualAnswer(q,'GCC package theory lectures cover traffic rules.',context)).toBe(false);
+ expect(validateContextualAnswer(q,'GCC package theory lectures are optional.',context)).toBe(true);
+});
+test('age inheritance cannot use context when selected span is absent',()=>{
+ expect(validateContextualAnswer('What is the minimum age for motorcycle training?','Minimum age 17.','Motorcycle training covers balance.')).toBe(false);
+});
