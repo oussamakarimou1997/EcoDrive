@@ -1,4 +1,9 @@
-import {test,expect,mock} from 'bun:test';
+import {test,expect,mock,beforeEach,afterEach} from 'bun:test';
+// Advance only the test clock between cases, preserving limits within each case.
+const realNow=Date.now;
+let testWindow=0;
+beforeEach(()=>{testWindow+=120000;Date.now=()=>realNow()+testWindow;});
+afterEach(()=>{Date.now=realNow;});
 import type {Env} from '../worker/types';
 import {getReviewedTrainingSource} from '../worker/trainingSources';
 let aiOutput='[0]', aiFails=false, transientFailures=0, permanentFailure=false;
