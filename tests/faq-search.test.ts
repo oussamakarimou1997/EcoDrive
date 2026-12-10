@@ -310,3 +310,21 @@ test('normalized absence and upload wording recover reviewed evidence',()=>{
  const copies='Steps 11–12: upload clear front and back copies of existing driving licence, then review driving school options.';
  expect(validateContextualAnswer('Which copies of an existing driving licence must be uploaded?',copies,copies)).toBe(true);
 });
+
+test('continuation chunks preserve exact adjacent reviewed evidence',()=>{
+ const text='E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.';
+ const source={tab:'training' as const,title:'Reviewed',page:2,text};
+ const chunks=contextualTrainingChunks([source]);
+ expect(chunks.some(c=>c.text===text&&c.source===source)).toBe(true);
+ expect(chunks.every(c=>text.includes(c.text))).toBe(true);
+ expect(chunks).toHaveLength(3);
+});
+test('continuation chunks never join pages or unrelated sentences',()=>{
+ const first={tab:'training' as const,title:'Reviewed',page:1,text:'E-Wallet Account Verification Failed.'};
+ const second={...first,page:2,text:'Wait until the wallet is funded.'};
+ expect(contextualTrainingChunks([first,second])).toHaveLength(2);
+ const unrelated={...first,text:'Heavy Bus training requires 20 hours. Motorcycle packages are Regular and Flexi.'};
+ expect(contextualTrainingChunks([unrelated])).toHaveLength(2);
+ const long={...first,text:'A'.repeat(630)+'. Wait until the wallet is funded.'};
+ expect(contextualTrainingChunks([long]).every(c=>c.text.length<=650)).toBe(true);
+});
