@@ -151,6 +151,14 @@ export function directWalletReapplication(ranked:readonly Evidence[],query:strin
  return rows.length===1?rows[0]:null;
 }
 
+// Resolve only the reviewed completed-but-not-updated Road Test CTS duration.
+export function directCTSDuration(ranked:readonly Evidence[],query:string){
+ if(!/^how long does (?:a |the )?completed but not updated road test training cts issue take$/.test(conceptText(query)))return null;
+ const rows=ranked.filter(source=>source.tab==='training'&&!source.managed).flatMap(source=>
+  source.text.split(/(?<=[.!?])\s+/).filter(text=>/^For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours\.$/i.test(text)&&validateContextualAnswer(query,text,source.text)).map(text=>({text,source})));
+ return rows.length===1?rows[0]:null;
+}
+
 export function directTrainingAnswer(ranked:readonly Evidence[],query:string){
  const q=conceptText(query);
  const subjects=['learning permit','rta file','hvb','hvt','lmv','mot','vip','regular','flexi','lumpsum'].filter(x=>new RegExp('\\b'+x+'\\b').test(q));
@@ -433,7 +441,7 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
   else if(new Set(ranked.map(e=>e.tab)).size>1)return finish({status:'empty',partial:failures.length>0});
  }
  if(!ranked.length)return finish({status:'empty',partial:failures.length>0});
- const direct=directVehiclePackages(ranked,query)||directPermitRenewal(ranked,query)||directWalletReapplication(ranked,query)||directTrainingAnswer(ranked,query)||proceduralAnswer(ranked,query);
+ const direct=directVehiclePackages(ranked,query)||directPermitRenewal(ranked,query)||directWalletReapplication(ranked,query)||directCTSDuration(ranked,query)||directTrainingAnswer(ranked,query)||proceduralAnswer(ranked,query);
  if(direct)return finish({status:'answer',answer:{text:direct.text,references:[{title:direct.source.title,tab:direct.source.tab,page:direct.source.page}]},mode:'keyword',partial:failures.length>0});
  // AI selects reviewed excerpts only. Never send raw user input, live rows or raw PDFs.
  const precise=/^(what|which|how|when|where|why|who|at what|can|does|is|are)\b/i.test(query.trim())&&ranked.every(e=>e.tab==='training'&&!e.managed);
