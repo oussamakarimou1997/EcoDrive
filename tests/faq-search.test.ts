@@ -226,3 +226,20 @@ test('concept aliases retain source identity and original evidence',()=>{
  expect(result).toEqual([source]);
  expect(faqIntent('Where can a learning permit be renewed?')).toBe('training');
 });
+
+test('contextual ranking favors explicit failure condition over journey overview',()=>{
+ const source={tab:'training' as const,title:'Module',page:10,text:'Motorcycle journey includes road test. Failed road test requires 4 hours training.'};
+ const ranked=rankContextualChunks([source],'Motorcycle learner fails road test');
+ expect(ranked[0].text).toBe('Failed road test requires 4 hours training.');
+ expect(ranked[0].source).toEqual(source);
+ expect(ranked[0].score).toBeGreaterThan(ranked[1].score);
+});
+test('contextual ranking weights adjacent subject more than distant subject',()=>{
+ const source={tab:'training' as const,title:'Module',page:7,text:'Heavy Bus journey. Failed road test requires 4 hours training. Registration details. Optional mock test. Failed road test requires additional training.'};
+ const ranked=rankContextualChunks([source],'Heavy Bus failed road test');
+ const adjacent=ranked.find(c=>c.index===1);
+ const distant=ranked.find(c=>c.index===4);
+ expect(adjacent).toBeDefined();
+ expect(distant).toBeDefined();
+ expect(adjacent!.score).toBeGreaterThan(distant!.score);
+});
