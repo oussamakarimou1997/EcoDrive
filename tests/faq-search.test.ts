@@ -184,3 +184,29 @@ for(const [q,expected] of [
   const r=await search(q,'all');expect(r.status).toBe('answer');expect(r.answer?.text).toContain(expected);expect(r.answer?.references).toEqual([{title:'Training Module - 4 v.1.pdf',tab:'training',page:13}]);
  });
 }
+
+
+test('policy routing separates training attributes from live price requests',()=>{
+ for(const q of [
+  'Where can a learning permit be renewed and is the fee included?',
+  'Is the RTA file renewal fee included?',
+  'How many night hours are included in beginner heavy bus training?',
+  'How many yard hours does an experienced female motorcycle learner need?',
+  'How many practical lessons are required?',
+  "Which values guide Eco Drive's training mission?",
+  'What is the vision of Eco Drive?'
+ ])expect(faqIntent(q)).toBe('training');
+ for(const q of [
+  'What is the price of practical training hours?',
+  'How much does the road test cost?',
+  'What are the fees for theory lessons?',
+  'How much is a learning permit?'
+ ])expect(faqIntent(q)).toBe('prices');
+});
+test('explicit category remains authoritative for policy wording',()=>{
+ const training={tab:'training' as const,title:'Module',page:2,text:'Learning permit renewal directly on RTA website incurs extra fee.'};
+ const price={tab:'prices' as const,title:'Prices',text:'Learning permit renewal fee 120 AED'};
+ const q='Where can a learning permit be renewed and is the fee included?';
+ expect(intentEvidence([training,price],q,'all')).toEqual([training]);
+ expect(intentEvidence([training,price],q,'prices')).toEqual([price]);
+});
