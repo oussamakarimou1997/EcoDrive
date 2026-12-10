@@ -560,3 +560,18 @@ test('wallet recovery does not bypass reviewed training approval',async()=>{
  const result=await search(c.query,'training',{...env,TRAINING_PUBLIC_APPROVED:'false'});
  expect(result.status).toBe('empty');
 });
+
+test('reviewed CTS duration returns exact source answer even when AI would abstain',async()=>{
+ const query='How long does a completed but unupdated road test training CTS issue take?';
+ const answer="For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours.";
+ const before=calls.length, previousOutput=aiOutput;
+ aiOutput='[]';
+ try{
+  const result=await search(query,'all',{...env,GEMINI_API_KEY:'mock-only'});
+  expect(result.status).toBe('answer');
+  expect(result.mode).toBe('keyword');
+  expect(result.answer?.text).toBe(answer);
+  expect(result.answer?.references).toEqual([{title:'RTA Test Booking Errors.pdf',tab:'training',page:1}]);
+  expect(calls.length).toBe(before);
+ }finally{aiOutput=previousOutput;}
+});
