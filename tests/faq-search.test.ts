@@ -296,3 +296,17 @@ test('framing relaxation preserves subject and condition anchors',()=>{
  expect(validateContextualAnswer('How many night hours are included in beginner heavy bus training for 30 hours?',span,span)).toBe(false);
  expect(validateContextualAnswer('Which submarine values guide training?',span,span)).toBe(false);
 });
+
+test('morphological normalization preserves equivalent action and license absence wording',()=>{
+ for(const [a,b] of [['uploaded','upload'],['uploading','upload'],['uploads','upload'],['reapplying','reapply'],['reapplies','reapply'],['reapplied','reapply'],['no home-country license','without a home-country licence']]){
+  expect(normalizeFAQConcepts(a)).toBe(normalizeFAQConcepts(b));
+ }
+ expect(normalizeFAQConcepts('no payment')).toBe('no payment');
+ expect(normalizeFAQConcepts('with a home-country license')).not.toBe(normalizeFAQConcepts('without a home-country license'));
+});
+test('normalized absence and upload wording recover reviewed evidence',()=>{
+ const lmv='LMV 20 hours for less than 2 years experience or no home-country license.';
+ expect(validateContextualAnswer('How many LMV training hours are required without a home-country license?',lmv,lmv)).toBe(true);
+ const copies='Steps 11–12: upload clear front and back copies of existing driving licence, then review driving school options.';
+ expect(validateContextualAnswer('Which copies of an existing driving licence must be uploaded?',copies,copies)).toBe(true);
+});
