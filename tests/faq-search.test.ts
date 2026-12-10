@@ -9,7 +9,7 @@ import {getReviewedTrainingSource} from '../worker/trainingSources';
 let aiOutput='[0]', aiFails=false, transientFailures=0, permanentFailure=false;
 const calls:any[]=[];
 mock.module('@google/genai',()=>({Type:{ARRAY:'ARRAY',INTEGER:'INTEGER'},GoogleGenAI:class {models={generateContent:async (arg:any)=>{calls.push(arg);if(transientFailures>0){transientFailures--;throw Object.assign(Error('private error'),{status:503});}if(permanentFailure)throw Object.assign(Error('private error'),{status:404});if(aiFails)throw Error('offline');return {text:aiOutput};}}}}));
-const {handleFAQSearch,rankFAQEvidence,normalizeFAQConcepts,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer}=await import('../worker/faqSearch');
+const {handleFAQSearch,rankFAQEvidence,normalizeFAQConcepts,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer,directVehiclePackages}=await import('../worker/faqSearch');
 let ip=0;
 const queries:string[]=[];
 const db={prepare(sql:string){queries.push(sql);if(!/^SELECT /i.test(sql))throw Error('write forbidden');return {all:async()=>({results:sql.includes('FROM prices')?[{category:'LMV',product_name:'Theory test',price_display:'293.5',currency:'AED',private:'secret@example.com'}]:sql.includes('FROM instructors')?[{branch:'Head Office',total:12,Name:'Private Person',mobile:'971501234567'}]:sql.includes('FROM branch_info')?[{office:'Test Office',location:'Test Street',phone:'971501234567'}]:[{center:'DIC',route_code:'A1',title:'Metro route',stop:'Metro station',pickup_time:'08:00'}]})};}};
@@ -421,4 +421,30 @@ test('reviewed package rows preserve vehicle scope and reject unsupported attrib
  expect(validateContextualAnswer(q,mot,rows[0]+' Registration details. '+mot)).toBe(false);
  expect(validateContextualAnswer(q,mot+' VIP.',page.text)).toBe(false);
  expect(validateContextualAnswer(q,mot,mot)).toBe(false);
+});
+
+test('reviewed package recovery answers all supported vehicles without AI',async()=>{
+ const page=getReviewedTrainingSource(1)!.pages.find(p=>p.page===5)!;
+ const rows=page.text.split(/(?<=[.!?])\s+/);
+ const before=calls.length;
+ for(const [vehicle,index] of [['LMV',0],['motorcycle',1],['heavy truck',2],['heavy bus',2],['HME',2]] as const){
+  const result=await search('Which packages are offered for '+vehicle+' learners?','all',env);
+  expect(result.status).toBe('answer');
+  expect(result.mode).toBe('keyword');
+  expect(result.answer?.text).toBe(rows[index]);
+  expect(result.answer?.references).toEqual([{title:'Training Module - 1 v.1.pdf',tab:'training',page:5}]);
+ }
+ expect(calls.length).toBe(before);
+});
+test('direct package recovery rejects ambiguous or unreviewed rows and extra conditions',()=>{
+ const page=getReviewedTrainingSource(1)!.pages.find(p=>p.page===5)!;
+ const source={tab:'training' as const,title:'Reviewed',page:5,text:page.text};
+ const q='Which packages are offered for motorcycle learners?';
+ expect(directVehiclePackages([source],q)?.text).toBe('MOT Regular, Flexi, Lumpsum.');
+ expect(directVehiclePackages([source,{...source,page:6}],q)).toBeNull();
+ expect(directVehiclePackages([{...source,managed:true}],q)).toBeNull();
+ expect(directVehiclePackages([source],'Which packages are offered for submarine learners?')).toBeNull();
+ expect(directVehiclePackages([source],'Which Diamond Elite packages are offered for motorcycle learners?')).toBeNull();
+ expect(directVehiclePackages([source],'Which packages are offered for experienced motorcycle learners?')).toBeNull();
+ expect(directVehiclePackages([{...source,text:'MOT Regular, Flexi, Lumpsum.'}],q)).toBeNull();
 });
