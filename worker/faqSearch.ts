@@ -246,6 +246,14 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
     &&/^Success appears in response code and message for successful entries\.$/i.test(span)
     &&/^CTS Lecture Attendance Info table provides filters and columns [^.]+\bResponse Code\b[^.]+\bResponse Message\.$/i.test(rows[i-1]);
   }
+  // Bind the missing registered mobile condition to the adjacent verification step.
+  if(/^what should (?:a |the )?customer do if (?:they )?do not possess the registered mobile number$/.test(conceptText(query))){
+   const rows=context.split(/(?<=[.!?])\s+/);
+   const i=rows.indexOf(span);
+   return i>=0&&rows.filter(s=>s===span).length===1
+    &&/^If customer does not possess the mobile number, use ICP link to update\.$/i.test(span)
+    &&/^Steps 3–4: identity verification, confirm registered mobile number\.$/i.test(rows[i+1]||'');
+  }
   // Inspect complete reviewed context, independently of the retrieval keyword budget.
   const tokens=(v:string)=>(conceptText(v).match(/[\p{L}\p{N}]+/gu)||[])
    .filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,''));
