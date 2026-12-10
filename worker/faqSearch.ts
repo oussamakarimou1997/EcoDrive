@@ -226,12 +226,17 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
   // A standalone age sentence can inherit its subject from the immediately preceding sentence only.
   const ageSpan=/^Minimum age \d+(?: years)?[.!]?$/i.test(span.trim());
   const ageQuery=/\b(minimum age|how old|age requirement)\b/.test(conceptText(query));
-  const preceding=context.slice(0,context.indexOf(span)).trim().split(/(?<=[.!?])\s+/).pop()||'';
+  const preceding=(context.includes(span)?context.slice(0,context.indexOf(span)):'').trim().split(/(?<=[.!?])\s+/).pop()||'';
   const inheritedAge=ageSpan&&ageQuery&&anchors.length>0&&anchors.every(w=>tokens(preceding).includes(w));
   if(!anchors.length||(!inheritedAge&&!anchors.some(w=>spanWords.has(w))))return false;
   if(anchors.some(w=>!contextWords.has(w)))return false;
-  const attribute=attributePatterns.find(([pattern])=>pattern.test(conceptText(query)));
-  return !attribute||attribute[1].test(conceptText(span));
+  const q=conceptText(query), answer=conceptText(span);
+  // A page mentioning a condition is not enough: the selected answer must address it.
+  if(/\b(?:fail|failed)\b/.test(q)&&!/\b(?:fail|failed)\b/.test(answer))return false;
+  if(/\b(?:optional|mandatory)\b/.test(q)&&!/\b(?:optional|mandatory|not required|required|compulsory)\b/.test(answer))return false;
+  if(/\bhow many\b/.test(q)&&/\b(?:hours|lectures|lessons|classes)\b/.test(q)&&!/\b\d+\b/.test(answer))return false;
+  const attribute=attributePatterns.find(([pattern])=>pattern.test(q));
+  return !attribute||attribute[1].test(answer);
  }
 
 const limits = new Map<string,{count:number;until:number}>();
