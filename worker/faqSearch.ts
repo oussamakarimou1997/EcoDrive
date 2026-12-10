@@ -260,7 +260,20 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
    if(!/\b(?:renew|renewal)\b/.test(answer)||!/\b(?:website|portal|office|branch|center|centre)\b/.test(answer)||!/\b(?:fee|fees)\b/.test(answer)||!/\b(?:not included|included|excluded)\b/.test(answer))return false;
   }
   const attributes=attributePatterns.filter(([pattern])=>pattern.test(q));
-  return attributes.every(([,pattern])=>pattern.test(answer));
+  // A vehicle package list may omit its heading in subsequent sentences.
+  // Inherit only within a contiguous, verbatim list of known package names.
+  const packageRow=/^(?:(?:lmv|mot|hvt|hvb|hme)(?:\s+and)?\s+)+(?:packages?\s+)?(?:regular|flexi|lumpsum|vip)(?:\s+(?:and\s+)?(?:regular|flexi|lumpsum|vip))*$/;
+  const sentences=context.split(/(?<=[.!?])\s+/);
+  const rowIndex=sentences.indexOf(span);
+  let inheritedPackages=false;
+  if(rowIndex>0&&requestedVehicles.size===1&&answerVehicles.has([...requestedVehicles][0])&&packageRow.test(answer)){
+   for(let i=rowIndex-1;i>=0;i--){
+    const row=conceptText(sentences[i]);
+    if(!packageRow.test(row))break;
+    if(/\bpackages?\b/.test(row)){inheritedPackages=true;break;}
+   }
+  }
+  return attributes.every(([,pattern])=>pattern.test(answer)||(pattern===attributePatterns[4][1]&&inheritedPackages));
  }
 
 const limits = new Map<string,{count:number;until:number}>();
