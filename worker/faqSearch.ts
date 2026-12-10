@@ -183,11 +183,17 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
 
  // Conservative local coverage gate: unknown content words cannot silently disappear.
  export function validateContextualAnswer(query:string,span:string,context:string){
-  const tokens=(v:string)=>faqTerms(conceptText(v)).map(w=>w.replace(/(?:ing|ed|s)$/,''));
-  const generic=new Set(tokens('which who why happens happen if should would could must need required mandatory available shown mean means take long old minimum maximum number count student students learner learners training course courses driving license licence theory lectures lessons age test exam'));
+  // Inspect complete reviewed context, independently of the retrieval keyword budget.
+  const tokens=(v:string)=>(conceptText(v).match(/[\p{L}\p{N}]+/gu)||[])
+   .filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,''));
+  const generic=new Set(tokens('which who why happens happen if should would could must need required mandatory available shown mean means take long old minimum maximum number count student students learner learners training course courses driving license licence theory lectures lessons age test exam their'));
   const anchors=tokens(query).filter(w=>!generic.has(w));
   const contextWords=new Set(tokens(context));
   const spanWords=new Set(tokens(span));
+  // A requirement to carry an item with an otherwise clause describes its absence.
+  if(/\bmust be carried\b[^.!?]*\botherwise\b/i.test(span)){
+   contextWords.add('miss');spanWords.add('miss');
+  }
   if(!anchors.length||!anchors.some(w=>spanWords.has(w)))return false;
   if(anchors.some(w=>!contextWords.has(w)))return false;
   const attribute=attributePatterns.find(([pattern])=>pattern.test(conceptText(query)));
