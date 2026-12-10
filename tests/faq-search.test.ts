@@ -524,3 +524,17 @@ test('direct permit renewal rejects ambiguous sources and unsupported conditions
  expect(directPermitRenewal([source],c.query.replace('the fee','the VIP fee'))).toBeNull();
  expect(directPermitRenewal([source],'How much does learning permit renewal cost?')).toBeNull();
 });
+
+test('reviewed wallet reapplication returns exact source answer even when AI would abstain',async()=>{
+ const c=remainingReviewedCases[5];
+ const before=calls.length, previousOutput=aiOutput;
+ aiOutput='[]';
+ try{
+  const result=await search(c.query,'all',{...env,GEMINI_API_KEY:'mock-only'});
+  expect(result.status).toBe('answer');
+  expect(result.mode).toBe('keyword');
+  expect(result.answer?.text).toBe(c.answer);
+  expect(result.answer?.references).toEqual([{title:'RTA Test Booking Errors.pdf',tab:'training',page:2}]);
+  expect(calls.length).toBe(before);
+ }finally{aiOutput=previousOutput;}
+});
