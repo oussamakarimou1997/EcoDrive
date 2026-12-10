@@ -9,7 +9,7 @@ import {getReviewedTrainingSource} from '../worker/trainingSources';
 let aiOutput='[0]', aiFails=false, transientFailures=0, permanentFailure=false;
 const calls:any[]=[];
 mock.module('@google/genai',()=>({Type:{ARRAY:'ARRAY',INTEGER:'INTEGER'},GoogleGenAI:class {models={generateContent:async (arg:any)=>{calls.push(arg);if(transientFailures>0){transientFailures--;throw Object.assign(Error('private error'),{status:503});}if(permanentFailure)throw Object.assign(Error('private error'),{status:404});if(aiFails)throw Error('offline');return {text:aiOutput};}}}}));
-const {handleFAQSearch,rankFAQEvidence,normalizeFAQConcepts,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer,directVehiclePackages}=await import('../worker/faqSearch');
+const {handleFAQSearch,rankFAQEvidence,normalizeFAQConcepts,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer,directVehiclePackages,directPermitRenewal}=await import('../worker/faqSearch');
 let ip=0;
 const queries:string[]=[];
 const db={prepare(sql:string){queries.push(sql);if(!/^SELECT /i.test(sql))throw Error('write forbidden');return {all:async()=>({results:sql.includes('FROM prices')?[{category:'LMV',product_name:'Theory test',price_display:'293.5',currency:'AED',private:'secret@example.com'}]:sql.includes('FROM instructors')?[{branch:'Head Office',total:12,Name:'Private Person',mobile:'971501234567'}]:sql.includes('FROM branch_info')?[{office:'Test Office',location:'Test Street',phone:'971501234567'}]:[{center:'DIC',route_code:'A1',title:'Metro route',stop:'Metro station',pickup_time:'08:00'}]})};}};
@@ -496,4 +496,31 @@ test('scoped reviewed validator repairs reject missing or conflicting context',(
  expect(validateContextualAnswer(wallet.query,wallet.answer,walletPage.text.replace('E-Wallet Account Verification Failed','Pay The Required Fees Error'))).toBe(false);
  const ctsPage=getReviewedTrainingSource(3)!.pages.find(p=>p.page===8)!;
  expect(validateContextualAnswer(cts.query,cts.answer,ctsPage.text.replace('Response Code','Request Code'))).toBe(false);
+});
+
+test('reviewed permit renewal returns exact source answer even when AI would abstain',async()=>{
+ const c=remainingReviewedCases[2];
+ const before=calls.length, previousOutput=aiOutput;
+ aiOutput='[]';
+ try{
+  const result=await search(c.query,'all',{...env,GEMINI_API_KEY:'mock-only'});
+  expect(result.status).toBe('answer');
+  expect(result.mode).toBe('keyword');
+  expect(result.answer?.text).toBe(c.answer);
+  expect(result.answer?.references).toEqual([{title:'Training Module - 4 v.1.pdf',tab:'training',page:2}]);
+  expect(calls.length).toBe(before);
+ }finally{aiOutput=previousOutput;}
+});
+test('direct permit renewal rejects ambiguous sources and unsupported conditions',()=>{
+ const c=remainingReviewedCases[2];
+ const page=getReviewedTrainingSource(4)!.pages.find(p=>p.page===2)!;
+ const source={tab:'training' as const,title:'Reviewed',page:2,text:page.text};
+ expect(directPermitRenewal([source],c.query)?.text).toBe(c.answer);
+ expect(directPermitRenewal([source,{...source,page:3}],c.query)).toBeNull();
+ expect(directPermitRenewal([{...source,managed:true}],c.query)).toBeNull();
+ expect(directPermitRenewal([{...source,text:c.answer}],c.query)).toBeNull();
+ expect(directPermitRenewal([{...source,text:page.text.replace('not included','included')}],c.query)).toBeNull();
+ expect(directPermitRenewal([source],c.query.replace('learning permit','RTA file'))).toBeNull();
+ expect(directPermitRenewal([source],c.query.replace('the fee','the VIP fee'))).toBeNull();
+ expect(directPermitRenewal([source],'How much does learning permit renewal cost?')).toBeNull();
 });
