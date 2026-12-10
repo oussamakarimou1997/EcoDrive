@@ -9,7 +9,7 @@ import {getReviewedTrainingSource} from '../worker/trainingSources';
 let aiOutput='[0]', aiFails=false, transientFailures=0, permanentFailure=false;
 const calls:any[]=[];
 mock.module('@google/genai',()=>({Type:{ARRAY:'ARRAY',INTEGER:'INTEGER'},GoogleGenAI:class {models={generateContent:async (arg:any)=>{calls.push(arg);if(transientFailures>0){transientFailures--;throw Object.assign(Error('private error'),{status:503});}if(permanentFailure)throw Object.assign(Error('private error'),{status:404});if(aiFails)throw Error('offline');return {text:aiOutput};}}}}));
-const {handleFAQSearch,rankFAQEvidence,normalizeFAQConcepts,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer,directVehiclePackages,directPermitRenewal,directWalletReapplication,directCTSDuration}=await import('../worker/faqSearch');
+const {handleFAQSearch,rankFAQEvidence,normalizeFAQConcepts,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer,directVehiclePackages,directPermitRenewal,directWalletReapplication,directCTSDuration,directCTSAttendance}=await import('../worker/faqSearch');
 let ip=0;
 const queries:string[]=[];
 const db={prepare(sql:string){queries.push(sql);if(!/^SELECT /i.test(sql))throw Error('write forbidden');return {all:async()=>({results:sql.includes('FROM prices')?[{category:'LMV',product_name:'Theory test',price_display:'293.5',currency:'AED',private:'secret@example.com'}]:sql.includes('FROM instructors')?[{branch:'Head Office',total:12,Name:'Private Person',mobile:'971501234567'}]:sql.includes('FROM branch_info')?[{office:'Test Office',location:'Test Street',phone:'971501234567'}]:[{center:'DIC',route_code:'A1',title:'Metro route',stop:'Metro station',pickup_time:'08:00'}]})};}};
@@ -611,4 +611,26 @@ test('reviewed CTS attendance returns exact source answer even when AI would abs
   expect(result.answer?.references).toEqual([{title:'Training Module - 3 v.1.pdf',tab:'training',page:8}]);
   expect(calls.length).toBe(before);
  }finally{aiOutput=previousOutput;}
+});
+
+test('direct CTS attendance rejects ambiguous, unreviewed and mismatched evidence',()=>{
+ const c=remainingReviewedCases[1];
+ const page=getReviewedTrainingSource(3)!.pages.find(p=>p.page===8)!;
+ const source={tab:'training' as const,title:'Training Module - 3 v.1.pdf',page:8,text:page.text};
+ expect(directCTSAttendance([source],c.query)?.text).toBe(c.answer);
+ expect(directCTSAttendance([source],c.query.replace('Which','What').replace('indicate','show'))?.text).toBe(c.answer);
+ expect(directCTSAttendance([source,{...source,page:9}],c.query)).toBeNull();
+ expect(directCTSAttendance([{...source,managed:true}],c.query)).toBeNull();
+ expect(directCTSAttendance([{...source,tab:'prices'}],c.query)).toBeNull();
+ expect(directCTSAttendance([{...source,text:c.answer}],c.query)).toBeNull();
+ expect(directCTSAttendance([{...source,text:page.text.replace('Response Code','Status Code')}],c.query)).toBeNull();
+ expect(directCTSAttendance([{...source,text:page.text.replace('Response Message','Status Message')}],c.query)).toBeNull();
+ expect(directCTSAttendance([{...source,text:page.text.replace(c.answer,'Unrelated advice. '+c.answer)}],c.query)).toBeNull();
+ expect(directCTSAttendance([{...source,text:page.text+' '+page.text}],c.query)).toBeNull();
+ expect(directCTSAttendance([source],c.query.replace('successful','failed'))).toBeNull();
+ expect(directCTSAttendance([source],c.query.replace('lecture attendance','schedule class'))).toBeNull();
+});
+test('CTS attendance recovery does not bypass reviewed training approval',async()=>{
+ const result=await search(remainingReviewedCases[1].query,'training',{...env,TRAINING_PUBLIC_APPROVED:'false'});
+ expect(result.status).toBe('empty');
 });
