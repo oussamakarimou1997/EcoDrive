@@ -173,7 +173,7 @@ export function contextualTrainingChunks(evidence:readonly Evidence[]){
 
 
 // Local hybrid lexical/context retrieval. No external embedding service or user data transfer.
-export function rankContextualChunks(evidence:readonly Evidence[],query:string){
+export function rankContextualChunks(evidence:readonly Evidence[],query:string,limit=16){
  const tokens=(v:string)=>new Set((conceptText(v).match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,'')).filter(w=>w.length>1));
  const terms=[...tokens(query)];
  const chunks=contextualTrainingChunks(evidence);
@@ -190,7 +190,7 @@ export function rankContextualChunks(evidence:readonly Evidence[],query:string){
   const conditionBonus=conditions.filter(w=>span.has(w)).reduce((n,w)=>n+1.5*(weights.get(w)||1),0);
   const score=direct.reduce((n,w)=>n+2*(weights.get(w)||1),0)+inherited.reduce((n,w)=>n+(nearby.has(w)?0.8:0.35)*(weights.get(w)||1),0)+conditionBonus;
   return {...chunk,score,matchedTerms:direct.length+inherited.length};
- }).filter(c=>c.score>0&&c.matchedTerms>=Math.min(2,terms.length)).sort((a,b)=>b.score-a.score||a.source.title.localeCompare(b.source.title)||(a.source.page||0)-(b.source.page||0)||a.index-b.index).slice(0,16);
+ }).filter(c=>c.score>0&&c.matchedTerms>=Math.min(2,terms.length)).sort((a,b)=>b.score-a.score||a.source.title.localeCompare(b.source.title)||(a.source.page||0)-(b.source.page||0)||a.index-b.index).slice(0,limit);
 }
 
 export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string):Evidence[]{
@@ -350,7 +350,8 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
  if(direct)return finish({status:'answer',answer:{text:direct.text,references:[{title:direct.source.title,tab:direct.source.tab,page:direct.source.page}]},mode:'keyword',partial:failures.length>0});
  // AI selects reviewed excerpts only. Never send raw user input, live rows or raw PDFs.
  const precise=/^(what|which|how|when|where|why|who|at what|can|does|is|are)\b/i.test(query.trim())&&ranked.every(e=>e.tab==='training'&&!e.managed);
- const contextual=precise?rankContextualChunks(ranked,query).filter(c=>validateContextualAnswer(query,c.text,c.context)):[];
+ // Validate before truncating the AI shortlist so rejected high-ranked spans cannot hide valid evidence.
+ const contextual=precise?rankContextualChunks(ranked,query,64).filter(c=>validateContextualAnswer(query,c.text,c.context)).slice(0,16):[];
  const reviewed=precise?contextual.map(c=>({...c.source,text:c.text})):ranked.filter(e=>e.tab==='training'&&!e.managed);
  if(precise&&!reviewed.length)return finish({status:'empty',partial:failures.length>0});
  let chosen=precise?[] as Evidence[]:ranked.slice(0,4),mode='keyword';
