@@ -92,8 +92,8 @@ export function proceduralAnswer(ranked:readonly Evidence[],query:string){
  [/\bmanual lecture\b.*\bupdat|\btheory test\b.*\bmanual lecture\b/,/If completed, lectures need manual updating; [^.]+\./i],
  [/\broad test\b.*\bcts\b.*\bescalation\b/,/For Road Test, check required training; [^.]+\./i],
  [/\bother emirate visa\b.*\b(review|reviewed)\b/,/Confirmation says information and documents will be reviewed within \d+ working days\./i],
- [/\bother emirate visa\b.*\bliving\b/,/Living in Dubai: [^.]+\./i],
- [/\bother emirate visa\b.*\bstudying\b/,/Studying in Dubai: [^.]+\./i],
+ [/^(?=.*\bother emirate visa\b)(?=.*\bliving\b)(?!.*\b(?:studying|working)\b)/,/Living in Dubai: [^.]+\./i],
+ [/^(?=.*\bother emirate visa\b)(?=.*\bstudying\b)(?!.*\b(?:living|working)\b)/,/Studying in Dubai: [^.]+\./i],
  [/\bselected driving school\b.*\bcontact\b/,/Confirmation screen says selected driving school will contact applicant within \d+ working days\./i],
  [/\bgcc package\b.*\b(besides|eligible|eligibility)\b/,/Golden Visa holders and Cabin Crew eligible for GCC package\./i],
  [/\bcategories\b.*\bnot offered\b/,/Category \d+ [^.]+ are not offered\./i]
