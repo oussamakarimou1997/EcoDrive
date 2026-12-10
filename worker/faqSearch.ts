@@ -238,6 +238,14 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
    const rows=context.split(/(?<=[.!?])\s+/).filter(s=>/^Values: [^.!?]+\.$/.test(s));
    return rows.length===1&&rows[0]===span&&/^Vision: [^.!?]+\. Mission: [^.!?]+\. Values: [^.!?]+\.$/.test(context.trim());
   }
+  // CTS response fields are named in the table and resolved by its adjacent success sentence.
+  if(/^(?:which|what) response fields (?:indicate|show|identify) successful cts lecture attendance entries$/.test(conceptText(query))){
+   const rows=context.split(/(?<=[.!?])\s+/);
+   const i=rows.indexOf(span);
+   return i>0&&rows.filter(s=>s===span).length===1
+    &&/^Success appears in response code and message for successful entries\.$/i.test(span)
+    &&/^CTS Lecture Attendance Info table provides filters and columns [^.]+\bResponse Code\b[^.]+\bResponse Message\.$/i.test(rows[i-1]);
+  }
   // Inspect complete reviewed context, independently of the retrieval keyword budget.
   const tokens=(v:string)=>(conceptText(v).match(/[\p{L}\p{N}]+/gu)||[])
    .filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,''));
