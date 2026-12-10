@@ -598,3 +598,17 @@ test('CTS duration recovery does not bypass reviewed training approval',async()=
  const result=await search('How long does a completed but unupdated road test training CTS issue take?','training',{...env,TRAINING_PUBLIC_APPROVED:'false'});
  expect(result.status).toBe('empty');
 });
+
+test('reviewed CTS attendance returns exact source answer even when AI would abstain',async()=>{
+ const c=remainingReviewedCases[1];
+ const before=calls.length, previousOutput=aiOutput;
+ aiOutput='[]';
+ try{
+  const result=await search(c.query,'all',{...env,GEMINI_API_KEY:'mock-only'});
+  expect(result.status).toBe('answer');
+  expect(result.mode).toBe('keyword');
+  expect(result.answer?.text).toBe(c.answer);
+  expect(result.answer?.references).toEqual([{title:'Training Module - 3 v.1.pdf',tab:'training',page:8}]);
+  expect(calls.length).toBe(before);
+ }finally{aiOutput=previousOutput;}
+});
