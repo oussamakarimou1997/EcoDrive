@@ -98,11 +98,11 @@ test('generic lecture words alone cannot establish a subject',()=>{
  expect(trainingAnswerCandidates([e],'How many mandatory theory lectures for hovercraft training?')).toEqual([]);
 });
 
-test('procedural extraction uses reviewed source rather than unrelated live records',async()=>{
- for(const [q,expected] of [['What documents does POD require?','medical report and Sanad Card'],["What training follows a failed articulated assessment?","2 hours training"],["What should students without a home-country license do at step 9?","skip step 9"],["Which identifiers can staff use to search a customer profile?","LP number"],["What should staff verify before submitting a lecture attendance ticket?","Verify lecture attendance through CTS"],['Which instructor slot statuses are shown?','available, blocked, booked'],['What slot statuses appear on the instructor page?','available, blocked, booked'],['What does Pay The Required Fees Error mean?','test payment is not reflected in RTA'],['How long does the other emirate visa review take?','2 working days']]){
- const r=await search(q,'all');expect(r.answer.text).toContain(expected);expect(r.answer.references).toHaveLength(1);
- }
-});
+for(const [q,expected] of [['What documents does POD require?','medical report and Sanad Card'],["What training follows a failed articulated assessment?","2 hours training"],["What should students without a home-country license do at step 9?","skip step 9"],["Which identifiers can staff use to search a customer profile?","LP number"],["What should staff verify before submitting a lecture attendance ticket?","Verify lecture attendance through CTS"],['Which instructor slot statuses are shown?','available, blocked, booked'],['What slot statuses appear on the instructor page?','available, blocked, booked'],['What does Pay The Required Fees Error mean?','test payment is not reflected in RTA'],['How long does the other emirate visa review take?','2 working days']]){
+ test('reviewed procedural answer: '+q,async()=>{
+ const r=await search(q,'all');expect(r.status).toBe('answer');expect(r.answer?.text).toContain(expected);expect(r.answer?.references).toHaveLength(1);
+ });
+}
 
 test('context chunks preserve exact answer spans, source identity and neighboring conditions',()=>{
  const source={tab:'training' as const,title:'Module',page:7,text:'Heavy Bus journey: registration and theory test. Failed yard test requires 2 hours training. Failed road test requires 4 hours training.'};
