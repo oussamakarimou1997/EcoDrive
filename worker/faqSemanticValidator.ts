@@ -20,7 +20,24 @@ export async function reviewFAQSemanticFixture(query:string,span:string,context:
  // Supply only a bounded contiguous window from the reviewed page.
  const index=context.indexOf(span);
  const start=scope.preceding.length?context.lastIndexOf(scope.preceding[0],index):index;
- const evidence=resolved.eligibleForSemanticReview?resolved.evidence:context.slice(start>=0?start:index,index+span.length);
+ let evidence=resolved.eligibleForSemanticReview?resolved.evidence:context.slice(start>=0?start:index,index+span.length);
+ // Bind conversion rows to the exact reviewed table header and contiguous rows.
+ if(question.direction&&/^(?:Heavy Truck|Heavy Bus) to (?:Heavy Truck|Heavy Bus):/.test(span)){
+  const header='Columns: theory lectures, practical hours, theory test, smart yard test, road test.';
+  const headerIndex=context.indexOf(header);
+  if(headerIndex<0||headerIndex>=index||context.lastIndexOf(header)!==headerIndex)
+   return {verdict:'uncertain' as const,reason:'invalid-table-header'};
+  const row=span.match(/^(Heavy Truck|Heavy Bus) to (Heavy Truck|Heavy Bus): (.+)\.$/);
+  const vehicle=(v:string)=>v==='Heavy Truck'?'hvt':'hvb';
+  if(!row||row[3].split(',').length!==5||!row[3].split(',').every(v=>/^(?:\d+|Optional|N\/A|Yes|No)$/.test(v)))
+   return {verdict:'uncertain' as const,reason:'invalid-table-row'};
+  if(vehicle(row[1])!==question.direction.from||vehicle(row[2])!==question.direction.to)
+   return {verdict:'unsupported' as const,reason:'conversion-direction'};
+  evidence=context.slice(headerIndex,index+span.length);
+  const rows=evidence.slice(header.length).trim().split(/\.\s*/).filter(Boolean);
+  if(!rows.every(v=>/^[^:.]+ to [^:.]+: (?:\d+|Optional|N\/A|Yes|No)(?:,(?:\d+|Optional|N\/A|Yes|No)){4}$/.test(v)))
+   return {verdict:'uncertain' as const,reason:'invalid-table-row'};
+ }
  if(!context.includes(evidence)||!evidence.endsWith(span)||evidence.length>4000)return {verdict:'uncertain' as const,reason:'invalid-window'};
  const budget=Number.isFinite(timeoutMs)?Math.max(1,Math.min(SEMANTIC_REVIEW_TIMEOUT_MS,timeoutMs)):SEMANTIC_REVIEW_TIMEOUT_MS;
  const controller=new AbortController();
