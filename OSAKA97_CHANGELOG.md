@@ -457,3 +457,7 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Verified documentation checkpoint 4e7b06808f2e264f3c6c27b349ae9409fa8aeff8, run 48775880816 job 149951508254: identical results. Overall CI red; latest documentation CI pending.
 - No application edits or external model calls. Narrow heavy truck/bus table format coverage remains; passing mock tests do not establish actual model accuracy.
 - Exact next task 8.8B.66: run isolated local semantic benchmark preflight across all 24 development decisions, recording gate reason, reviewer invocation and payload completeness without external model calls; identify remaining blockers before adapter evaluation. Feature-faq only; no production changes.
+
+
+### 8.8B.65 additional documentation CI verification
+Checkpoint 62fac50837828439d2a58f92c9ab22bba9feca45, run 48777108766 job 149955710332 verified: 355 pass, 21 fail, 376 total; all seven conversion tests pass. No additional failures by count. Overall CI red. No app changes. Next remains 8.8B.66 full local semantic benchmark gate diagnostics. CI of this documentation-only update not checked.
