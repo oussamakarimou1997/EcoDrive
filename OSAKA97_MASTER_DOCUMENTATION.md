@@ -229,3 +229,10 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Commit 8994e1f78cda0f2b0d4cbc775eedbdaffb7d0874 adds four tests: unresolved reviewer abort, late supported response ignored, late rejection handled, immediate response supported. Exact readback of both files verified. Existing reviewer rejection test retained.
 - Decision: 7500ms matches existing live per-attempt budget; no live integration. Abort is cooperative, cannot guarantee underlying provider stops or interrupt synchronous blocking code. Tests use short real timers rather than fake clock; potential timing sensitivity. No external calls.
 - Expected 314 pass / 21 fail / 335 total, not verified. Exact next task 8.8B.58: verify CI for 8994e1f78cda0f2b0d4cbc775eedbdaffb7d0874, record actual results; then evaluate remaining representation and binding gaps before isolated model benchmark. Documentation CI pending. Feature-faq only.
+
+
+## 2026-12-11 — 8.8B.58 timeout verification
+- Verified exact test commit 8994e1f78cda0f2b0d4cbc775eedbdaffb7d0874, run 48755879263 job 149883071423: 314 pass, 21 fail, 335 total. All four timeout tests pass: unresolved abort, late supported response ignored, late rejection handled, immediate response supported.
+- Verified documentation checkpoint 68c8929d335788fec875f2259adf99f672e45f1d, run 48755939381 job 149883271255: identical totals and four passing timeout tests. Overall CI remains red; 21 prior failures remain by count. Latest documentation CI pending.
+- No app edits or external calls in verification. Cooperative cancellation and real-timer test limitations remain. No live integration.
+- Exact next task 8.8B.59: audit remaining semantic representation collisions, numeric abstention, table header binding and trusted source provenance; define frozen synthetic benchmark and adapter readiness criteria before Gemini evaluation. Feature-faq only; no production changes.
