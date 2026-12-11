@@ -271,3 +271,10 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Verified documentation checkpoint 899b8ecc7a0930736c6480fc57ab82e9e7109c64, run 48767717665 job 149923598861: identical results. Overall CI red. Latest documentation CI pending.
 - No application edits or external model calls during verification. Narrow numeric rules do not establish comprehensive privacy or semantic accuracy.
 - Exact next task 8.8B.64: repair reviewed conversion table header binding using exact locally verified contiguous evidence and row/column checks; add regression tests for reverse direction, missing/ambiguous header and malformed rows. Preserve source approval, bounded payload and timeout. No live integration or production changes.
+
+
+## 2026-12-11 — 8.8B.64 conversion table header binding
+- Reopened exact faqSemanticValidator.ts and trainingSources.ts module 2 page 11. Application commit c9c6b0021c40aa45cda972c5bfc7a3eeac1f5f7b binds explicit heavy truck/bus conversion questions and matching row syntax to unique exact preceding header; checks five recognized cells, direction and contiguous row syntax. Existing 4000-character bound, approval and timeout preserved.
+- Test commit 79b78932bcb198cdaa5ab06352d309b216a5d681 adds six tests: missing/duplicate header, malformed row, reverse direction, interrupted table, correct reverse row. Both exact readbacks verified.
+- Expected 355 pass / 21 fail / 376 total if six new tests pass and header preflight recovers. CI pending. Narrow implementation only covers explicit heavy truck/bus direction and exact table format; not general table parser, cell types not individually validated. Existing local rejection may precede table checks; negative tests do not isolate every reason. No external calls or live integration.
+- Exact next task 8.8B.65: verify CI for 79b78932bcb198cdaa5ab06352d309b216a5d681, record actual results and diagnose failures. Feature-faq only; no production changes.
