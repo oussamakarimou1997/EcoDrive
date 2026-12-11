@@ -461,7 +461,8 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
   }
  }catch{/* optional FAQ source unavailable; existing sources remain usable */}
  // For policy questions with no explicit live-data intent, prefer reviewed training.
- const natural=/^(what|which|how|when|where|why|who|at what|can|does|is|are)\b/i.test(query.trim());
+ const questionIntent=analyzeFAQQuestion(query);
+ const natural=questionIntent.kind!=='unknown'||/^(what|which|how|when|where|why|who|at what|can|does|is|are)\b/i.test(query.trim());
  const inferred=faqIntent(query);
  const policy=natural&&category==='all'&&inferred==='all'&&/\b(training|test|exam|assessment|license|licence|course|application|payment|wallet|package|documents|permit)\b/i.test(query);
  let ranked=intentEvidence(evidence,query,policy?'training':category);
@@ -476,7 +477,7 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
  const direct=directVehiclePackages(ranked,query)||directPermitRenewal(ranked,query)||directWalletReapplication(ranked,query)||directCTSDuration(ranked,query)||directCTSAttendance(ranked,query)||directStableReviewedAnswer(ranked,query)||directTrainingAnswer(ranked,query)||proceduralAnswer(ranked,query);
  if(direct)return finish({status:'answer',answer:{text:direct.text,references:[{title:direct.source.title,tab:direct.source.tab,page:direct.source.page}]},mode:'keyword',partial:failures.length>0});
  // AI selects reviewed excerpts only. Never send raw user input, live rows or raw PDFs.
- const precise=/^(what|which|how|when|where|why|who|at what|can|does|is|are)\b/i.test(query.trim())&&ranked.every(e=>e.tab==='training'&&!e.managed);
+ const precise=natural&&ranked.every(e=>e.tab==='training'&&!e.managed);
  // Validate before truncating the AI shortlist so rejected high-ranked spans cannot hide valid evidence.
  const contextual=precise?rankContextualChunks(ranked,query,64).filter(c=>validateContextualAnswer(query,c.text,c.context)).slice(0,16):[];
  const reviewed=precise?contextual.map(c=>({...c.source,text:c.text})):ranked.filter(e=>e.tab==='training'&&!e.managed);
