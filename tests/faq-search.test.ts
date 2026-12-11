@@ -1503,3 +1503,24 @@ for(const c of resolverGeneralizationCases){
   });
  }
 }
+
+for(const [id,contrast] of [
+ [3,'How many training hours are required after passing the motorcycle yard test?'],
+ [8,'Whose comments should staff check when opening a ticket?'],
+ [10,'How many working days does the application form give for driving school contact?'],
+ [11,'How many working days are stated for review of Dubai visa documents?'],
+ [12,'What should staff do with the support reply before advising the instructor about scheduling?'],
+ [12,'What should staff do with the support reply before informing the customer about scheduling?']
+] as const){
+ test('semantic distinct query scope Q'+id+' '+contrast,()=>{
+  const original=resolverGeneralizationCases.find(c=>c.id===id)!;
+  expect(buildFAQSemanticQuestion(original.query)).not.toEqual(buildFAQSemanticQuestion(contrast));
+ });
+}
+test('semantic scope representation excludes arbitrary identifiers',()=>{
+ const q='How many working days are stated for review of other emirate visa documents?';
+ const base=buildFAQSemanticQuestion(q);
+ const tagged=buildFAQSemanticQuestion(q+' Zorvex zorvex@example.com');
+ expect(tagged).toEqual(base);
+ expect(JSON.stringify(tagged).toLowerCase()).not.toContain('zorvex');
+});
