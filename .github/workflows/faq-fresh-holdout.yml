@@ -1,6 +1,9 @@
 name: FAQ fresh holdout v1 preview
 on:
   workflow_dispatch:
+  push:
+    branches: [feature-faq]
+    paths: ['.github/workflows/faq-fresh-holdout.yml']
 permissions:
   contents: read
 concurrency:
