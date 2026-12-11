@@ -1326,3 +1326,22 @@ test('semantic review payload excludes raw query and preserves reviewed evidence
  expect(called).toBe(true);
  expect(result.verdict).toBe('uncertain');
 });
+
+for(const [name,left,right] of [
+ ['stage numbers','How many hours for heavy bus stage 3?','How many hours for heavy bus stage 4?'],
+ ['polarity','Is the smart yard test required?','Is the smart yard test not required?'],
+ ['frequency','How many hours per day for Regular training?','How many hours per week for Regular training?'],
+ ['license nationality','Are Moroccan license books accepted?','Are Algerian license books accepted?'],
+ ['conversion direction','Is conversion from heavy truck to heavy bus allowed?','Is conversion from heavy bus to heavy truck allowed?']
+] as const){
+ test('semantic representation distinguishes '+name,()=>{
+  expect(buildFAQSemanticQuestion(left)).not.toEqual(buildFAQSemanticQuestion(right));
+ });
+}
+test('semantic source binding rejects caller supplied unapproved evidence',async()=>{
+ const span='Heavy bus training requires 999 hours.';
+ let called=false;
+ const result=await validateFAQSemantics('How many hours for heavy bus?',span,span,async()=>{called=true;return {verdict:'supported'};});
+ expect(called).toBe(false);
+ expect(result.verdict).not.toBe('supported');
+});
