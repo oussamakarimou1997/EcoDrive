@@ -1012,3 +1012,39 @@ test('context inheritance real reviewed heavy bus safety evidence',()=>{
  const source=freshReviewedPages.find(p=>p.title==='Training Module - 2 v.1.pdf'&&p.page===c.page)!;
  expect(inspectFAQInheritance(c.query,c.expected,source.text).hints).toEqual([{subject:'hvb',status:'nearby',distance:1}]);
 });
+
+const {recoverFAQEvidence}=await import('../worker/faqContextValidator');
+for(const id of [7,8,9,10,13]){
+ test('evidence recovery reviewed subject-only Q'+id,()=>{
+  const c=freshDiagnosticCases.find(c=>c.id===id)!;
+  const source=freshReviewedPages.find(p=>p.title==='Training Module - '+c.module+' v.1.pdf'&&p.page===c.page)!;
+  const result=recoverFAQEvidence(c.query,c.expected,source.text);
+  expect(result.recovered).toBe(true);
+  expect(result.original.decision).toBe('needs-context');
+  expect(result.decision.decision).toBe('candidate');
+  expect(source.text).toContain(result.span);
+  expect(result.span.endsWith(c.expected)).toBe(true);
+ });
+}
+for(const c of [
+ {name:'competing subject',q:'How many hours for heavy bus?',span:'Training requires 10 hours.',context:'Heavy bus. Heavy truck. Training requires 10 hours.'},
+ {name:'duplicate evidence',q:'How many hours for heavy bus?',span:'Training requires 10 hours.',context:'Heavy bus. Training requires 10 hours. Training requires 10 hours.'},
+ {name:'missing attribute',q:'How many road hours for heavy bus?',span:'Training requires 10 hours.',context:'Heavy bus road training. Training requires 10 hours.'},
+ {name:'missing condition',q:'How many hours for beginner heavy bus?',span:'Training requires 10 hours.',context:'Heavy bus beginner. Training requires 10 hours.'},
+ {name:'altered evidence',q:'How many hours for heavy bus?',span:'Training requires 20 hours.',context:'Heavy bus. Training requires 10 hours.'},
+ {name:'missing polarity',q:'Should staff reattempt wallet booking?',span:'Booking is processing.',context:'Wallet booking. Booking is processing.'}
+]){
+ test('evidence recovery safeguards: '+c.name,()=>{
+  const result=recoverFAQEvidence(c.q,c.span,c.context);
+  expect(result.recovered).toBe(false);
+  expect(result.span).toBe(c.span);
+  expect(result.decision).toEqual(result.original);
+ });
+}
+test('evidence recovery does not promote wrong reviewed wallet escalation',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===22)!;
+ const source=freshReviewedPages.find(p=>p.title==='RTA Test Booking Errors.pdf'&&p.page===c.page)!;
+ const wrong='If it persists after 24 hours, email LAIT or DTS support with a recent screenshot including date and time.';
+ expect(source.text).toContain(wrong);
+ expect(recoverFAQEvidence(c.query,wrong,source.text).recovered).toBe(false);
+});
