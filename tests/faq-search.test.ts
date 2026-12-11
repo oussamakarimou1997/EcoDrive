@@ -1082,3 +1082,37 @@ test('answer requirement hints do not resolve wrong reviewed wallet escalation',
  expect(source.text).toContain(wrong);
  expect(inspectFAQAnswerRequirements(c.query,wrong,source.text).conditionHints).toEqual([]);
 });
+
+const {resolveFAQEvidence}=await import('../worker/faqContextValidator');
+for(const c of freshDiagnosticCases){
+ test('unified resolver reviewed positive Q'+c.id,()=>{
+  const title=c.module===5?'RTA Test Booking Errors.pdf':'Training Module - '+c.module+' v.1.pdf';
+  const source=freshReviewedPages.find(p=>p.title===title&&p.page===c.page)!;
+  const result=resolveFAQEvidence(c.query,c.expected,source.text);
+  expect(result.eligibleForSemanticReview).toBe(true);
+  expect(result.answerSpan).toBe(c.expected);
+  expect(source.text).toContain(result.evidence);
+  expect(result.evidence.endsWith(c.expected)).toBe(true);
+ });
+}
+for(const [id,wrong] of [
+ [5,'Golden Visa holders and Cabin Crew eligible for GCC package.'],
+ [14,'File opening: document submission (valid Emirates ID, passport for residents, eye test, existing license if applicable), verification of no active file elsewhere or clearance letter, RTA registration, OTP activation, final approval before training and exams.'],
+ [21,'Pay The Required Fees Error means test payment is not reflected in RTA.'],
+ [22,'If it persists after 24 hours, email LAIT or DTS support with a recent screenshot including date and time.']
+] as const){
+ test('unified resolver reviewed negative Q'+id,()=>{
+  const c=freshDiagnosticCases.find(c=>c.id===id)!;
+  const title=c.module===5?'RTA Test Booking Errors.pdf':'Training Module - '+c.module+' v.1.pdf';
+  const source=freshReviewedPages.find(p=>p.title===title&&p.page===c.page)!;
+  expect(source.text).toContain(wrong);
+  expect(resolveFAQEvidence(c.query,wrong,source.text).eligibleForSemanticReview).toBe(false);
+ });
+}
+test('unified resolver blocks duplicate explicit candidates',()=>{
+ const span='Heavy bus requires 10 hours.';
+ expect(resolveFAQEvidence('How many hours for heavy bus?',span,span+' '+span).eligibleForSemanticReview).toBe(false);
+});
+test('unified resolver blocks altered candidates',()=>{
+ expect(resolveFAQEvidence('How many hours for heavy bus?','Heavy bus requires 20 hours.','Heavy bus requires 10 hours.').eligibleForSemanticReview).toBe(false);
+});
