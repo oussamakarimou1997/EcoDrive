@@ -38,7 +38,15 @@ export function decideFAQContext(query:string,span:string,context:string):{decis
  const unresolved:string[]=[];
  if(a.kind==='unknown')unresolved.push('unknown-intent');
  if(a.missingSubjects.length)unresolved.push('missing-subject');
- if(a.inheritedSubjects.length)unresolved.push('unverified-subject-inheritance');
+ if(a.inheritedSubjects.length){
+  const scope=inspectFAQInheritance(query,span,context);
+  const hints=scope.hints.filter(h=>a.inheritedSubjects.includes(h.subject));
+  // Nearby scope is useful for ranking but cannot establish entailment.
+  unresolved.push('unverified-subject-inheritance');
+  if(hints.some(h=>h.status==='ambiguous'))unresolved.push('ambiguous-nearby-subject');
+  if(hints.some(h=>h.status==='nearby'))unresolved.push('nearby-subject-evidence');
+  if(!scope.unique||hints.some(h=>h.status==='unresolved'))unresolved.push('unresolved-nearby-subject');
+ }
  if(a.missingConditions.length)unresolved.push('missing-condition');
  if(a.missingAttributes.length)unresolved.push('missing-attribute');
  if(a.kind==='quantity'&&!a.numericEvidence)unresolved.push('missing-number');
