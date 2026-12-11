@@ -835,3 +835,41 @@ for(const id of [21,22]){
   }else expect(result.status).toBe('empty');
  });
 }
+
+
+// Intent analysis is local and independent of the answer corpus.
+const {analyzeFAQQuestion}=await import('../worker/faqQuestionIntent');
+for(const c of [
+ {query:'How many road hours are assigned to beginner female motorcycle learners?',kind:'quantity',subjects:['mot'],conditions:['beginner','female'],attributes:['road','hours'],numbers:[]},
+ {query:'How long is the learning permit valid?',kind:'duration',subjects:['learning permit'],conditions:[],attributes:[],numbers:[]},
+ {query:'Who should clear the payment when the customer already paid?',kind:'actor',subjects:[],conditions:['already paid'],attributes:['payment'],numbers:[]},
+ {query:'Where can I renew my learning permit?',kind:'location',subjects:['learning permit'],conditions:[],attributes:[],numbers:[]},
+ {query:'What should staff do after a failed test?',kind:'action',subjects:[],conditions:['after','failed'],attributes:['test'],numbers:[]},
+ {query:'What does the wallet error mean?',kind:'definition',subjects:['wallet'],conditions:[],attributes:[],numbers:[]},
+ {query:'Should staff reattempt booking while the empty wallet glitch is resolving?',kind:'confirmation',subjects:['wallet'],conditions:['while','empty wallet'],attributes:[],numbers:[]},
+ {query:'Which tests are required in the Golden Opportunity course?',kind:'attribute',subjects:['golden opportunity'],conditions:[],attributes:['tests'],numbers:[]},
+ {query:'How many stage 4 hours are included in experienced heavy truck training?',kind:'quantity',subjects:['hvt'],conditions:['experienced'],attributes:['stage 4','hours'],numbers:['4']},
+ {query:'How many hours for heavy bus learners holding a heavy truck licence?',kind:'quantity',subjects:['hvb','hvt'],conditions:[],attributes:['hours'],numbers:[]},
+ {query:'How many hours for LMV without a home country license?',kind:'quantity',subjects:['lmv'],conditions:['without'],attributes:['hours'],numbers:[]},
+ {query:'unrecognized phrase',kind:'unknown',subjects:[],conditions:[],attributes:[],numbers:[]}
+]){
+ test('local intent classification: '+c.query,()=>{
+  const result=analyzeFAQQuestion(c.query);
+  expect(result.kind).toBe(c.kind);
+  expect(result.subjects).toEqual(c.subjects);
+  expect(result.conditions).toEqual(c.conditions);
+  expect(result.attributes).toEqual(c.attributes);
+  expect(result.explicitNumbers).toEqual(c.numbers);
+ });
+}
+test('local intent preserves distinct vehicle and gender conditions',()=>{
+ expect(analyzeFAQQuestion('How many road hours for beginner male motorbike learners?').conditions).toEqual(['beginner','male']);
+ expect(analyzeFAQQuestion('How many road hours for beginner female motorbike learners?').conditions).toEqual(['beginner','female']);
+ expect(analyzeFAQQuestion('How many hours for heavy truck?').subjects).toEqual(['hvt']);
+ expect(analyzeFAQQuestion('How many hours for heavy bus?').subjects).toEqual(['hvb']);
+});
+test('local intent does not call AI or query the database',()=>{
+ const before=[calls.length,queries.length];
+ analyzeFAQQuestion('What should staff do before a test?');
+ expect([calls.length,queries.length]).toEqual(before);
+});
