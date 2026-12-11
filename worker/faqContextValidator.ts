@@ -47,3 +47,24 @@ export function decideFAQContext(query:string,span:string,context:string):{decis
  // Candidate means eligible for further semantic review, never verified correct.
  return {decision:'candidate',reasons:[]};
 }
+
+// Inspect nearby sentences only. These are scope hints, not proof of entailment.
+export function inspectFAQInheritance(query:string,span:string,context:string){
+ const intent=analyzeFAQQuestion(query);
+ const index=context.indexOf(span);
+ const unique=Boolean(span.trim()&&index>=0&&context.indexOf(span,index+span.length)===-1);
+ const preceding=unique?context.slice(0,index).trim().split(/(?<=[.!?])\s+/).filter(Boolean).slice(-2):[];
+ const own=analyzeFAQQuestion(span);
+ const groups=[['lmv','hvt','hvb','mot','hme','forklift'],['regular','flexi','lumpsum','vip','golden opportunity','golden chance','gcc package']];
+ const hints=intent.subjects.filter(subject=>!own.subjects.includes(subject)).map(subject=>{
+  const group=groups.find(g=>g.includes(subject))||[];
+  for(let i=preceding.length-1;i>=0;i--){
+   const row=analyzeFAQQuestion(preceding[i]);
+   const competing=row.subjects.filter(s=>s!==subject&&group.includes(s));
+   if(competing.length)return {subject,status:'ambiguous' as const,distance:preceding.length-i};
+   if(row.subjects.includes(subject))return {subject,status:'nearby' as const,distance:preceding.length-i};
+  }
+  return {subject,status:'unresolved' as const,distance:null};
+ });
+ return {unique,preceding,hints};
+}
