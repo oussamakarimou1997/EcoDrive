@@ -1600,3 +1600,25 @@ test('semantic contract reversed conversion never reaches reviewer',async()=>{
  expect(invoked).toBe(false);
  expect(result).toEqual({verdict:'unsupported',reason:'conversion-direction'});
 });
+
+test('resolver recognizes named documents within explicit POD scope',()=>{
+ const c=resolverGeneralizationCases.find(c=>c.id===9)!;
+ const page=getReviewedTrainingSource(c.module)!.pages.find(p=>p.page===c.page)!;
+ const result=resolveFAQEvidence(c.query,c.positive,page.text);
+ expect(result.eligibleForSemanticReview).toBe(true);
+ expect(result.answerSpan).toBe(c.positive);
+ expect(result.evidence).toBe(c.positive);
+ expect(resolveFAQEvidence(c.query,c.negative,page.text).eligibleForSemanticReview).toBe(false);
+});
+test('resolver does not infer POD document scope from neighboring text',()=>{
+ const query='What documents are required for a person of determination?';
+ const span='Medical report and Sanad Card are required.';
+ const context='POD training arrangements. '+span;
+ expect(resolveFAQEvidence(query,span,context).eligibleForSemanticReview).toBe(false);
+});
+test('resolver named document hint does not waive unrelated attributes or integrity',()=>{
+ const span='POD requires medical report and Sanad Card.';
+ expect(resolveFAQEvidence('What documents and payment are required for POD?',span,span).eligibleForSemanticReview).toBe(false);
+ expect(resolveFAQEvidence('What documents are required for POD?',span,span+' '+span).eligibleForSemanticReview).toBe(false);
+ expect(resolveFAQEvidence('What documents are required for POD?',span,'POD requires an eye test.').eligibleForSemanticReview).toBe(false);
+});
