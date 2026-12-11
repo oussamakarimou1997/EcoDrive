@@ -11,7 +11,7 @@ export function buildFAQSemanticQuestion(query:string){
  'which tab','contact','response','not','never','per day','per week','moroccan','algerian','stage 2','stage 3','stage 4',
  'step 3','step 4','step 5','step 6','step 13','step 14','step 15','step 16','step 17','step 18'
  ] as const;
- const concepts=vocabulary.filter(term=>new RegExp('\\b'+term+'\\b').test(q));
+ const concepts:string[]=vocabulary.filter(term=>new RegExp('\\b'+term+'\\b').test(q));
  // Preserve only explicit domain scope; never infer an answer from the query.
  const scopeRules:[RegExp,string][]=[
   [/\b(?:fail|failed|failing)\b/,'failed outcome'],
@@ -25,7 +25,7 @@ export function buildFAQSemanticQuestion(query:string){
   [/\b(?:advising|informing) (?:the )?customer\b/,'customer communication'],
   [/\b(?:advising|informing) (?:the )?instructor\b/,'instructor communication']
  ];
- for(const [pattern,label] of scopeRules)if(pattern.test(q)&&!concepts.includes(label as typeof concepts[number]))(concepts as string[]).push(label);
+ for(const [pattern,label] of scopeRules)if(pattern.test(q)&&!concepts.includes(label))concepts.push(label);
  const vehicle='(?:heavy truck|heavy bus|motorcycle|lmv|hvt|hvb|mot|hme|forklift)';
  const direction=q.match(new RegExp('\\bfrom ('+vehicle+') to ('+vehicle+')\\b'));
  const canonical=(v:string)=>v==='heavy truck'?'hvt':v==='heavy bus'?'hvb':v==='motorcycle'?'mot':v;
