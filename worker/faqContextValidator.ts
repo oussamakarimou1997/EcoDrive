@@ -76,3 +76,23 @@ export function inspectFAQInheritance(query:string,span:string,context:string){
  });
  return {unique,preceding,hints};
 }
+
+// Recover a contiguous evidence window for semantic review, never automatic acceptance.
+export function recoverFAQEvidence(query:string,span:string,context:string){
+ const original=decideFAQContext(query,span,context);
+ const scope=inspectFAQInheritance(query,span,context);
+ if(original.decision!=='needs-context'||!scope.unique||!scope.hints.length||
+    scope.hints.some(h=>h.status!=='nearby'))return {span,original,recovered:false,decision:original};
+ const distance=Math.max(...scope.hints.map(h=>h.distance||0));
+ const first=scope.preceding[scope.preceding.length-distance];
+ const end=context.indexOf(span)+span.length;
+ const start=context.lastIndexOf(first,end-span.length);
+ if(start<0)return {span,original,recovered:false,decision:original};
+ const expanded=context.slice(start,end);
+ const decision=decideFAQContext(query,expanded,context);
+ // Preserve the original answer's attribute, condition and polarity requirements.
+ // Context can supply subject scope, but cannot substitute a different answer.
+ const subjectOnly=original.reasons.every(reason=>['unverified-subject-inheritance','nearby-subject-evidence'].includes(reason));
+ if(!subjectOnly||decision.decision!=='candidate')return {span,original,recovered:false,decision:original};
+ return {span:expanded,original,recovered:true,decision};
+}
