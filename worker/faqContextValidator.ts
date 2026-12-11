@@ -22,7 +22,14 @@ export function assessFAQContext(query:string,span:string,context:string){
  });
  const numericEvidence=/\b\d+\b/.test(answer);
  const polarityEvidence=/\b(?:yes|no|not|never|must|should|required|allowed|prohibited|cannot|can)\b/.test(answer);
- const missingAttributes=intent.attributes.filter(a=>!candidate.attributes.includes(a));
+ // A named document can satisfy a document-type hint only within explicit
+ // matching scope in the candidate itself; never borrow it from nearby text.
+ const podScope=/\b(?:pod|person of determination|people of determination)\b/;
+ const scopedDocumentHint=podScope.test(intent.normalized)&&podScope.test(answer)&&
+   /\b(?:medical report|sanad card)\b/.test(answer)&&
+   /\b(?:requires?|required|mandatory|must provide|must submit)\b/.test(answer);
+ const missingAttributes=intent.attributes.filter(a=>!candidate.attributes.includes(a)&&
+   !(scopedDocumentHint&&/^documents?$/.test(a)));
  // Signals are deliberately not an acceptance decision: page inheritance,
  // numeric presence and polarity alone cannot establish answer correctness.
  return {sourceIntegrity,kind:intent.kind,missingSubjects,explicitSubjects,inheritedSubjects,missingConditions,competingSubjects,numericEvidence,polarityEvidence,missingAttributes};
