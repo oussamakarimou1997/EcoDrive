@@ -27,3 +27,23 @@ export function assessFAQContext(query:string,span:string,context:string){
  // numeric presence and polarity alone cannot establish answer correctness.
  return {sourceIntegrity,kind:intent.kind,missingSubjects,explicitSubjects,inheritedSubjects,missingConditions,competingSubjects,numericEvidence,polarityEvidence,missingAttributes};
 }
+
+export type ContextDecision='reject'|'needs-context'|'candidate';
+export function decideFAQContext(query:string,span:string,context:string):{decision:ContextDecision;reasons:string[]}{
+ const a=assessFAQContext(query,span,context);
+ const hard:string[]=[];
+ if(!a.sourceIntegrity)hard.push('non-verbatim-evidence');
+ if(a.competingSubjects.length)hard.push('competing-subject');
+ if(hard.length)return {decision:'reject',reasons:hard};
+ const unresolved:string[]=[];
+ if(a.kind==='unknown')unresolved.push('unknown-intent');
+ if(a.missingSubjects.length)unresolved.push('missing-subject');
+ if(a.inheritedSubjects.length)unresolved.push('unverified-subject-inheritance');
+ if(a.missingConditions.length)unresolved.push('missing-condition');
+ if(a.missingAttributes.length)unresolved.push('missing-attribute');
+ if(a.kind==='quantity'&&!a.numericEvidence)unresolved.push('missing-number');
+ if(a.kind==='confirmation'&&!a.polarityEvidence)unresolved.push('missing-polarity');
+ if(unresolved.length)return {decision:'needs-context',reasons:unresolved};
+ // Candidate means eligible for further semantic review, never verified correct.
+ return {decision:'candidate',reasons:[]};
+}
