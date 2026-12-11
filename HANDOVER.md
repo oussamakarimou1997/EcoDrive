@@ -21,7 +21,7 @@ Authorized branch feature-faq; latest application/test commit 2e1b624aa31b0bd408
 - Next 8.7C.64: verify documentation CI, then prepare a fresh independent holdout from reviewed sources, excluding previous benchmark questions and near duplicates, freeze expected answers/references and unsupported cases before execution; verify runtime version and release safety separately. No production release authorized.
 
 ## Exact next unfinished task
-**8.8B.51 — Representation collision and source-binding regression fixtures. See latest checkpoint below.**
+**8.8B.52 — Verify representation and source-binding regression CI. See latest checkpoint below.**
 
 ## Safety and continuation
 No production changes, merge to main, database migrations, permissions changes, secret changes or R2 writes. Preview only; existing rate/analytics writes during authorized live tests are expected. Verify HTTPS preview hostname and schema gate; stop on 503, do not bypass. Do not use old deployment guide's remote migration instructions. Never expose secrets or personal records. Do not assume build success proves deployed runtime SHA. Owner prefers incremental changes and concise Darija updates, next/check workflow.
@@ -49,3 +49,10 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Injected reviewer has no timeout enforced by protocol; supported verdict is not independent proof of entailment. Fixed concepts can reveal sensitive context. No external calls made and no application code changed in this audit.
 - Next exact task: 8.8B.51 — add representation collision and source-binding regression fixtures (including numeric stage/step, polarity, per-day/week, and conversion direction), then implement conservative fixes before Gemini evaluation. Existing baseline 297 pass / 21 fail (318 total), last verified run 48738940444; documentation-triggered CI not yet verified.
 - Permanent owner instruction: after EVERY stage, code change, test result (including failures), technical decision or blocker, update master documentation, append changelog and refresh handover on feature-faq; verify readback before declaring stage complete. If interrupted, resume by reading all three and checking branch/CI. Preserve history, exact commits and limitations; never claim undocumented work is complete. No production, main merge, migration, permission, secret or R2 changes authorized.
+
+
+## 2026-12-11 — 8.8B.51 regression fixtures
+- Reopened exact semantic question and validator modules. Appended six tests to tests/faq-search.test.ts, commit a1ddaa6340c8faa99a34a3e442e414793fe5759b; exact file readback verified.
+- Five contrastive representation tests: stage 3 vs 4, required vs not required, per day vs per week, Moroccan vs Algerian license books, forward vs reverse vehicle conversion. One source-binding test expects unapproved synthetic caller context (999 hours) to be rejected before reviewer invocation.
+- Expected (not verified): 324 total, 298 pass, 26 fail (21 existing + 5 new diagnostic failures; direction should pass). Tests deliberately expose current defects. Source-binding test specifies future stricter contract; existing injected reviewer tests will need explicit trusted fixture binding rather than bypassing approval. No app changes, no external AI calls.
+- Exact next task 8.8B.52: verify CI for a1ddaa6340c8faa99a34a3e442e414793fe5759b, record actual results and then implement bounded representation fixes and trusted source binding. Documentation CI also pending. Feature-faq only; no production changes.
