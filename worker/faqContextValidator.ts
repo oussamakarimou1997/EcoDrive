@@ -96,3 +96,22 @@ export function recoverFAQEvidence(query:string,span:string,context:string){
  if(!subjectOnly||decision.decision!=='candidate')return {span,original,recovered:false,decision:original};
  return {span:expanded,original,recovered:true,decision};
 }
+
+// Additional lexical evidence hints; do not waive missing attributes or conditions.
+export function inspectFAQAnswerRequirements(query:string,span:string,context:string){
+ const a=assessFAQContext(query,span,context);
+ const scope=inspectFAQInheritance(query,span,context);
+ const answer=normalizeFAQ(span);
+ const prior=normalizeFAQ(scope.preceding.join(' '));
+ const documentHint=a.missingAttributes.some(x=>/^documents?$/.test(x))&&
+   /\b(?:original|valid|expired)\b/.test(answer)&&
+   /\b(?:license|licence|passport|certificate|emirates id)\b/.test(answer);
+ const linkedTime=/\b(?:during this time|during that time|until then|while this continues)\b/.test(answer);
+ const conditionHints=a.missingConditions.filter(condition=>{
+  if(!scope.unique||!linkedTime||!scope.hints.length||scope.hints.some(h=>h.status!=='nearby'))return false;
+  if(condition==='empty wallet')return /\b(?:empty wallet|wallet is empty|wallet was empty)\b/.test(prior);
+  return false;
+ });
+ return {sourceIntegrity:a.sourceIntegrity,documentHint:a.sourceIntegrity&&documentHint,
+  conditionHints:a.sourceIntegrity?conditionHints:[]};
+}
