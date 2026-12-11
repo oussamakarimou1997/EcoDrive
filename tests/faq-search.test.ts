@@ -977,3 +977,38 @@ test('real evidence decision audit reports all reviewed positive and negative sp
  for(const row of rows)console.log('FAQ_CONTEXT_AUDIT '+JSON.stringify(row));
  console.log('FAQ_CONTEXT_SUMMARY '+JSON.stringify(['relevant','irrelevant'].map(expected=>({expected,...Object.fromEntries(['reject','needs-context','candidate'].map(decision=>[decision,rows.filter(r=>r.expected===expected&&r.decision===decision).length]))}))));
 });
+
+const {inspectFAQInheritance}=await import('../worker/faqContextValidator');
+for(const c of [
+ {name:'adjacent subject',prefix:'Heavy bus. ',suffix:'',status:'nearby',distance:1,unique:true},
+ {name:'two sentences',prefix:'Heavy bus. Training overview. ',suffix:'',status:'nearby',distance:2,unique:true},
+ {name:'distant subject',prefix:'Heavy bus. Training overview. General information. ',suffix:'',status:'unresolved',distance:null,unique:true},
+ {name:'competing subject',prefix:'Heavy bus. Heavy truck. ',suffix:'',status:'ambiguous',distance:1,unique:true},
+ {name:'mixed subjects',prefix:'Heavy bus and heavy truck. ',suffix:'',status:'ambiguous',distance:1,unique:true},
+ {name:'following subject only',prefix:'',suffix:' Heavy bus.',status:'unresolved',distance:null,unique:true},
+ {name:'duplicate span',prefix:'Heavy bus. Training requires 10 hours. ',suffix:'',status:'unresolved',distance:null,unique:false}
+]){
+ test('context inheritance: '+c.name,()=>{
+  const span='Training requires 10 hours.';
+  const a=inspectFAQInheritance('How many hours for heavy bus?',span,c.prefix+span+c.suffix);
+  expect(a.unique).toBe(c.unique);
+  expect(a.hints).toEqual([{subject:'hvb',status:c.status,distance:c.distance}]);
+ });
+}
+test('context inheritance rejects absent and empty spans',()=>{
+ for(const span of ['Missing sentence.','']){
+  const a=inspectFAQInheritance('How many hours for heavy bus?',span,'Heavy bus. Training requires 10 hours.');
+  expect(a.unique).toBe(false);
+  expect(a.preceding).toEqual([]);
+  expect(a.hints[0].status).toBe('unresolved');
+ }
+});
+test('context inheritance does not infer an explicit subject',()=>{
+ const span='Heavy bus requires 10 hours.';
+ expect(inspectFAQInheritance('How many hours for heavy bus?',span,span).hints).toEqual([]);
+});
+test('context inheritance real reviewed heavy bus safety evidence',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===8)!;
+ const source=freshReviewedPages.find(p=>p.title==='Training Module - 2 v.1.pdf'&&p.page===c.page)!;
+ expect(inspectFAQInheritance(c.query,c.expected,source.text).hints).toEqual([{subject:'hvb',status:'nearby',distance:1}]);
+});
