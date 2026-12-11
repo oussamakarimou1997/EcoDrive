@@ -450,3 +450,10 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Test commit 79b78932bcb198cdaa5ab06352d309b216a5d681 adds six tests: missing/duplicate header, malformed row, reverse direction, interrupted table, correct reverse row. Both exact readbacks verified.
 - Expected 355 pass / 21 fail / 376 total if six new tests pass and header preflight recovers. CI pending. Narrow implementation only covers explicit heavy truck/bus direction and exact table format; not general table parser, cell types not individually validated. Existing local rejection may precede table checks; negative tests do not isolate every reason. No external calls or live integration.
 - Exact next task 8.8B.65: verify CI for 79b78932bcb198cdaa5ab06352d309b216a5d681, record actual results and diagnose failures. Feature-faq only; no production changes.
+
+
+## 2026-12-11 — 8.8B.65 conversion table verification
+- Verified exact test commit 79b78932bcb198cdaa5ab06352d309b216a5d681, run 48775821881 job 149951307559: 355 pass, 21 fail, 376 total. All six new conversion safety tests and previously failing exact header preflight pass (7/7). Prior 21 failures remain by count.
+- Verified documentation checkpoint 4e7b06808f2e264f3c6c27b349ae9409fa8aeff8, run 48775880816 job 149951508254: identical results. Overall CI red; latest documentation CI pending.
+- No application edits or external model calls. Narrow heavy truck/bus table format coverage remains; passing mock tests do not establish actual model accuracy.
+- Exact next task 8.8B.66: run isolated local semantic benchmark preflight across all 24 development decisions, recording gate reason, reviewer invocation and payload completeness without external model calls; identify remaining blockers before adapter evaluation. Feature-faq only; no production changes.
