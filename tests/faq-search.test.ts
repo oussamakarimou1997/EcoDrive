@@ -1444,3 +1444,12 @@ test('semantic preflight conversion reviewer receives exact column header',async
  expect(evidence).toContain('Columns: theory lectures, practical hours, theory test, smart yard test, road test.');
  expect(evidence).toContain(c.positive);
 });
+
+for(const q of ['How many stage 4 hours for heavy bus ID?','How many stage 4 hours for heavy bus 123456?','How many stage 9 hours for heavy bus?','How many stage 4 hours for heavy bus phone?']){
+ test('semantic bounded stage rejects '+q,()=>{
+  expect(buildFAQSemanticQuestion(q).hasUnrepresentedNumbers).toBe(true);
+ });
+}
+test('semantic bounded stage allows recognized vehicle hours',()=>{
+ expect(buildFAQSemanticQuestion('How many stage 4 hours for heavy bus?').hasUnrepresentedNumbers).toBe(false);
+});
