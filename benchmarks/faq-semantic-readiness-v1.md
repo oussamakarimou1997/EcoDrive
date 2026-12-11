@@ -1,0 +1,16 @@
+# Semantic benchmark readiness v1 — 8.8B.59
+Status: NOT READY for external model evaluation. No model calls.
+## Exact source audit
+- faqSemanticQuestion.ts still blocks every explicit numeric query via hasUnrepresentedNumbers, including generalization Q4 stage 4. Enumerated labels distinguish some numbers but do not enable review.
+- Representation collision examples to test: "How many working days does the confirmation screen give for driving school contact?" vs "How many working days does the confirmation screen give for driving school payment?" (payment is represented, so use contact vs response as the actual collision pair); "Which tab shows gear type?" vs "What gear type is shown?" (both attribute kind and same concept). These are audit hypotheses, not executed tests. Negation scope and compound temporal relations remain lossy.
+- Module 2 page 11 exact header: Columns: theory lectures, practical hours, theory test, smart yard test, road test. Opposite conversion rows differ in smart yard column. Preceding sentence window is not guaranteed to include header. Require locally verified header/row mapping without invented text.
+- validateFAQSemantics resolves registry module/revision/page and checks approval; approval object provenance is caller responsibility, revision is not a hash, fixture helper remains exported. Reviewer receives bounded text but no source locator. No live integration.
+## Frozen evaluation design
+Use unchanged benchmarks/faq-resolver-generalization-v1.json (12 positive/negative pairs, 24 decisions) as development benchmark, not independent holdout. Add separate synthetic safety cases before adapter execution: unapproved source, altered span, wrong revision/page, unknown intent, arbitrary identifier, ambiguous question, malformed response, timeout, late response, evidence injection. No real personal data.
+Record per case expected verdict, actual verdict, local gate reason, reviewer invoked, latency, model identifier, fixture revision and code commit. Count blocked positives as misses; count uncertain negatives separately from explicit unsupported. Do not omit gated cases from denominator. Never log raw user input or secrets.
+## Proposed gates (engineering targets, not measured results)
+1. Local preflight: 24/24 spans match reviewed pages; all safety cases block or abstain as appropriate; zero unauthorized reviewer calls. Verify representation and table context before model calls.
+2. Isolated adapter: strict JSON verdict schema, bounded deadline, no raw query, no unapproved context, no live API integration. Use synthetic queries and reviewed excerpts only. External execution requires an authorized environment with existing credentials; no secret creation.
+3. Development benchmark: 12/12 positive supported, zero negative supported; report unsupported vs uncertain and technical failures separately. Repeat three times; report each run, not best run.
+4. Independent holdout and full regression CI before any live integration. Current baseline 314 pass / 21 fail / 335 total. Existing red CI is a release blocker.
+Next: 8.8B.60 implement local preflight fixtures for representation collisions, numeric gate and conversion table header binding; no external calls.
