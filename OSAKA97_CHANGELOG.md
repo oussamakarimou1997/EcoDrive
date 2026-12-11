@@ -394,3 +394,10 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Verified prior documentation checkpoint 75510df67852eadd78fdf10b7214525fa512d5c7, run 48742886561 job 149839211418: identical totals and eight passing binding tests. Latest documentation CI pending.
 - No application edits or external AI calls during verification. Existing limitations remain: server approval provenance, fixture export bypass risk, revision label not cryptographic hash, no reviewer timeout. No live integration.
 - Exact next task 8.8B.57: implement bounded reviewer timeout and fail-closed behavior, with deterministic synthetic tests for delayed/rejected reviewer and late response. Preserve source binding and privacy safeguards. Feature-faq only; no production changes.
+
+
+## 2026-12-11 — 8.8B.57 reviewer timeout
+- Reopened exact worker/faqSemanticValidator.ts. Commit 6b41ebe6d44bf3386443197cb70b32c0f9b153a3 adds 7500ms default/max deadline, monotonic performance.now check, Promise.race, AbortController signal passed separately to reviewer, uncertain/review-timeout on expiry, timer cleanup. Synthetic helper permits shorter bounded timeout; bound entry point uses default.
+- Commit 8994e1f78cda0f2b0d4cbc775eedbdaffb7d0874 adds four tests: unresolved reviewer abort, late supported response ignored, late rejection handled, immediate response supported. Exact readback of both files verified. Existing reviewer rejection test retained.
+- Decision: 7500ms matches existing live per-attempt budget; no live integration. Abort is cooperative, cannot guarantee underlying provider stops or interrupt synchronous blocking code. Tests use short real timers rather than fake clock; potential timing sensitivity. No external calls.
+- Expected 314 pass / 21 fail / 335 total, not verified. Exact next task 8.8B.58: verify CI for 8994e1f78cda0f2b0d4cbc775eedbdaffb7d0874, record actual results; then evaluate remaining representation and binding gaps before isolated model benchmark. Documentation CI pending. Feature-faq only.
