@@ -1,3 +1,4 @@
+import {analyzeFAQQuestion} from './faqQuestionIntent';
 import {verifyFAQPreview} from './faqPreviewGate';
 import { GoogleGenAI, Type } from '@google/genai';
 import type { Env } from './types';
@@ -103,8 +104,8 @@ export function proceduralAnswer(ranked:readonly Evidence[],query:string){
  [/^(?=.*\blecture attendance\b)(?=.*\bticket\b)(?=.*\b(?:verify|check)\b)/,/Verify lecture attendance through CTS before submitting\./i],
  [/\bpod\b.*\b(documents|require|proof)\b|\b(documents|proof)\b.*\bpod\b/,/POD requires [^.]+\./i],
  [/^(?=.*\binstructors?\b)(?=.*\bslots?\b)(?=.*\b(statuses|status|shown)\b)/,/Instructor page shows [^.]+\./i],
- [/\bpay the required fees error\b/,/Pay The Required Fees Error means [^.]+\./i],
- [/\bwallet\b.*\bglitch\b|\bglitch\b.*\bwallet\b/,/If it persists after \d+ hours, email [^.]+\./i],
+ [/^(?:what (?:does|is) (?:the )?pay the required fees error(?: mean)?|what is the meaning of (?:the )?pay the required fees error)$/,/Pay The Required Fees Error means [^.]+\./i],
+ [/^(?=.*\bwallet\b)(?=.*\bglitch\b)(?=.*\b(?:persists?|persistent|24 hours|escalat\w*)\b)(?!.*\b(?:reattempt|retry|rebook)\b)/,/If it persists after \d+ hours, email [^.]+\./i],
  [/\bgreen dot\b.*\beco system\b/,/A green dot in ECO System indicates [^;.]+[;.]/i],
  [/\bgear category\b.*\breactivation\b/,/Gear category change only after reactivation\./i],
  [/\bmanual lecture\b.*\bupdat|\btheory test\b.*\bmanual lecture\b/,/If completed, lectures need manual updating; [^.]+\./i],
@@ -279,6 +280,17 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
 
  // Conservative local coverage gate: unknown content words cannot silently disappear.
  export function validateContextualAnswer(query:string,span:string,context:string){
+  const intent=analyzeFAQQuestion(query);
+  const answerIntent=conceptText(span);
+  // Reject explicit competing package subjects, even when the requested package
+  // appears elsewhere on the same page. Do not infer equivalence between courses.
+  const distinctPackages=['golden opportunity','golden chance','gcc package'];
+  const requestedPackages=intent.subjects.filter(s=>distinctPackages.includes(s));
+  const mentionedPackages=distinctPackages.filter(s=>answerIntent.includes(s));
+  if(requestedPackages.length&&mentionedPackages.length&&!requestedPackages.every(s=>mentionedPackages.includes(s)))return false;
+  // A requested document subtype must be addressed by the answer itself.
+  if(/\blicen[cs]e books?\b/.test(conceptText(query))&&!/\blicen[cs]e books?\b/.test(answerIntent))return false;
+
   // Company values are a labeled list; the organization name is implicit in
   // the reviewed mission/vision page. Limit this exception to that question
   // shape and a unique verbatim values sentence in the same context.
