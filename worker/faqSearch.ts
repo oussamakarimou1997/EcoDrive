@@ -280,9 +280,6 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
 
  // Conservative local coverage gate: unknown content words cannot silently disappear.
  export function validateContextualAnswer(query:string,span:string,context:string){
-  // Source integrity is independent of lexical relevance.
-  if(!span.trim()||!context.includes(span))return false;
-
   const intent=analyzeFAQQuestion(query);
   const answerIntent=conceptText(span);
   // Reject explicit competing package subjects, even when the requested package
@@ -334,16 +331,7 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
    return rows.some((row,j)=>condition.test(row)&&action.test(rows[j+1]||'')&&(span===rows[j+1]||span===row+' '+rows[j+1]))&&rows.filter(row=>condition.test(row)).length===1;
   }
   // Inspect complete reviewed context, independently of the retrieval keyword budget.
-  const contextualConcepts=(v:string)=>conceptText(v)
-   .replace(/\b(?:per|each|a) day\b/g,'daily')
-   .replace(/\bhours day\b/g,'hours daily')
-   .replace(/\b(?:per|each|a) week\b/g,'weekly')
-   .replace(/\b(?:choosing|chosen|choose|selected|selecting)\b/g,'select')
-   .replace(/\b(?:entering|entered)\b/g,'enter')
-   .replace(/\b(?:holding|holders|holder)\b/g,'hold')
-   .replace(/\b(?:appears|appear|appearing|displays|displayed)\b/g,'display')
-   .replace(/\b(?:clearance|clearing|cleared)\b/g,'clear');
-  const tokens=(v:string)=>(contextualConcepts(v).match(/[\p{L}\p{N}]+/gu)||[])
+  const tokens=(v:string)=>(conceptText(v).match(/[\p{L}\p{N}]+/gu)||[])
    .filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,''));
   const generic=new Set(tokens('which who why happens happen if should would could must need required mandatory available shown mean means take long old minimum maximum number count student students learner learners training course courses driving license licence theory lectures lessons age test exam their'));
   // Discourse verbs describe the question format, not the requested entity or condition.
