@@ -9,7 +9,7 @@ import {getReviewedTrainingSource} from '../worker/trainingSources';
 let aiOutput='[0]', aiFails=false, transientFailures=0, permanentFailure=false;
 const calls:any[]=[];
 mock.module('@google/genai',()=>({Type:{ARRAY:'ARRAY',INTEGER:'INTEGER'},GoogleGenAI:class {models={generateContent:async (arg:any)=>{calls.push(arg);if(transientFailures>0){transientFailures--;throw Object.assign(Error('private error'),{status:503});}if(permanentFailure)throw Object.assign(Error('private error'),{status:404});if(aiFails)throw Error('offline');return {text:aiOutput};}}}}));
-const {handleFAQSearch,rankFAQEvidence,normalizeFAQConcepts,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer,directVehiclePackages,directPermitRenewal,directWalletReapplication,directCTSDuration,directCTSAttendance}=await import('../worker/faqSearch');
+const {handleFAQSearch,rankFAQEvidence,normalizeFAQConcepts,faqIntent,intentEvidence,attributeEvidence,trainingAnswerCandidates,contextualTrainingChunks,rankContextualChunks,bindReviewedAnswer,validateContextualAnswer,directVehiclePackages,directPermitRenewal,directWalletReapplication,directCTSDuration,directCTSAttendance,directStableReviewedAnswer}=await import('../worker/faqSearch');
 let ip=0;
 const queries:string[]=[];
 const db={prepare(sql:string){queries.push(sql);if(!/^SELECT /i.test(sql))throw Error('write forbidden');return {all:async()=>({results:sql.includes('FROM prices')?[{category:'LMV',product_name:'Theory test',price_display:'293.5',currency:'AED',private:'secret@example.com'}]:sql.includes('FROM instructors')?[{branch:'Head Office',total:12,Name:'Private Person',mobile:'971501234567'}]:sql.includes('FROM branch_info')?[{office:'Test Office',location:'Test Street',phone:'971501234567'}]:[{center:'DIC',route_code:'A1',title:'Metro route',stop:'Metro station',pickup_time:'08:00'}]})};}};
@@ -650,5 +650,29 @@ for(const c of [
    expect(result.answer?.references).toEqual([{title:'Training Module - 1 v.1.pdf',tab:'training',page:c.page}]);
    expect(calls.length).toBe(before);
   }finally{aiOutput=previousOutput;}
+ });
+}
+
+for(const c of [
+ {query:remainingReviewedCases[0].query,answer:remainingReviewedCases[0].answer,page:2,alias:remainingReviewedCases[0].query.replace('Which','What').replace('guide','support'),wrong:remainingReviewedCases[0].query.replace('Eco Drive','another school'),altered:'Values: integrity alone.'},
+ {query:'How many LMV training hours are required without a home-country license?',answer:'LMV 20 hours for less than 2 years experience or no home-country license.',page:11,alias:'How many LMV training hours are required without a home-country licence?',wrong:'How many LMV training hours are required with a home-country license?',altered:'LMV 10 hours for less than 2 years experience or no home-country license.'}
+]){
+ test('stable recovery rejects unsafe evidence: '+c.query,()=>{
+  const page=getReviewedTrainingSource(1)!.pages.find(p=>p.page===c.page)!;
+  const source={tab:'training' as const,title:'Training Module - 1 v.1.pdf',page:c.page,text:page.text};
+  expect(directStableReviewedAnswer([source],c.query)?.text).toBe(c.answer);
+  expect(directStableReviewedAnswer([source],c.alias)?.text).toBe(c.answer);
+  expect(directStableReviewedAnswer([source,{...source,page:99}],c.query)).toBeNull();
+  expect(directStableReviewedAnswer([{...source,managed:true}],c.query)).toBeNull();
+  expect(directStableReviewedAnswer([{...source,tab:'prices'}],c.query)).toBeNull();
+  expect(directStableReviewedAnswer([{...source,text:page.text.replace(c.answer,c.altered)}],c.query)).toBeNull();
+  expect(directStableReviewedAnswer([{...source,text:page.text+' '+page.text}],c.query)).toBeNull();
+  expect(directStableReviewedAnswer([source],c.wrong)).toBeNull();
+  expect(directStableReviewedAnswer([source],c.query.replace('?', ' for VIP?'))).toBeNull();
+  if(c.page===2)expect(directStableReviewedAnswer([{...source,text:c.answer}],c.query)).toBeNull();
+ });
+ test('stable recovery respects training approval: '+c.query,async()=>{
+  const result=await search(c.query,'training',{...env,TRAINING_PUBLIC_APPROVED:'false'});
+  expect(result.status).toBe('empty');
  });
 }
