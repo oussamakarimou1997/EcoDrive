@@ -1,0 +1,61 @@
+name: FAQ fresh holdout v1 preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: faq-live-benchmark
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.ref == 'refs/heads/feature-faq'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run frozen holdout against preview
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const raw=readFileSync('benchmarks/faq-fresh-holdout-v1.json','utf8');
+          const {cases,criteria}=JSON.parse(raw);
+          if(cases.length!==25||cases.filter(c=>c.module===0).length!==3||new Set(cases.map(c=>c.query)).size!==25)throw Error('Invalid holdout');
+          console.log(JSON.stringify({fixtureSHA256:createHash('sha256').update(raw).digest('hex'),workflowCommit:process.env.GITHUB_SHA,deploymentVersionVerified:false}));
+          const base='https://feature-faq-ecodrive.karimououssama91.workers.dev';
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+          const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
+          let exact=0,unsupportedRejected=0,technical=0,attempted=0;
+          for(const c of cases){
+            attempted++;
+            try{
+              let response;
+              for(let attempt=0;attempt<2;attempt++){
+                response=await fetch(base+'/api/faq/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:c.query,category:'all'}),redirect:'error',signal:AbortSignal.timeout(30000)});
+                if(response.status!==429||attempt===1)break;
+                await sleep(65000);
+              }
+              if(response.status===503)throw Error('Preview unavailable: stopping benchmark');
+              if(!response.ok)throw Error('HTTP '+response.status);
+              const data=await response.json(),answer=String(data.answer?.text??''),refs=data.answer?.references??[];
+              const title=c.module===5?'RTA Test Booking Errors.pdf':'Training Module - '+c.module+' v.1.pdf';
+              const source=refs.length===1&&refs[0].tab==='training'&&refs[0].page===c.page&&refs[0].title===title;
+              const rejected=c.module===0&&!data.partial&&data.status==='empty'&&!answer&&!refs.length;
+              const match=c.module!==0&&!data.partial&&data.status==='answer'&&source&&norm(answer)===norm(c.expected);
+              exact+=Number(match);unsupportedRejected+=Number(rejected);
+              console.log(JSON.stringify({id:c.id,query:c.query,expected:c.expected,status:data.status,mode:data.mode,answer,references:refs,partial:data.partial,source,exactMatch:match,unsupportedRejected:rejected,manualReviewRequired:true}));
+            }catch(e){
+              technical++;
+              console.log(JSON.stringify({id:c.id,technicalError:String(e)}));
+              if(String(e).includes('Preview unavailable'))break;
+            }
+            await sleep(10000);
+          }
+          console.log(JSON.stringify({attempted,total:cases.length,exact,unsupportedRejected,technical,provisionalExactScore:exact+unsupportedRejected,manualReviewRequired:true,deploymentVersionVerified:false}));
+          if(technical||attempted!==cases.length||unsupportedRejected!==criteria.unsupportedRejected||exact+unsupportedRejected<criteria.minimumCorrect)process.exitCode=1;
+          JS
