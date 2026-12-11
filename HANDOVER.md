@@ -21,7 +21,7 @@ Authorized branch feature-faq; latest application/test commit 2e1b624aa31b0bd408
 - Next 8.7C.64: verify documentation CI, then prepare a fresh independent holdout from reviewed sources, excluding previous benchmark questions and near duplicates, freeze expected answers/references and unsupported cases before execution; verify runtime version and release safety separately. No production release authorized.
 
 ## Exact next unfinished task
-**8.8B.60 — Local semantic benchmark preflight fixtures. See latest checkpoint below.**
+**8.8B.61 — Verify local semantic preflight CI. See latest checkpoint below.**
 
 ## Safety and continuation
 No production changes, merge to main, database migrations, permissions changes, secret changes or R2 writes. Preview only; existing rate/analytics writes during authorized live tests are expected. Verify HTTPS preview hostname and schema gate; stop on 503, do not bypass. Do not use old deployment guide's remote migration instructions. Never expose secrets or personal records. Do not assume build success proves deployed runtime SHA. Owner prefers incremental changes and concise Darija updates, next/check workflow.
@@ -112,3 +112,10 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Created benchmarks/faq-semantic-readiness-v1.md, commit e5abd3ece3334435f7afe1ea22f220242a29ad9b, exact readback verified. Frozen evaluation design uses existing 12 pairs/24 decisions as development benchmark, not independent holdout; separate synthetic safety cases and independent holdout required. Proposed target 12/12 positive supported and zero negative supported across three runs, all gates counted. These are proposed targets, not results. Collision hypotheses not executed.
 - No application changes or external AI calls. Baseline 314 pass / 21 fail / 335 total. Red CI blocks release. Documentation CI pending.
 - Exact next task 8.8B.60: implement local preflight fixtures for representation collisions, numeric gate and conversion table header binding; verify before adapter execution. Feature-faq only; no production changes or new secrets.
+
+
+## 2026-12-11 — 8.8B.60 local preflight fixtures
+- Reopened readiness plan, semantic validator and exact test file. Appended 30 tests to tests/faq-search.test.ts, commit 8b3ff9aecb49981f641bba4773917b70fe392702; exact readback verified.
+- 24 unique reviewed span checks using existing in-test copy of 12 development pairs (not direct JSON import; fixture drift remains possible). Three representation contrast tests (requested target, contact vs response, temporal order), known stage reviewer reachability, arbitrary numeric ID blocked, conversion header and row payload check.
+- Expected 339 pass / 26 fail / 365 total if all 24 span checks and numeric safety pass and five diagnostic checks fail. Actual CI pending. Contact/response distinction is conservative and may need reconsideration as synonymous in some contexts; temporal test checks ordering but does not prove relation binding. Header test can fail either because local gate blocks reviewer or header missing; diagnose separately. No application changes or external calls.
+- Exact next task 8.8B.61: verify CI for 8b3ff9aecb49981f641bba4773917b70fe392702, record actual outcomes, diagnose gate vs payload failure before fixes. Documentation CI pending. Feature-faq only.
