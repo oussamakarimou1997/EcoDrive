@@ -1405,3 +1405,42 @@ test('semantic reviewer immediate response remains supported',async()=>{
  },1000);
  expect(result).toEqual({verdict:'supported',reason:'semantic-review'});
 });
+
+for(const c of resolverGeneralizationCases){
+ for(const polarity of ['positive','negative'] as const){
+  test('semantic preflight reviewed span Q'+c.id+' '+polarity,()=>{
+   const title=c.module===5?'RTA Test Booking Errors.pdf':'Training Module - '+c.module+' v.1.pdf';
+   const page=freshReviewedPages.find(p=>p.title===title&&p.page===c.page);
+   expect(page).toBeDefined();
+   expect(page!.text.split(c[polarity]).length).toBe(2);
+  });
+ }
+}
+for(const [name,a,b] of [
+ ['requested target','Which tab shows gear type?','What gear type is shown?'],
+ ['contact vs response','How many working days does the confirmation screen give for driving school contact?','How many working days does the confirmation screen give for driving school response?'],
+ ['temporal order','What should staff do before booking and after payment?','What should staff do after booking and before payment?']
+] as const){
+ test('semantic preflight distinguishes '+name,()=>{
+  expect(buildFAQSemanticQuestion(a)).not.toEqual(buildFAQSemanticQuestion(b));
+ });
+}
+test('semantic preflight known stage reaches reviewer',async()=>{
+ const c=resolverGeneralizationCases.find(c=>c.id===4)!;
+ let called=false;
+ await validateFAQSemantics(c.query,c.positive,{moduleId:2,revision:'training-module-2-v1-text-subset',page:5},async()=>{called=true;return {verdict:'supported'};},{TRAINING_PUBLIC_APPROVED:'true'});
+ expect(called).toBe(true);
+});
+test('semantic preflight arbitrary numeric identifier stays blocked',async()=>{
+ const c=resolverGeneralizationCases.find(c=>c.id===4)!;
+ let called=false;
+ const result=await validateFAQSemantics(c.query+' ID 987654321012345',c.positive,{moduleId:2,revision:'training-module-2-v1-text-subset',page:5},async()=>{called=true;return {verdict:'supported'};},{TRAINING_PUBLIC_APPROVED:'true'});
+ expect(called).toBe(false);expect(result.verdict).not.toBe('supported');
+});
+test('semantic preflight conversion reviewer receives exact column header',async()=>{
+ const c=resolverGeneralizationCases.find(c=>c.id===6)!;
+ let evidence='';
+ await validateFAQSemantics(c.query,c.positive,{moduleId:2,revision:'training-module-2-v1-text-subset',page:11},async input=>{evidence=input.evidence;return {verdict:'uncertain'};},{TRAINING_PUBLIC_APPROVED:'true'});
+ expect(evidence).toContain('Columns: theory lectures, practical hours, theory test, smart yard test, road test.');
+ expect(evidence).toContain(c.positive);
+});
