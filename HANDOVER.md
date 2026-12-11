@@ -21,7 +21,7 @@ Authorized branch feature-faq; latest application/test commit 2e1b624aa31b0bd408
 - Next 8.7C.64: verify documentation CI, then prepare a fresh independent holdout from reviewed sources, excluding previous benchmark questions and near duplicates, freeze expected answers/references and unsupported cases before execution; verify runtime version and release safety separately. No production release authorized.
 
 ## Exact next unfinished task
-**8.8B.55 — Trusted reviewed-source binding implementation. See latest checkpoint below.**
+**8.8B.56 — Verify trusted source binding CI. See latest checkpoint below.**
 
 ## Safety and continuation
 No production changes, merge to main, database migrations, permissions changes, secret changes or R2 writes. Preview only; existing rate/analytics writes during authorized live tests are expected. Verify HTTPS preview hostname and schema gate; stop on 503, do not bypass. Do not use old deployment guide's remote migration instructions. Never expose secrets or personal records. Do not assume build success proves deployed runtime SHA. Owner prefers incremental changes and concise Darija updates, next/check workflow.
@@ -75,3 +75,12 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Verified application commit ef29b55b994bf1c0b092455259696e2c47acdeed, run 48742220946 job 149836975582: 302 pass, 22 fail, 324 total. All five representation distinction tests pass; four previously failing distinctions recovered. Source-binding regression still fails, plus 21 prior failures by count.
 - Verified prior documentation checkpoint d00461355e47014cc5d473ab0be86c64e138d6f1, run 48742275956 job 149837162074: same 302/22. Overall CI remains red. No app edits or external calls during verification; latest documentation commits' CI pending.
 - Exact next task 8.8B.55: inspect trusted reviewed training source loader and approval gate; design and implement immutable source binding for semantic reviewer, with explicit trusted fixture tests. Do not accept arbitrary caller context or weaken prior tests. Numeric abstention remains; no live integration or production changes.
+
+
+## 2026-12-11 — 8.8B.55 trusted source binding
+- Reopened trainingSources.ts, faqSearch.ts approval path and faqSemanticValidator.ts. Existing live training collection requires TRAINING_PUBLIC_APPROVED==='true' and privacyReviewed===true.
+- Commit ede2b3a6996d86029894f223dad29923a333cfda: validateFAQSemantics now requires trusted moduleId/revision/page locator and approval flag, resolves page text locally from reviewed registry, rejects raw caller context, wrong revision/module/page and empty span before review. Existing unique span and local rejection checks retained. Pure synthetic protocol renamed reviewFAQSemanticFixture, explicitly not an approval boundary.
+- Commit 4cf744fc0ddf83719bdfe577a44e7161cb60a2b7: existing synthetic tests redirected to pure protocol without changing assertions; original unapproved-context regression retained against bound entry point. Seven new tests (approved mission span, disabled approval, missing module, stale revision, wrong page, altered span, empty span). Both files exact readback verified.
+- Limitations: approval argument must come from trusted server env in any future integration; not an authorization mechanism against malicious internal callers. Registry revision is a label, not cryptographic hash; pure fixture export can bypass binding if misused. No live integration, model calls or runtime approval changes. No timeout fix yet.
+- Expected 310 pass / 21 fail / 331 total, assuming all new tests pass and old source-binding failure recovered; CI not verified. Intermediate app-only commit may fail old fixture tests before test migration.
+- Exact next task 8.8B.56: verify CI for 4cf744fc0ddf83719bdfe577a44e7161cb60a2b7, record actual results, investigate any failures; then strengthen binding and timeout safety before isolated Gemini benchmark. Documentation CI pending. Feature-faq only.
