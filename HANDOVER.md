@@ -1,21 +1,27 @@
 # OSAKA 97 — Current development handover
 
-Updated 2026-12-10. Read [master documentation](OSAKA97_MASTER_DOCUMENTATION.md) and [changelog](OSAKA97_CHANGELOG.md) before continuing.
+Updated 2026-12-11. Read [master documentation](OSAKA97_MASTER_DOCUMENTATION.md) and [changelog](OSAKA97_CHANGELOG.md) before continuing.
 
 ## Checkpoint
-Authorized branch feature-faq; latest application/test commit 903f486b31c098b32a2626df52d99e3b7ddb799c. Main historical baseline ef34e4f49ab704db98474f32f25bd01bac4cb1c1.
+Authorized branch feature-faq; latest application/test commit 2e1b624aa31b0bd40873691aa6a0bd688e2d7b5f. Main historical baseline ef34e4f49ab704db98474f32f25bd01bac4cb1c1.
 
 
-## 2026-12-10 — 8.7C.23 checkpoint (CI and live evidence)
-- 8.7C.2–4: six reviewed-source diagnostic cases; test commit 896965aa9fb888ea7f5d2b685ac9a8b578fa7308, CI 48542239700: 113 pass, 5 fail, 579 assertions. All six retrieval checks passed in simplified reviewed-only pool; five validator failures, permit renewal validator passed. Not a full live pipeline trace.
-- 8.7C.5–13: narrow contextual validator repairs for values (ca5db658), CTS response fields (265d7e6a), registered mobile (7caf5ab5), working-in-Dubai visa (01675a5c), wallet (3d66c519). Sequential CI reduced five failures to zero; CI 48543625181: 118 pass, 581 assertions. 8.7C.14–15 negative tests 924a64da3ab2115bf279883eb328456e9a7e3263, CI 48543824740: 120 pass, 605 assertions. Scoped wording/context guards are not general semantic guarantees.
-- 8.7C.16–17: missing direct permit renewal path identified; live root cause not proven. Commit a310f9941fed4f0bf3f3e324d4869caa99f88515 adds unique reviewed compound renewal recovery before AI. 8.7C.18–19: test commit 903f486b31c098b32a2626df52d99e3b7ddb799c verifies exact API answer/reference with mock Gemini configured to abstain, no AI calls, and helper rejection of ambiguous/managed/incomplete evidence and unsupported query conditions. [CI 48544432616](https://github.com/oussamakarimou1997/EcoDrive/actions/runs/48544432616): 122 pass, 0 fail, 619 assertions. Helper rejection alone does not prove all fallback paths reject.
-- 8.7C.20: Cloudflare preview build a995b194-36bb-41f5-a551-2334dd2383d0 succeeded for exact test commit on feature-faq; runtime SHA not independently verified.
-- 8.7C.21–22: [live job 149151785147](https://github.com/oussamakarimou1997/EcoDrive/actions/runs/48535264144/job/149151785147) succeeded; all 25 logged results manually reviewed: 24/25 strict (96%), 21/22 supported correct, one supported empty, zero wrong, 3/3 unsupported rejected, zero technical. Five of six prior empty cases recovered. Permit renewal exact M4 p2 keyword answer; values, CTS fields, mobile and visa recovered via AI selection. Remaining wallet question returned empty despite validator regression passing. Target met on repeated regression set, not independent holdout.
-- Next 8.7C.24: audit wallet retrieval/selection path and add full-handler regression before scoped recovery; preserve safety. Expected reviewed M5 p2 answer: Wait until the wallet is funded before reapplying and avoid clicking the same error more than once. Live cause unknown. Then verify CI, preview and live regression, prepare fresh independent holdout, runtime version verification and release safety review. No production release authorized.
+
+## 2026-12-11 — 8.7C.63 checkpoint (regression benchmark 25/25)
+- 8.7C.24–29: wallet full-handler abstention regression 8daf7f76 (122 pass, 1 fail); scoped directWalletReapplication 6165fefa; safety tests a6029020; CI 48554792037: 125 pass, 0 fail, 638 assertions. Preview build 65cdec5e-2d05-4ed9-979c-e7186afc9604 succeeded.
+- 8.7C.31–32: rerun failed-jobs request initially rejected on successful workflow; owner reran manually. Live job 149206445314: 24/25, wallet recovered, CTS duration empty.
+- 8.7C.33–39: CTS duration audit, abstention regression 43abf231 (125 pass, 1 fail), directCTSDuration 6b45b343, safety tests 3df53aa; CI 48565237836: 128 pass, 0 fail, 658 assertions. Preview build d57d7a7c-e400-4393-b140-109d81e35ddf succeeded.
+- 8.7C.41–43: owner reran benchmark; live job 149223265682: 24/25, CTS duration recovered, CTS attendance empty.
+- 8.7C.44–50: CTS attendance audit, abstention regression 813de704 (128 pass, 1 fail), directCTSAttendance 60d073cc (129 pass, 664 assertions), safety tests 356c4911; CI 48570351960: 131 pass, 0 fail, 678 assertions.
+- 8.7C.51–53: preview build 2293e303-8262-4a96-985d-d01ba2f7bc35 succeeded; single-job rerun succeeded via connector. Live job 149243326066: 23/25 (92%), 20/22 supported correct, values and LMV no-home-country-license empty, zero wrong, 3/3 unsupported rejected, zero technical. CTS attendance recovered.
+- 8.7C.54–56: reviewed sources and existing validators support values M1 p2 and LMV 20 hours M1 p11. No direct recovery for either; AI abstention, timeout or retrieval failure can yield empty, actual live cause not proven. Full-handler regression commit 4316096c1bfa613221db665fab42d2df9cfa3b37; CI 48574335617: 131 pass, 2 expected fail (answer vs empty), 682 assertions.
+- 8.7C.57–58: application commit 6531c56f3005a62df4742134aca6c92f00899144 adds directStableReviewedAnswer before legacy direct/procedural paths. Narrow explicit query and exact reviewed sentence patterns, contextual validation, training/non-managed filter and exactly one matching row. CI 48723349079: 133 pass, 0 fail, 690 assertions; both exact answer/reference regressions pass with mock AI abstention and zero AI calls.
+- 8.7C.59–60: test commit 2e1b624aa31b0bd40873691aa6a0bd688e2d7b5f adds four safety/approval tests. [CI 48724096261](https://github.com/oussamakarimou1997/EcoDrive/actions/runs/48724096261/job/149777288958): 137 pass, 0 fail, 713 assertions. Exact commit preview build 5453f126-57fd-4450-b009-3c71a61a46a1 succeeded.
+- 8.7C.61–62: [live job 149779326656](https://github.com/oussamakarimou1997/EcoDrive/actions/runs/48535264144/job/149779326656) succeeded. All 25 logged outcomes reviewed: 25/25 strict (100%), 22/22 supported correct, zero missing/wrong/technical, 3/3 unsupported rejected. Values exact M1 p2 and LMV exact M1 p11 returned keyword mode. Prior recoveries retained. Repeated regression set, not independent holdout; runtime SHA unverified. Narrow exact-pattern recovery is brittle to wording/source changes; helper negatives do not guarantee rejection across every fallback path or conflicting nonmatching evidence.
+- Next 8.7C.64: verify documentation CI, then prepare a fresh independent holdout from reviewed sources, excluding previous benchmark questions and near duplicates, freeze expected answers/references and unsupported cases before execution; verify runtime version and release safety separately. No production release authorized.
 
 ## Exact next unfinished task
-**8.7C.24 — Wallet recovery pipeline audit and full-handler regression.**
+**8.7C.64 — Documentation CI verification, then fresh independent holdout preparation.**
 
 ## Safety and continuation
 No production changes, merge to main, database migrations, permissions changes, secret changes or R2 writes. Preview only; existing rate/analytics writes during authorized live tests are expected. Verify HTTPS preview hostname and schema gate; stop on 503, do not bypass. Do not use old deployment guide's remote migration instructions. Never expose secrets or personal records. Do not assume build success proves deployed runtime SHA. Owner prefers incremental changes and concise Darija updates, next/check workflow.
