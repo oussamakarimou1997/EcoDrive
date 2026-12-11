@@ -21,7 +21,7 @@ Authorized branch feature-faq; latest application/test commit 2e1b624aa31b0bd408
 - Next 8.7C.64: verify documentation CI, then prepare a fresh independent holdout from reviewed sources, excluding previous benchmark questions and near duplicates, freeze expected answers/references and unsupported cases before execution; verify runtime version and release safety separately. No production release authorized.
 
 ## Exact next unfinished task
-**8.8B.54 — Verify bounded representation fix CI. See latest checkpoint below.**
+**8.8B.55 — Trusted reviewed-source binding implementation. See latest checkpoint below.**
 
 ## Safety and continuation
 No production changes, merge to main, database migrations, permissions changes, secret changes or R2 writes. Preview only; existing rate/analytics writes during authorized live tests are expected. Verify HTTPS preview hostname and schema gate; stop on 503, do not bypass. Do not use old deployment guide's remote migration instructions. Never expose secrets or personal records. Do not assume build success proves deployed runtime SHA. Owner prefers incremental changes and concise Darija updates, next/check workflow.
@@ -69,3 +69,9 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Deliberate conservative decision: preserve existing schema and hasUnrepresentedNumbers flag for ALL numeric queries, even recognized stage/step labels. This distinguishes known labels without yet allowing numeric queries into reviewer. Fixed label numbers are now exported as enumerated concepts, not arbitrary numbers; prior module comment about numbers needs clarification. Not a general negation, nationality or frequency parser; remaining collisions and sensitive concept exposure possible.
 - Expected CI 302 pass / 22 fail / 324 total (four collision fixes; source-binding regression and 21 prior failures remain). Not verified. Existing privacy and numeric abstention tests unchanged. No external calls or live integration.
 - Exact next task 8.8B.54: verify CI for ef29b55b994bf1c0b092455259696e2c47acdeed, record actual results, then implement trusted reviewed-source binding and explicit numeric safety tests. Documentation CI pending. Feature-faq only.
+
+
+## 2026-12-11 — 8.8B.54 bounded representation verification
+- Verified application commit ef29b55b994bf1c0b092455259696e2c47acdeed, run 48742220946 job 149836975582: 302 pass, 22 fail, 324 total. All five representation distinction tests pass; four previously failing distinctions recovered. Source-binding regression still fails, plus 21 prior failures by count.
+- Verified prior documentation checkpoint d00461355e47014cc5d473ab0be86c64e138d6f1, run 48742275956 job 149837162074: same 302/22. Overall CI remains red. No app edits or external calls during verification; latest documentation commits' CI pending.
+- Exact next task 8.8B.55: inspect trusted reviewed training source loader and approval gate; design and implement immutable source binding for semantic reviewer, with explicit trusted fixture tests. Do not accept arbitrary caller context or weaken prior tests. Numeric abstention remains; no live integration or production changes.
