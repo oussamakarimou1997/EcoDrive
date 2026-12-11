@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "scope": "feature-faq preview only",
+  "criteria": {
+    "minimumCorrect": 24,
+    "wrong": 0,
+    "unsupportedRejected": 3,
+    "technicalErrors": 0,
+    "manualReviewRequired": true
+  },
+  "notes": "Frozen before live execution. Expected excerpts are verbatim reviewed source spans; contextual inheritance and complete semantic answers require manual review. Unsupported means absent from reviewed training subset, not a universal factual denial. Compared against both existing 25-question workflows; not independently authored or blinded.",
+  "cases": [
+    {
+      "id": 1,
+      "query": "What does the Eco Drive mission aim to build?",
+      "module": 1,
+      "page": 2,
+      "expected": "Mission: build a community of safe drivers."
+    },
+    {
+      "id": 2,
+      "query": "How many hours per day are scheduled for Regular training?",
+      "module": 1,
+      "page": 6,
+      "expected": "Regular: 6 hours weekly, 3 days Monday–Saturday, 8:25am–5:30pm, 48-hour cancellation, 2 hours/day."
+    },
+    {
+      "id": 3,
+      "query": "How many road hours are assigned to beginner female motorcycle learners?",
+      "module": 1,
+      "page": 7,
+      "expected": "MOT beginner male: 10 yard, 8 road, 2 night hours; female: 13 yard, 7 road."
+    },
+    {
+      "id": 4,
+      "query": "What original document is required for both reduced LMV courses?",
+      "module": 1,
+      "page": 11,
+      "expected": "Both reduced courses require original valid home-country license."
+    },
+    {
+      "id": 5,
+      "query": "Which tests are required in the Golden Opportunity course?",
+      "module": 1,
+      "page": 15,
+      "expected": "Golden Opportunity requires valid original home-country license; theory lectures optional, theory, yard and road tests."
+    },
+    {
+      "id": 6,
+      "query": "How many stage 4 hours are included in experienced heavy truck training?",
+      "module": 2,
+      "page": 2,
+      "expected": "Experienced 10 hours: 4 stage 2 and 3, 1 night, 1 stage 4, 4 articulated."
+    },
+    {
+      "id": 7,
+      "query": "How many practical hours are required for heavy bus learners holding a Dubai heavy truck license?",
+      "module": 2,
+      "page": 5,
+      "expected": "Holders of Dubai LMV, light bus or heavy truck license: 10 hours."
+    },
+    {
+      "id": 8,
+      "query": "What safety topics are included in heavy bus training?",
+      "module": 2,
+      "page": 6,
+      "expected": "Training includes passenger safety, difficult driving conditions and emergency response."
+    },
+    {
+      "id": 9,
+      "query": "What training is required after a failed heavy forklift final test?",
+      "module": 2,
+      "page": 10,
+      "expected": "Failed initial assessment or final test requires 4 hours training before retake."
+    },
+    {
+      "id": 10,
+      "query": "What payment information appears on the customer profile main page?",
+      "module": 3,
+      "page": 3,
+      "expected": "Main page displays payment history and due amount, upcoming/completed/canceled/absent classes, exam results and attempts."
+    },
+    {
+      "id": 11,
+      "query": "Which tab contains Upload Your Documents?",
+      "module": 3,
+      "page": 4,
+      "expected": "Customer Profile tab contains Upload Your Documents and editable Profile Details."
+    },
+    {
+      "id": 12,
+      "query": "What completion information is shown for offline lecture topics?",
+      "module": 3,
+      "page": 5,
+      "expected": "Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time."
+    },
+    {
+      "id": 13,
+      "query": "What should staff do when a ticket is closed because of incorrect details?",
+      "module": 3,
+      "page": 9,
+      "expected": "Incorrect details may lead to closure with reason; resubmit accurate details."
+    },
+    {
+      "id": 14,
+      "query": "Which foreign license books are accepted for file opening?",
+      "module": 4,
+      "page": 3,
+      "expected": "Original valid or expired foreign license; only Moroccan and Algerian license books accepted."
+    },
+    {
+      "id": 15,
+      "query": "What should applicants review after entering the OTP at steps 5–6?",
+      "module": 4,
+      "page": 6,
+      "expected": "Steps 5–6: enter OTP, review personal information and preferred language."
+    },
+    {
+      "id": 16,
+      "query": "What details are selected after choosing Eco Drive at steps 13–14?",
+      "module": 4,
+      "page": 10,
+      "expected": "Steps 13–14: select Eco Drive from driving school options and select branch/package details."
+    },
+    {
+      "id": 17,
+      "query": "Which download links appear in the learning permit journey at steps 17–18?",
+      "module": 4,
+      "page": 12,
+      "expected": "Steps 17–18: learning permit journey shows training information, payment stage, permit and handbook download links."
+    },
+    {
+      "id": 18,
+      "query": "Whose approval is required after receiving the OLJ number?",
+      "module": 4,
+      "page": 21,
+      "expected": "After receiving OLJ number wait for RTA Admin & Support approval."
+    },
+    {
+      "id": 19,
+      "query": "What should staff request if required theory training is incomplete?",
+      "module": 5,
+      "page": 1,
+      "expected": "If incomplete, request completion."
+    },
+    {
+      "id": 20,
+      "query": "When can pending prerequisites for RTA Yard occur after Golden Chance?",
+      "module": 5,
+      "page": 2,
+      "expected": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile."
+    },
+    {
+      "id": 21,
+      "query": "Who should clear the payment when Pay The Required Fees Error appears but the customer already paid?",
+      "module": 5,
+      "page": 2,
+      "expected": "If already paid, request payment clearance from CSR coordinators."
+    },
+    {
+      "id": 22,
+      "query": "Should staff reattempt booking while the empty wallet booking glitch is resolving?",
+      "module": 5,
+      "page": 3,
+      "expected": "Do not reattempt booking during this time."
+    },
+    {
+      "id": 23,
+      "query": "What is the mandatory biometric fingerprint renewal interval for LMV learners?",
+      "module": 0,
+      "page": 0,
+      "expected": null
+    },
+    {
+      "id": 24,
+      "query": "How many free hotel nights are included in the Flexi driving package?",
+      "module": 0,
+      "page": 0,
+      "expected": null
+    },
+    {
+      "id": 25,
+      "query": "What is the guaranteed salary after completing heavy truck training?",
+      "module": 0,
+      "page": 0,
+      "expected": null
+    }
+  ]
+}
