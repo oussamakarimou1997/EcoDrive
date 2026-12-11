@@ -952,3 +952,28 @@ for(const c of [
   else expect(result.reasons).toEqual([]);
  });
 }
+
+ // Diagnostic evaluation: candidate is not proof of semantic correctness.
+test('real evidence decision audit reports all reviewed positive and negative spans',()=>{
+ const negatives=[
+  [5,"Golden Visa holders and Cabin Crew eligible for GCC package."],
+  [14,"File opening: document submission (valid Emirates ID, passport for residents, eye test, existing license if applicable), verification of no active file elsewhere or clearance letter, RTA registration, OTP activation, final approval before training and exams."],
+  [21,"Pay The Required Fees Error means test payment is not reflected in RTA."],
+  [22,"If it persists after 24 hours, email LAIT or DTS support with a recent screenshot including date and time."]
+ ] as const;
+ const rows=[];
+ for(const c of freshDiagnosticCases){
+  const title=c.module===5?'RTA Test Booking Errors.pdf':'Training Module - '+c.module+' v.1.pdf';
+  const source=freshReviewedPages.find(p=>p.title===title&&p.page===c.page)!;
+  expect(source.text).toContain(c.expected);
+  rows.push({id:c.id,expected:'relevant',...decideFAQContext(c.query,c.expected,source.text)});
+  for(const [id,span] of negatives){
+   if(id!==c.id)continue;
+   expect(source.text).toContain(span);
+   rows.push({id,expected:'irrelevant',...decideFAQContext(c.query,span,source.text)});
+  }
+ }
+ expect(rows.length).toBe(21);
+ for(const row of rows)console.log('FAQ_CONTEXT_AUDIT '+JSON.stringify(row));
+ console.log('FAQ_CONTEXT_SUMMARY '+JSON.stringify(['relevant','irrelevant'].map(expected=>({expected,...Object.fromEntries(['reject','needs-context','candidate'].map(decision=>[decision,rows.filter(r=>r.expected===expected&&r.decision===decision).length]))}))));
+});
