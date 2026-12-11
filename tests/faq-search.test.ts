@@ -1279,3 +1279,50 @@ test('semantic question does not export arbitrary instruction text',()=>{
  expect(JSON.stringify(q).toLowerCase()).not.toContain('zorvexsecret');
  expect(q.kind).toBe('unknown');
 });
+
+const {validateFAQSemantics}=await import('../worker/faqSemanticValidator');
+for(const verdict of ['supported','unsupported','uncertain'] as const){
+ test('semantic review preserves verdict '+verdict,async()=>{
+  const span='Heavy bus training requires ten hours.';
+  const result=await validateFAQSemantics('How many hours for heavy bus?',span,span,async()=>({verdict}));
+  expect(result.verdict).toBe(verdict);
+ });
+}
+for(const output of [null,[],{},'supported',{verdict:'yes'},{verdict:'supported',answer:'invented'}]){
+ test('semantic review rejects malformed output '+JSON.stringify(output),async()=>{
+  const span='Heavy bus training requires ten hours.';
+  expect((await validateFAQSemantics('How many hours for heavy bus?',span,span,async()=>output)).verdict).toBe('uncertain');
+ });
+}
+for(const c of [
+ {name:'altered',q:'How many hours for heavy bus?',span:'Heavy bus requires 20 hours.',context:'Heavy bus requires 10 hours.',verdict:'unsupported'},
+ {name:'duplicate',q:'How many hours for heavy bus?',span:'Heavy bus requires 10 hours.',context:'Heavy bus requires 10 hours. Heavy bus requires 10 hours.',verdict:'unsupported'},
+ {name:'competing',q:'How many hours for heavy bus?',span:'Heavy truck requires 10 hours.',context:'Heavy truck requires 10 hours.',verdict:'unsupported'},
+ {name:'unknown intent',q:'Random phrase',span:'Heavy bus requires 10 hours.',context:'Heavy bus requires 10 hours.',verdict:'uncertain'},
+ {name:'unrepresented number',q:'How many hours for stage 4?',span:'Stage 4 requires 10 hours.',context:'Stage 4 requires 10 hours.',verdict:'uncertain'},
+ {name:'oversized evidence',q:'What is the training requirement?',span:'Training '+ 'x'.repeat(4001),context:'Training '+ 'x'.repeat(4001),verdict:'uncertain'}
+]){
+ test('semantic review local gate '+c.name,async()=>{
+  let called=false;
+  const result=await validateFAQSemantics(c.q,c.span,c.context,async()=>{called=true;return {verdict:'supported'};});
+  expect(called).toBe(false);
+  expect(result.verdict).toBe(c.verdict);
+ });
+}
+test('semantic review abstains on reviewer failure',async()=>{
+ const span='Heavy bus requires 10 hours.';
+ expect((await validateFAQSemantics('How many hours for heavy bus?',span,span,async()=>{throw Error('offline');})).verdict).toBe('uncertain');
+});
+test('semantic review payload excludes raw query and preserves reviewed evidence',async()=>{
+ const span='Course tab shows gear type.';
+ let called=false;
+ const result=await validateFAQSemantics('Which tab shows gear type for Zorvex zorvex@example.com?',span,span,async input=>{
+  called=true;
+  expect(JSON.stringify(input).toLowerCase()).not.toContain('zorvex');
+  expect(input.answerSpan).toBe(span);
+  expect(input.evidence).toBe(span);
+  return {verdict:'uncertain'};
+ });
+ expect(called).toBe(true);
+ expect(result.verdict).toBe('uncertain');
+});
