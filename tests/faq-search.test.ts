@@ -1551,3 +1551,52 @@ test('semantic Q12 communication timing and recipient remain distinct',()=>{
  expect(base).not.toEqual(buildFAQSemanticQuestion('What should staff do with the support reply after informing the customer about scheduling?'));
  expect(base).not.toEqual(buildFAQSemanticQuestion('What should staff do with the support reply before informing the instructor about scheduling?'));
 });
+
+ // Contract tests exercise protocol boundaries, not real reviewer accuracy.
+test('semantic contract preserves unrelated ticket span despite recovered subject',async()=>{
+ const c=resolverGeneralizationCases.find(c=>c.id===8)!;
+ const source=getReviewedTrainingSource(c.module)!;
+ const page=source.pages.find(p=>p.page===c.page)!;
+ const prepared=resolveFAQEvidence(c.query,c.negative,page.text);
+ expect(prepared.eligibleForSemanticReview).toBe(true);
+ expect(prepared.signals).toContain('recovered-subject');
+ expect(prepared.evidence).toContain(c.positive);
+ let invoked=false;
+ const result=await validateFAQSemantics(c.query,c.negative,{moduleId:c.module,revision:source.revision,page:c.page},async input=>{
+  invoked=true;
+  expect(input.answerSpan).toBe(c.negative);
+  expect(input.evidence.endsWith(c.negative)).toBe(true);
+  expect(input.evidence).toContain(c.positive);
+  return {verdict:'unsupported'};
+ },{TRAINING_PUBLIC_APPROVED:'true'});
+ expect(invoked).toBe(true);
+ expect(result).toEqual({verdict:'unsupported',reason:'semantic-review'});
+});
+test('semantic contract header binding permits review despite lexical missing attribute',async()=>{
+ const c=resolverGeneralizationCases.find(c=>c.id===6)!;
+ const source=getReviewedTrainingSource(c.module)!;
+ const page=source.pages.find(p=>p.page===c.page)!;
+ const prepared=resolveFAQEvidence(c.query,c.positive,page.text);
+ expect(prepared.eligibleForSemanticReview).toBe(false);
+ expect(prepared.signals).toContain('missing-attribute');
+ let invoked=false;
+ const result=await validateFAQSemantics(c.query,c.positive,{moduleId:c.module,revision:source.revision,page:c.page},async input=>{
+  invoked=true;
+  expect(input.answerSpan).toBe(c.positive);
+  expect(input.evidence.startsWith('Columns: theory lectures, practical hours, theory test, smart yard test, road test.')).toBe(true);
+  expect(input.evidence.endsWith(c.positive)).toBe(true);
+  return {verdict:'uncertain'};
+ },{TRAINING_PUBLIC_APPROVED:'true'});
+ expect(invoked).toBe(true);
+ expect(result).toEqual({verdict:'uncertain',reason:'semantic-review'});
+});
+test('semantic contract reversed conversion never reaches reviewer',async()=>{
+ const c=resolverGeneralizationCases.find(c=>c.id===6)!;
+ const source=getReviewedTrainingSource(c.module)!;
+ let invoked=false;
+ const result=await validateFAQSemantics(c.query,c.negative,{moduleId:c.module,revision:source.revision,page:c.page},async()=>{
+  invoked=true;return {verdict:'supported'};
+ },{TRAINING_PUBLIC_APPROVED:'true'});
+ expect(invoked).toBe(false);
+ expect(result).toEqual({verdict:'unsupported',reason:'conversion-direction'});
+});
