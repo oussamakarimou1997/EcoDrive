@@ -1280,18 +1280,18 @@ test('semantic question does not export arbitrary instruction text',()=>{
  expect(q.kind).toBe('unknown');
 });
 
-const {validateFAQSemantics}=await import('../worker/faqSemanticValidator');
+const {validateFAQSemantics,reviewFAQSemanticFixture}=await import('../worker/faqSemanticValidator');
 for(const verdict of ['supported','unsupported','uncertain'] as const){
  test('semantic review preserves verdict '+verdict,async()=>{
   const span='Heavy bus training requires ten hours.';
-  const result=await validateFAQSemantics('How many hours for heavy bus?',span,span,async()=>({verdict}));
+  const result=await reviewFAQSemanticFixture('How many hours for heavy bus?',span,span,async()=>({verdict}));
   expect(result.verdict).toBe(verdict);
  });
 }
 for(const output of [null,[],{},'supported',{verdict:'yes'},{verdict:'supported',answer:'invented'}]){
  test('semantic review rejects malformed output '+JSON.stringify(output),async()=>{
   const span='Heavy bus training requires ten hours.';
-  expect((await validateFAQSemantics('How many hours for heavy bus?',span,span,async()=>output)).verdict).toBe('uncertain');
+  expect((await reviewFAQSemanticFixture('How many hours for heavy bus?',span,span,async()=>output)).verdict).toBe('uncertain');
  });
 }
 for(const c of [
@@ -1304,19 +1304,19 @@ for(const c of [
 ]){
  test('semantic review local gate '+c.name,async()=>{
   let called=false;
-  const result=await validateFAQSemantics(c.q,c.span,c.context,async()=>{called=true;return {verdict:'supported'};});
+  const result=await reviewFAQSemanticFixture(c.q,c.span,c.context,async()=>{called=true;return {verdict:'supported'};});
   expect(called).toBe(false);
   expect(result.verdict).toBe(c.verdict);
  });
 }
 test('semantic review abstains on reviewer failure',async()=>{
  const span='Heavy bus requires 10 hours.';
- expect((await validateFAQSemantics('How many hours for heavy bus?',span,span,async()=>{throw Error('offline');})).verdict).toBe('uncertain');
+ expect((await reviewFAQSemanticFixture('How many hours for heavy bus?',span,span,async()=>{throw Error('offline');})).verdict).toBe('uncertain');
 });
 test('semantic review payload excludes raw query and preserves reviewed evidence',async()=>{
  const span='Course tab shows gear type.';
  let called=false;
- const result=await validateFAQSemantics('Which tab shows gear type for Zorvex zorvex@example.com?',span,span,async input=>{
+ const result=await reviewFAQSemanticFixture('Which tab shows gear type for Zorvex zorvex@example.com?',span,span,async input=>{
   called=true;
   expect(JSON.stringify(input).toLowerCase()).not.toContain('zorvex');
   expect(input.answerSpan).toBe(span);
@@ -1345,3 +1345,28 @@ test('semantic source binding rejects caller supplied unapproved evidence',async
  expect(called).toBe(false);
  expect(result.verdict).not.toBe('supported');
 });
+
+const trustedSemanticLocator={moduleId:1,revision:'training-module-1-v1-text-subset',page:2};
+const trustedSemanticSpan='Mission: build a community of safe drivers.';
+test('semantic binding resolves approved source locally',async()=>{
+ let called=false;
+ const result=await validateFAQSemantics('What is the mission?',trustedSemanticSpan,trustedSemanticLocator,async input=>{
+  called=true;expect(input.answerSpan).toBe(trustedSemanticSpan);expect(input.evidence).toContain(trustedSemanticSpan);
+  return {verdict:'supported'};
+ },{TRAINING_PUBLIC_APPROVED:'true'});
+ expect(called).toBe(true);expect(result.verdict).toBe('supported');
+});
+for(const c of [
+ {name:'disabled approval',source:trustedSemanticLocator,span:trustedSemanticSpan,approval:'false'},
+ {name:'missing module',source:{...trustedSemanticLocator,moduleId:999},span:trustedSemanticSpan,approval:'true'},
+ {name:'stale revision',source:{...trustedSemanticLocator,revision:'stale'},span:trustedSemanticSpan,approval:'true'},
+ {name:'wrong page',source:{...trustedSemanticLocator,page:3},span:trustedSemanticSpan,approval:'true'},
+ {name:'altered span',source:trustedSemanticLocator,span:'Mission: guarantee a license.',approval:'true'},
+ {name:'empty span',source:trustedSemanticLocator,span:'',approval:'true'}
+]){
+ test('semantic binding blocks '+c.name,async()=>{
+  let called=false;
+  const result=await validateFAQSemantics('What is the mission?',c.span,c.source,async()=>{called=true;return {verdict:'supported'};},{TRAINING_PUBLIC_APPROVED:c.approval});
+  expect(called).toBe(false);expect(result.verdict).toBe('unsupported');
+ });
+}
