@@ -1453,3 +1453,29 @@ for(const q of ['How many stage 4 hours for heavy bus ID?','How many stage 4 hou
 test('semantic bounded stage allows recognized vehicle hours',()=>{
  expect(buildFAQSemanticQuestion('How many stage 4 hours for heavy bus?').hasUnrepresentedNumbers).toBe(false);
 });
+
+const conversionHeader='Columns: theory lectures, practical hours, theory test, smart yard test, road test.';
+const conversionForward='Heavy Truck to Heavy Bus: Optional,10,N/A,N/A,Yes.';
+const conversionReverse='Heavy Bus to Heavy Truck: Optional,10,N/A,Yes,Yes.';
+const conversionQuestion='Is the smart yard test required for conversion from heavy truck to heavy bus?';
+for(const c of [
+ {name:'missing header',span:conversionForward,context:conversionForward},
+ {name:'duplicate header',span:conversionForward,context:conversionHeader+' '+conversionHeader+' '+conversionForward},
+ {name:'malformed row',span:'Heavy Truck to Heavy Bus: Optional,10,N/A,Yes.',context:conversionHeader+' Heavy Truck to Heavy Bus: Optional,10,N/A,Yes.'},
+ {name:'reverse direction',span:conversionReverse,context:conversionHeader+' '+conversionReverse},
+ {name:'interrupted table',span:conversionForward,context:conversionHeader+' Unrelated text. '+conversionForward}
+]){
+ test('semantic conversion blocks '+c.name,async()=>{
+  let called=false;
+  const result=await reviewFAQSemanticFixture(conversionQuestion,c.span,c.context,async()=>{called=true;return {verdict:'supported'};});
+  expect(called).toBe(false);expect(result.verdict).not.toBe('supported');
+ });
+}
+test('semantic conversion binds reverse question to reverse row',async()=>{
+ const context=conversionHeader+' '+conversionReverse+' '+conversionForward;
+ const result=await reviewFAQSemanticFixture('Is the smart yard test required for conversion from heavy bus to heavy truck?',conversionReverse,context,async input=>{
+  expect(input.evidence).toBe(conversionHeader+' '+conversionReverse);
+  return {verdict:'supported'};
+ });
+ expect(result.verdict).toBe('supported');
+});
