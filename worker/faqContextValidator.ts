@@ -115,3 +115,31 @@ export function inspectFAQAnswerRequirements(query:string,span:string,context:st
  return {sourceIntegrity:a.sourceIntegrity,documentHint:a.sourceIntegrity&&documentHint,
   conditionHints:a.sourceIntegrity?conditionHints:[]};
 }
+
+// Unified review preparation. Eligibility is not an answer verification.
+export function resolveFAQEvidence(query:string,span:string,context:string){
+ const recovery=recoverFAQEvidence(query,span,context);
+ const original=recovery.original;
+ const result=(evidence:string,eligible:boolean,signals:string[])=>({
+  answerSpan:span,evidence,eligibleForSemanticReview:eligible,original,signals
+ });
+ if(original.decision==='reject')return result(span,false,original.reasons);
+ const scope=inspectFAQInheritance(query,span,context);
+ if(!scope.unique)return result(span,false,['non-unique-evidence']);
+ if(recovery.decision.decision==='candidate')return result(recovery.span,true,recovery.recovered?['recovered-subject']:[]);
+ const a=assessFAQContext(query,span,context);
+ const hints=inspectFAQAnswerRequirements(query,span,context);
+ if(!scope.hints.length||scope.hints.some(h=>h.status!=='nearby'))return result(span,false,original.reasons);
+ const allowed=['unverified-subject-inheritance','nearby-subject-evidence'];
+ if(hints.documentHint&&a.missingAttributes.every(x=>/^documents?$/.test(x)))allowed.push('missing-attribute');
+ if(a.missingConditions.length&&a.missingConditions.every(x=>hints.conditionHints.includes(x)))allowed.push('missing-condition');
+ if(!original.reasons.every(x=>allowed.includes(x)))return result(span,false,original.reasons);
+ const distance=hints.conditionHints.length?scope.preceding.length:Math.max(...scope.hints.map(h=>h.distance||0));
+ const index=context.indexOf(span);
+ const start=context.lastIndexOf(scope.preceding[scope.preceding.length-distance],index);
+ if(start<0||start>=index)return result(span,false,original.reasons);
+ const evidence=context.slice(start,index+span.length);
+ const expanded=assessFAQContext(query,evidence,context);
+ if(!expanded.sourceIntegrity||expanded.competingSubjects.length||expanded.missingSubjects.length||expanded.inheritedSubjects.length)return result(span,false,original.reasons);
+ return result(evidence,true,['recovered-subject',...(hints.documentHint?['document-type-hint']:[]),...hints.conditionHints.map(x=>'condition-hint:'+x)]);
+}
