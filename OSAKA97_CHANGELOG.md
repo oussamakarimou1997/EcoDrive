@@ -461,3 +461,10 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 
 ### 8.8B.65 additional documentation CI verification
 Checkpoint 62fac50837828439d2a58f92c9ab22bba9feca45, run 48777108766 job 149955710332 verified: 355 pass, 21 fail, 376 total; all seven conversion tests pass. No additional failures by count. Overall CI red. No app changes. Next remains 8.8B.66 full local semantic benchmark gate diagnostics. CI of this documentation-only update not checked.
+
+
+## 2026-12-11 — 8.8B.66 full local semantic gate diagnostics
+- Reopened exact frozen JSON, test file and semantic validator. Added 24 tests (12 positive/negative pairs) in tests/faq-search.test.ts, commit 8825754eadc26945b16615a2a5f72d22ad5de991; exact readback verified.
+- Uses existing in-test fixture copy, resolves actual reviewed registry revision/page, calls bound validator with synthetic approval flag and mock reviewer returning uncertain for every invocation. Logs FAQ_SEMANTIC_GATE JSON with case ID, polarity, expected eventual verdict, invocation, payload integrity, length, structured question, actual verdict/reason. No raw query or evidence logged. Checks contiguous exact evidence, answer suffix and 4000-character bound, positive reachability, no supported mock result.
+- This measures local reachability and payload integrity, not semantic completeness or model accuracy; manual review of representation still required. Negative reachability is diagnostic, not automatically failure. Existing fixture duplication remains a drift risk. No application edits or external calls. Baseline 355 pass / 21 fail / 376 total; new total expected 400, pass/fail pending.
+- Exact next task 8.8B.67: verify CI for 8825754eadc26945b16615a2a5f72d22ad5de991, extract all 24 diagnostic records, assess positive reachability and negative gate outcomes and representation gaps, record results before further repairs. Feature-faq only. No production changes.
