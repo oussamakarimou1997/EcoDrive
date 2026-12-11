@@ -215,3 +215,10 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Limitations: approval argument must come from trusted server env in any future integration; not an authorization mechanism against malicious internal callers. Registry revision is a label, not cryptographic hash; pure fixture export can bypass binding if misused. No live integration, model calls or runtime approval changes. No timeout fix yet.
 - Expected 310 pass / 21 fail / 331 total, assuming all new tests pass and old source-binding failure recovered; CI not verified. Intermediate app-only commit may fail old fixture tests before test migration.
 - Exact next task 8.8B.56: verify CI for 4cf744fc0ddf83719bdfe577a44e7161cb60a2b7, record actual results, investigate any failures; then strengthen binding and timeout safety before isolated Gemini benchmark. Documentation CI pending. Feature-faq only.
+
+
+## 2026-12-11 — 8.8B.56 trusted source binding verification
+- Verified exact test commit 4cf744fc0ddf83719bdfe577a44e7161cb60a2b7, run 48742828971 job 149839019622: 310 pass, 21 fail, 331 total. All eight source-binding tests pass (seven new plus recovered unapproved-context regression). Prior 21 failures remain by count; overall CI red.
+- Verified prior documentation checkpoint 75510df67852eadd78fdf10b7214525fa512d5c7, run 48742886561 job 149839211418: identical totals and eight passing binding tests. Latest documentation CI pending.
+- No application edits or external AI calls during verification. Existing limitations remain: server approval provenance, fixture export bypass risk, revision label not cryptographic hash, no reviewer timeout. No live integration.
+- Exact next task 8.8B.57: implement bounded reviewer timeout and fail-closed behavior, with deterministic synthetic tests for delayed/rejected reviewer and late response. Preserve source binding and privacy safeguards. Feature-faq only; no production changes.
