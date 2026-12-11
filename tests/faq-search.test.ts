@@ -1509,8 +1509,7 @@ for(const [id,contrast] of [
  [8,'Whose comments should staff check when opening a ticket?'],
  [10,'How many working days does the application form give for driving school contact?'],
  [11,'How many working days are stated for review of Dubai visa documents?'],
- [12,'What should staff do with the support reply before advising the instructor about scheduling?'],
- [12,'What should staff do with the support reply before informing the customer about scheduling?']
+ [12,'What should staff do with the support reply before advising the instructor about scheduling?']
 ] as const){
  test('semantic distinct query scope Q'+id+' '+contrast,()=>{
   const original=resolverGeneralizationCases.find(c=>c.id===id)!;
@@ -1535,4 +1534,20 @@ test('semantic scope does not infer answer terms from question',()=>{
  const q=buildFAQSemanticQuestion('What should staff do with the support reply before advising the customer about scheduling?');
  expect(q.concepts).not.toContain('read');
  expect(q.concepts).not.toContain('understand');
+});
+
+ // Q12 reviewed module 5 page 2 specifies the recipient and timing, not a
+ // separate informing workflow. The old distinct-verb assertion is recorded
+ // in 8.8B.69/71; equivalence here is representation-only, not entailment.
+test('semantic Q12 communication paraphrase preserves scope',()=>{
+ const original=resolverGeneralizationCases.find(c=>c.id===12)!;
+ const page=getReviewedTrainingSource(5)!.pages.find(p=>p.page===2)!;
+ expect(page.text).toContain(original.positive);
+ expect(buildFAQSemanticQuestion(original.query)).toEqual(buildFAQSemanticQuestion('What should staff do with the support reply before informing the customer about scheduling?'));
+});
+test('semantic Q12 communication timing and recipient remain distinct',()=>{
+ const original=resolverGeneralizationCases.find(c=>c.id===12)!;
+ const base=buildFAQSemanticQuestion(original.query);
+ expect(base).not.toEqual(buildFAQSemanticQuestion('What should staff do with the support reply after informing the customer about scheduling?'));
+ expect(base).not.toEqual(buildFAQSemanticQuestion('What should staff do with the support reply before informing the instructor about scheduling?'));
 });
