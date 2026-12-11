@@ -1048,3 +1048,37 @@ test('evidence recovery does not promote wrong reviewed wallet escalation',()=>{
  expect(source.text).toContain(wrong);
  expect(recoverFAQEvidence(c.query,wrong,source.text).recovered).toBe(false);
 });
+
+const {inspectFAQAnswerRequirements}=await import('../worker/faqContextValidator');
+for(const id of [4,22]){
+ test('answer requirement hints reviewed Q'+id,()=>{
+  const c=freshDiagnosticCases.find(c=>c.id===id)!;
+  const title=c.module===5?'RTA Test Booking Errors.pdf':'Training Module - '+c.module+' v.1.pdf';
+  const source=freshReviewedPages.find(p=>p.title===title&&p.page===c.page)!;
+  const hints=inspectFAQAnswerRequirements(c.query,c.expected,source.text);
+  expect(hints.sourceIntegrity).toBe(true);
+  expect(hints.documentHint).toBe(id===4);
+  expect(hints.conditionHints).toEqual(id===22?['empty wallet']:[]);
+  expect(decideFAQContext(c.query,c.expected,source.text).decision).toBe('needs-context');
+ });
+}
+for(const c of [
+ {name:'document without identity',q:'What original document is required?',span:'Original training schedule.',context:'Original training schedule.'},
+ {name:'altered document',q:'What original document is required?',span:'Original valid passport.',context:'Original valid license.'},
+ {name:'missing temporal link',q:'Should staff reattempt booking while the empty wallet glitch resolves?',span:'Do not reattempt booking.',context:'Wallet is empty. Do not reattempt booking.'},
+ {name:'distant condition',q:'Should staff reattempt booking while the empty wallet glitch resolves?',span:'Do not reattempt booking during this time.',context:'Wallet is empty. General information. Booking overview. Do not reattempt booking during this time.'},
+ {name:'duplicate condition span',q:'Should staff reattempt booking while the empty wallet glitch resolves?',span:'Do not reattempt booking during this time.',context:'Wallet is empty. Do not reattempt booking during this time. Do not reattempt booking during this time.'}
+]){
+ test('answer requirement hint safeguards: '+c.name,()=>{
+  const hints=inspectFAQAnswerRequirements(c.q,c.span,c.context);
+  expect(hints.documentHint).toBe(false);
+  expect(hints.conditionHints).toEqual([]);
+ });
+}
+test('answer requirement hints do not resolve wrong reviewed wallet escalation',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===22)!;
+ const source=freshReviewedPages.find(p=>p.title==='RTA Test Booking Errors.pdf'&&p.page===c.page)!;
+ const wrong='If it persists after 24 hours, email LAIT or DTS support with a recent screenshot including date and time.';
+ expect(source.text).toContain(wrong);
+ expect(inspectFAQAnswerRequirements(c.query,wrong,source.text).conditionHints).toEqual([]);
+});
