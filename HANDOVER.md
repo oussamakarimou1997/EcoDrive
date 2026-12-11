@@ -21,7 +21,7 @@ Authorized branch feature-faq; latest application/test commit 2e1b624aa31b0bd408
 - Next 8.7C.64: verify documentation CI, then prepare a fresh independent holdout from reviewed sources, excluding previous benchmark questions and near duplicates, freeze expected answers/references and unsupported cases before execution; verify runtime version and release safety separately. No production release authorized.
 
 ## Exact next unfinished task
-**8.8B.62 — Diagnose preflight gates and repair semantic representation. See latest checkpoint below.**
+**8.8B.63 — Verify bounded semantic repair CI. See latest checkpoint below.**
 
 ## Safety and continuation
 No production changes, merge to main, database migrations, permissions changes, secret changes or R2 writes. Preview only; existing rate/analytics writes during authorized live tests are expected. Verify HTTPS preview hostname and schema gate; stop on 503, do not bypass. Do not use old deployment guide's remote migration instructions. Never expose secrets or personal records. Do not assume build success proves deployed runtime SHA. Owner prefers incremental changes and concise Darija updates, next/check workflow.
@@ -126,3 +126,10 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Documentation checkpoint 6c350ebe02b93ff1b59bcb6e2b4282d6df96ea57 run 48757633905 job 149889061677 confirms identical totals. Overall CI red. Latest documentation CI pending.
 - Header failure alone does not distinguish reviewer gate rejection from missing header; inspect gate reason and captured payload before changing implementation. No application edits or external AI calls.
 - Exact next task 8.8B.62: diagnose stage and conversion reviewer gate reasons, implement conservative requested-target distinctions and bounded numeric handling with privacy regression coverage; handle verified table header binding separately. No live integration. Feature-faq only.
+
+
+## 2026-12-11 — 8.8B.62 bounded semantic repair
+- Reopened HANDOVER.md and confirmed 8.8B.61 checkpoint is present; previous readback mismatch resolved at content-presence level, not historical byte equality.
+- Reopened exact semantic question and tests. Commit b9bc6bae176f6ec4392014ebb13e4cafed247f4a adds fixed which tab/contact/response concepts and permits a single stage 2/3/4 label only for recognized vehicle quantity questions requesting hours, excluding explicit identifier keywords. Other numbers remain blocked. Comment clarified. Stage preflight failure consistent with prior numeric gate; exact runtime reason not logged. Conversion log from job 149888847427 confirms reviewer invoked but header absent; table repair deferred separately.
+- Commit b07b8d4898a0fdd0e823a441a98916bac2d387ae adds five bounded-stage tests (four blocked, one allowed). Both exact readbacks verified. Expected 348 pass / 22 fail / 370 total if three prior failures recover and five new tests pass; CI pending. Narrow lexical rules do not guarantee semantic completeness or privacy; normalized punctuation and unrecognized identifiers remain risks. No external calls or live integration.
+- Exact next task 8.8B.63: verify CI for b07b8d4898a0fdd0e823a441a98916bac2d387ae, record actual results and any regressions, then repair reviewed conversion header binding. Feature-faq only.
