@@ -7,7 +7,9 @@ export function buildFAQSemanticQuestion(query:string){
  'disability','medical report','medical guidance','person of determination','pod','gear type',
  'training week sequence','assigned team member','comments','support reply','scheduling',
  'driving school','working days','conversion','smart yard test','sanad card','document',
- 'documents','review','follow up','read','understand','required','reattempt','booking'
+ 'documents','review','follow up','read','understand','required','reattempt','booking',
+ 'not','never','per day','per week','moroccan','algerian','stage 2','stage 3','stage 4',
+ 'step 3','step 4','step 5','step 6','step 13','step 14','step 15','step 16','step 17','step 18'
  ] as const;
  const concepts=vocabulary.filter(term=>new RegExp('\\b'+term+'\\b').test(q));
  const vehicle='(?:heavy truck|heavy bus|motorcycle|lmv|hvt|hvb|mot|hme|forklift)';
