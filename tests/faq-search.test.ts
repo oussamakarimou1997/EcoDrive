@@ -1370,3 +1370,38 @@ for(const c of [
   expect(called).toBe(false);expect(result.verdict).toBe('unsupported');
  });
 }
+
+test('semantic reviewer timeout aborts unresolved reviewer',async()=>{
+ const span='Heavy bus requires 10 hours.';
+ let signal:AbortSignal|undefined;
+ const result=await reviewFAQSemanticFixture('How many hours for heavy bus?',span,span,async(_input,s)=>{signal=s;return new Promise(()=>{});},10);
+ expect(result).toEqual({verdict:'uncertain',reason:'review-timeout'});
+ expect(signal?.aborted).toBe(true);
+});
+test('semantic reviewer ignores late supported response',async()=>{
+ const span='Heavy bus requires 10 hours.';
+ let finish:((value:unknown)=>void)|undefined;
+ const result=await reviewFAQSemanticFixture('How many hours for heavy bus?',span,span,()=>new Promise(resolve=>{finish=resolve;}),10);
+ expect(result).toEqual({verdict:'uncertain',reason:'review-timeout'});
+ expect(finish).toBeDefined();
+ finish?.({verdict:'supported'});
+ await Promise.resolve();
+ expect(result.verdict).toBe('uncertain');
+});
+test('semantic reviewer handles late rejection after timeout',async()=>{
+ const span='Heavy bus requires 10 hours.';
+ let rejectLate:((reason:unknown)=>void)|undefined;
+ const result=await reviewFAQSemanticFixture('How many hours for heavy bus?',span,span,()=>new Promise((_resolve,reject)=>{rejectLate=reject;}),10);
+ expect(result.reason).toBe('review-timeout');
+ expect(rejectLate).toBeDefined();
+ rejectLate?.(Error('late failure'));
+ await Promise.resolve();
+ expect(result.verdict).toBe('uncertain');
+});
+test('semantic reviewer immediate response remains supported',async()=>{
+ const span='Heavy bus requires 10 hours.';
+ const result=await reviewFAQSemanticFixture('How many hours for heavy bus?',span,span,async(_input,signal)=>{
+  expect(signal.aborted).toBe(false);return {verdict:'supported'};
+ },1000);
+ expect(result).toEqual({verdict:'supported',reason:'semantic-review'});
+});
