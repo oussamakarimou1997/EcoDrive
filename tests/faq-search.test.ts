@@ -929,3 +929,26 @@ test('context assessment does not call AI or query database',()=>{
  assessFAQContext('How many hours for MOT?','MOT requires 10 hours.','MOT requires 10 hours.');
  expect([calls.length,queries.length]).toEqual(before);
 });
+
+const {decideFAQContext}=await import('../worker/faqContextValidator');
+for(const c of [
+ {name:'altered evidence',q:'How many hours for MOT?',span:'MOT requires 20 hours.',context:'MOT requires 10 hours.',decision:'reject',reason:'non-verbatim-evidence'},
+ {name:'competing vehicle',q:'How many hours for heavy bus?',span:'Heavy truck requires 10 hours.',context:'Heavy bus requires 20 hours. Heavy truck requires 10 hours.',decision:'reject',reason:'competing-subject'},
+ {name:'competing package',q:'Which tests for Golden Opportunity?',span:'GCC package requires documents.',context:'Golden Opportunity requires tests. GCC package requires documents.',decision:'reject',reason:'competing-subject'},
+ {name:'inherited subject',q:'How many hours for heavy bus?',span:'Training requires 10 hours.',context:'Heavy bus. Training requires 10 hours.',decision:'needs-context',reason:'unverified-subject-inheritance'},
+ {name:'missing subject',q:'How many hours for MOT?',span:'Training requires 10 hours.',context:'Training requires 10 hours.',decision:'needs-context',reason:'missing-subject'},
+ {name:'missing gender',q:'How many road hours for female MOT?',span:'MOT male requires 8 road hours.',context:'MOT male requires 8 road hours.',decision:'needs-context',reason:'missing-condition'},
+ {name:'missing attribute',q:'How many road hours for Regular?',span:'Regular cancellation requires 48 hours.',context:'Regular cancellation requires 48 hours.',decision:'needs-context',reason:'missing-attribute'},
+ {name:'missing number',q:'How many hours for MOT?',span:'MOT requires training hours.',context:'MOT requires training hours.',decision:'needs-context',reason:'missing-number'},
+ {name:'missing polarity',q:'Should staff reattempt booking?',span:'Booking is processing.',context:'Booking is processing.',decision:'needs-context',reason:'missing-polarity'},
+ {name:'unknown intent',q:'unrecognized phrase',span:'Training requires 10 hours.',context:'Training requires 10 hours.',decision:'needs-context',reason:'unknown-intent'},
+ {name:'explicit quantity candidate',q:'How many hours for MOT?',span:'MOT requires 10 hours.',context:'MOT requires 10 hours.',decision:'candidate',reason:''},
+ {name:'negative instruction candidate',q:'Should staff reattempt booking?',span:'Do not reattempt booking.',context:'Do not reattempt booking.',decision:'candidate',reason:''}
+]){
+ test('context decision: '+c.name,()=>{
+  const result=decideFAQContext(c.q,c.span,c.context);
+  expect(result.decision).toBe(c.decision);
+  if(c.reason)expect(result.reasons).toContain(c.reason);
+  else expect(result.reasons).toEqual([]);
+ });
+}
