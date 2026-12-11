@@ -1524,3 +1524,15 @@ test('semantic scope representation excludes arbitrary identifiers',()=>{
  expect(tagged).toEqual(base);
  expect(JSON.stringify(tagged).toLowerCase()).not.toContain('zorvex');
 });
+
+test('semantic scope labels preserve explicit outcome and recipient',()=>{
+ expect(buildFAQSemanticQuestion('How many hours after failing the motorcycle yard test?').concepts).toContain('failed outcome');
+ expect(buildFAQSemanticQuestion('How many hours after passing the motorcycle yard test?').concepts).toContain('passed outcome');
+ expect(buildFAQSemanticQuestion('What should staff do before advising the customer about scheduling?').concepts).toContain('customer communication');
+ expect(buildFAQSemanticQuestion('What should staff do before advising the instructor about scheduling?').concepts).toContain('instructor communication');
+});
+test('semantic scope does not infer answer terms from question',()=>{
+ const q=buildFAQSemanticQuestion('What should staff do with the support reply before advising the customer about scheduling?');
+ expect(q.concepts).not.toContain('read');
+ expect(q.concepts).not.toContain('understand');
+});
