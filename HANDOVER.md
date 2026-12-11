@@ -21,7 +21,7 @@ Authorized branch feature-faq; latest application/test commit 2e1b624aa31b0bd408
 - Next 8.7C.64: verify documentation CI, then prepare a fresh independent holdout from reviewed sources, excluding previous benchmark questions and near duplicates, freeze expected answers/references and unsupported cases before execution; verify runtime version and release safety separately. No production release authorized.
 
 ## Exact next unfinished task
-**8.8B.63 — Verify bounded semantic repair CI. See latest checkpoint below.**
+**8.8B.64 — Repair reviewed conversion table header binding. See latest checkpoint below.**
 
 ## Safety and continuation
 No production changes, merge to main, database migrations, permissions changes, secret changes or R2 writes. Preview only; existing rate/analytics writes during authorized live tests are expected. Verify HTTPS preview hostname and schema gate; stop on 503, do not bypass. Do not use old deployment guide's remote migration instructions. Never expose secrets or personal records. Do not assume build success proves deployed runtime SHA. Owner prefers incremental changes and concise Darija updates, next/check workflow.
@@ -133,3 +133,10 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Reopened exact semantic question and tests. Commit b9bc6bae176f6ec4392014ebb13e4cafed247f4a adds fixed which tab/contact/response concepts and permits a single stage 2/3/4 label only for recognized vehicle quantity questions requesting hours, excluding explicit identifier keywords. Other numbers remain blocked. Comment clarified. Stage preflight failure consistent with prior numeric gate; exact runtime reason not logged. Conversion log from job 149888847427 confirms reviewer invoked but header absent; table repair deferred separately.
 - Commit b07b8d4898a0fdd0e823a441a98916bac2d387ae adds five bounded-stage tests (four blocked, one allowed). Both exact readbacks verified. Expected 348 pass / 22 fail / 370 total if three prior failures recover and five new tests pass; CI pending. Narrow lexical rules do not guarantee semantic completeness or privacy; normalized punctuation and unrecognized identifiers remain risks. No external calls or live integration.
 - Exact next task 8.8B.63: verify CI for b07b8d4898a0fdd0e823a441a98916bac2d387ae, record actual results and any regressions, then repair reviewed conversion header binding. Feature-faq only.
+
+
+## 2026-12-11 — 8.8B.63 bounded semantic repair verification
+- Verified exact test commit b07b8d4898a0fdd0e823a441a98916bac2d387ae, run 48767653289 job 149923379460: 348 pass, 22 fail, 370 total. Requested target, contact vs response and known stage reachability recovered; all five new bounded-stage tests pass. Arbitrary numeric identifier remains blocked. Conversion header remains failing; 21 older failures remain by count.
+- Verified documentation checkpoint 899b8ecc7a0930736c6480fc57ab82e9e7109c64, run 48767717665 job 149923598861: identical results. Overall CI red. Latest documentation CI pending.
+- No application edits or external model calls during verification. Narrow numeric rules do not establish comprehensive privacy or semantic accuracy.
+- Exact next task 8.8B.64: repair reviewed conversion table header binding using exact locally verified contiguous evidence and row/column checks; add regression tests for reverse direction, missing/ambiguous header and malformed rows. Preserve source approval, bounded payload and timeout. No live integration or production changes.
