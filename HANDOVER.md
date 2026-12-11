@@ -21,7 +21,7 @@ Authorized branch feature-faq; latest application/test commit 2e1b624aa31b0bd408
 - Next 8.7C.64: verify documentation CI, then prepare a fresh independent holdout from reviewed sources, excluding previous benchmark questions and near duplicates, freeze expected answers/references and unsupported cases before execution; verify runtime version and release safety separately. No production release authorized.
 
 ## Exact next unfinished task
-**8.8B.53 — Implement bounded semantic representation distinctions. See latest checkpoint below.**
+**8.8B.54 — Verify bounded representation fix CI. See latest checkpoint below.**
 
 ## Safety and continuation
 No production changes, merge to main, database migrations, permissions changes, secret changes or R2 writes. Preview only; existing rate/analytics writes during authorized live tests are expected. Verify HTTPS preview hostname and schema gate; stop on 503, do not bypass. Do not use old deployment guide's remote migration instructions. Never expose secrets or personal records. Do not assume build success proves deployed runtime SHA. Owner prefers incremental changes and concise Darija updates, next/check workflow.
@@ -62,3 +62,10 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Exact test commit a1ddaa6340c8faa99a34a3e442e414793fe5759b, completed failed CI run 48741784776, job 149835530241. Logs verified: 298 pass, 26 fail, 324 total. Five new diagnostic failures as predicted: stage numbers, polarity, frequency, license nationality, unapproved caller source binding. Conversion direction passes. Overall CI remains red; 21 previous failures remain by count.
 - No application changes or external AI calls in verification. Documentation-triggered CI not checked.
 - Exact next task 8.8B.53: implement bounded representation distinctions for stage/step, polarity, frequency and license nationality, preserving arbitrary identifier exclusion; update schema/privacy tests as needed and verify CI. Then implement trusted reviewed-source binding separately. Do not integrate live or claim semantic accuracy before independent evaluation.
+
+
+## 2026-12-11 — 8.8B.53 bounded representation fix
+- Reopened worker/faqSemanticQuestion.ts and exact regression/privacy tests. Application commit ef29b55b994bf1c0b092455259696e2c47acdeed adds fixed concepts not, never, per day, per week, moroccan, algerian, stage 2/3/4 and selected step labels 3–6, 13–18. Exact file readback verified.
+- Deliberate conservative decision: preserve existing schema and hasUnrepresentedNumbers flag for ALL numeric queries, even recognized stage/step labels. This distinguishes known labels without yet allowing numeric queries into reviewer. Fixed label numbers are now exported as enumerated concepts, not arbitrary numbers; prior module comment about numbers needs clarification. Not a general negation, nationality or frequency parser; remaining collisions and sensitive concept exposure possible.
+- Expected CI 302 pass / 22 fail / 324 total (four collision fixes; source-binding regression and 21 prior failures remain). Not verified. Existing privacy and numeric abstention tests unchanged. No external calls or live integration.
+- Exact next task 8.8B.54: verify CI for ef29b55b994bf1c0b092455259696e2c47acdeed, record actual results, then implement trusted reviewed-source binding and explicit numeric safety tests. Documentation CI pending. Feature-faq only.
