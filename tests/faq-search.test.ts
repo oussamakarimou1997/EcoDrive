@@ -676,3 +676,162 @@ for(const c of [
   expect(result.status).toBe('empty');
  });
 }
+
+ 
+// Fresh holdout diagnostics: isolate retrieval, local validation and shortcut behavior.
+// These assertions describe desired behavior, not the current failing baseline.
+const freshDiagnosticCases=[
+  {
+    "id": 1,
+    "query": "What does the Eco Drive mission aim to build?",
+    "module": 1,
+    "page": 2,
+    "expected": "Mission: build a community of safe drivers."
+  },
+  {
+    "id": 2,
+    "query": "How many hours per day are scheduled for Regular training?",
+    "module": 1,
+    "page": 6,
+    "expected": "Regular: 6 hours weekly, 3 days Monday–Saturday, 8:25am–5:30pm, 48-hour cancellation, 2 hours/day."
+  },
+  {
+    "id": 3,
+    "query": "How many road hours are assigned to beginner female motorcycle learners?",
+    "module": 1,
+    "page": 7,
+    "expected": "MOT beginner male: 10 yard, 8 road, 2 night hours; female: 13 yard, 7 road."
+  },
+  {
+    "id": 4,
+    "query": "What original document is required for both reduced LMV courses?",
+    "module": 1,
+    "page": 11,
+    "expected": "Both reduced courses require original valid home-country license."
+  },
+  {
+    "id": 5,
+    "query": "Which tests are required in the Golden Opportunity course?",
+    "module": 1,
+    "page": 15,
+    "expected": "Golden Opportunity requires valid original home-country license; theory lectures optional, theory, yard and road tests."
+  },
+  {
+    "id": 7,
+    "query": "How many practical hours are required for heavy bus learners holding a Dubai heavy truck license?",
+    "module": 2,
+    "page": 5,
+    "expected": "Holders of Dubai LMV, light bus or heavy truck license: 10 hours."
+  },
+  {
+    "id": 8,
+    "query": "What safety topics are included in heavy bus training?",
+    "module": 2,
+    "page": 6,
+    "expected": "Training includes passenger safety, difficult driving conditions and emergency response."
+  },
+  {
+    "id": 9,
+    "query": "What training is required after a failed heavy forklift final test?",
+    "module": 2,
+    "page": 10,
+    "expected": "Failed initial assessment or final test requires 4 hours training before retake."
+  },
+  {
+    "id": 10,
+    "query": "What payment information appears on the customer profile main page?",
+    "module": 3,
+    "page": 3,
+    "expected": "Main page displays payment history and due amount, upcoming/completed/canceled/absent classes, exam results and attempts."
+  },
+  {
+    "id": 13,
+    "query": "What should staff do when a ticket is closed because of incorrect details?",
+    "module": 3,
+    "page": 9,
+    "expected": "Incorrect details may lead to closure with reason; resubmit accurate details."
+  },
+  {
+    "id": 14,
+    "query": "Which foreign license books are accepted for file opening?",
+    "module": 4,
+    "page": 3,
+    "expected": "Original valid or expired foreign license; only Moroccan and Algerian license books accepted."
+  },
+  {
+    "id": 15,
+    "query": "What should applicants review after entering the OTP at steps 5–6?",
+    "module": 4,
+    "page": 6,
+    "expected": "Steps 5–6: enter OTP, review personal information and preferred language."
+  },
+  {
+    "id": 16,
+    "query": "What details are selected after choosing Eco Drive at steps 13–14?",
+    "module": 4,
+    "page": 10,
+    "expected": "Steps 13–14: select Eco Drive from driving school options and select branch/package details."
+  },
+  {
+    "id": 17,
+    "query": "Which download links appear in the learning permit journey at steps 17–18?",
+    "module": 4,
+    "page": 12,
+    "expected": "Steps 17–18: learning permit journey shows training information, payment stage, permit and handbook download links."
+  },
+  {
+    "id": 20,
+    "query": "When can pending prerequisites for RTA Yard occur after Golden Chance?",
+    "module": 5,
+    "page": 2,
+    "expected": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile."
+  },
+  {
+    "id": 21,
+    "query": "Who should clear the payment when Pay The Required Fees Error appears but the customer already paid?",
+    "module": 5,
+    "page": 2,
+    "expected": "If already paid, request payment clearance from CSR coordinators."
+  },
+  {
+    "id": 22,
+    "query": "Should staff reattempt booking while the empty wallet booking glitch is resolving?",
+    "module": 5,
+    "page": 3,
+    "expected": "Do not reattempt booking during this time."
+  }
+] as const;
+const freshReviewedPages=Array.from({length:5},(_,i)=>i+1).flatMap(module=>
+ (getReviewedTrainingSource(module)?.pages||[]).map(p=>({tab:'training' as const,title:module===5?'RTA Test Booking Errors.pdf':'Training Module - '+module+' v.1.pdf',page:p.page,text:p.text})));
+for(const c of freshDiagnosticCases){
+ const title=c.module===5?'RTA Test Booking Errors.pdf':'Training Module - '+c.module+' v.1.pdf';
+ const source=freshReviewedPages.find(p=>p.title===title&&p.page===c.page)!;
+ test('fresh diagnostic retrieval Q'+c.id,()=>{
+  expect(source.text).toContain(c.expected);
+  expect(intentEvidence(freshReviewedPages,c.query,'all').some(p=>p.title===title&&p.page===c.page)).toBe(true);
+ });
+ test('fresh diagnostic validation Q'+c.id,()=>{
+  expect(validateContextualAnswer(c.query,c.expected,source.text)).toBe(true);
+ });
+}
+for(const [id,wrong] of [
+ [5,'Golden Visa holders and Cabin Crew eligible for GCC package.'],
+ [14,'File opening: document submission (valid Emirates ID, passport for residents, eye test, existing license if applicable), verification of no active file elsewhere or clearance letter, RTA registration, OTP activation, final approval before training and exams.']
+] as const){
+ test('fresh diagnostic reject unrelated same-page span Q'+id,()=>{
+  const c=freshDiagnosticCases.find(c=>c.id===id)!;
+  const source=freshReviewedPages.find(p=>p.title==='Training Module - '+c.module+' v.1.pdf'&&p.page===c.page)!;
+  expect(source.text).toContain(wrong);
+  expect(validateContextualAnswer(c.query,wrong,source.text)).toBe(false);
+ });
+}
+for(const id of [21,22]){
+ test('fresh diagnostic shortcut must answer requested action Q'+id,async()=>{
+  const c=freshDiagnosticCases.find(c=>c.id===id)!;
+  const result=await search(c.query,'all');
+  if(result.status==='answer'){
+   expect(result.answer.text).toContain(c.expected);
+   expect(result.answer.references).toEqual([{title:'RTA Test Booking Errors.pdf',tab:'training',page:c.page}]);
+  }else expect(result.status).toBe('empty');
+ });
+}
