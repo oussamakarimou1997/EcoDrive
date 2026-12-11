@@ -1116,3 +1116,117 @@ test('unified resolver blocks duplicate explicit candidates',()=>{
 test('unified resolver blocks altered candidates',()=>{
  expect(resolveFAQEvidence('How many hours for heavy bus?','Heavy bus requires 20 hours.','Heavy bus requires 10 hours.').eligibleForSemanticReview).toBe(false);
 });
+
+const resolverGeneralizationCases=[
+  {
+    "id": 1,
+    "module": 1,
+    "page": 4,
+    "query": "What medical guidance determines disability training file arrangements?",
+    "positive": "Disability training file follows medical report recommendations.",
+    "negative": "General eligibility: minimum 17 years, Dubai resident or valid UAE residency visa, valid eye test from RTA-approved optical center, medically fit."
+  },
+  {
+    "id": 2,
+    "module": 1,
+    "page": 6,
+    "query": "How many days per week can Lumpsum training be scheduled?",
+    "positive": "Lumpsum: 10 hours weekly, any 5 days, 8:25am–11pm, 48-hour cancellation, 2 hours/day.",
+    "negative": "Regular: 6 hours weekly, 3 days Monday–Saturday, 8:25am–5:30pm, 48-hour cancellation, 2 hours/day."
+  },
+  {
+    "id": 3,
+    "module": 1,
+    "page": 10,
+    "query": "How many training hours are required after failing the motorcycle yard test?",
+    "positive": "Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing.",
+    "negative": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license."
+  },
+  {
+    "id": 4,
+    "module": 2,
+    "page": 5,
+    "query": "How many stage 4 hours are assigned to beginner heavy bus learners?",
+    "positive": "Heavy Bus beginner 20 hours: 2 stage 1, 13 stage 2 and 3, 1 night, 4 stage 4.",
+    "negative": "Experienced 10 hours: 7 stage 2 and 3, 1 night, 2 stage 4."
+  },
+  {
+    "id": 5,
+    "module": 2,
+    "page": 7,
+    "query": "How many hours of training follow a failed heavy bus yard test?",
+    "positive": "Failed initial assessment or road test requires 4 hours training; failed yard test requires 2 hours training.",
+    "negative": "Heavy Bus journey: registration, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, RTA Road Test, collect UAE license."
+  },
+  {
+    "id": 6,
+    "module": 2,
+    "page": 11,
+    "query": "Is the smart yard test required for conversion from heavy truck to heavy bus?",
+    "positive": "Heavy Truck to Heavy Bus: Optional,10,N/A,N/A,Yes.",
+    "negative": "Heavy Bus to Heavy Truck: Optional,10,N/A,Yes,Yes."
+  },
+  {
+    "id": 7,
+    "module": 3,
+    "page": 4,
+    "query": "Which tab shows gear type and training week sequence?",
+    "positive": "Course tab shows Registration Details including course name, course type, gear type, theory and practical class counts, training week sequence and weekly hours.",
+    "negative": "Customer Profile tab contains Upload Your Documents and editable Profile Details."
+  },
+  {
+    "id": 8,
+    "module": 3,
+    "page": 9,
+    "query": "Whose comments should staff check when following up on a ticket?",
+    "positive": "Monitor and follow up; check assigned team member comments.",
+    "negative": "Incorrect details may lead to closure with reason; resubmit accurate details."
+  },
+  {
+    "id": 9,
+    "module": 4,
+    "page": 3,
+    "query": "What documents are required for a person of determination?",
+    "positive": "POD requires medical report and Sanad Card.",
+    "negative": "Eye test from RTA-approved optical center."
+  },
+  {
+    "id": 10,
+    "module": 4,
+    "page": 11,
+    "query": "How many working days does the confirmation screen give for driving school contact?",
+    "positive": "Confirmation screen says selected driving school will contact applicant within 3 working days.",
+    "negative": "Steps 15–16: review and confirm application information, submit and retain reference number."
+  },
+  {
+    "id": 11,
+    "module": 4,
+    "page": 15,
+    "query": "How many working days are stated for review of other emirate visa documents?",
+    "positive": "Confirmation says information and documents will be reviewed within 2 working days.",
+    "negative": "Other Emirate Visa steps 3–4: review personal information, select relevant Dubai work/live/study declaration, submit request."
+  },
+  {
+    "id": 12,
+    "module": 5,
+    "page": 2,
+    "query": "What should staff do with the support reply before advising the customer about scheduling?",
+    "positive": "Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling.",
+    "negative": "Wait until the wallet is funded before reapplying and avoid clicking the same error more than once."
+  }
+] as const;
+for(const c of resolverGeneralizationCases){
+ const title=c.module===5?'RTA Test Booking Errors.pdf':'Training Module - '+c.module+' v.1.pdf';
+ for(const polarity of ['positive','negative'] as const){
+  test('resolver generalization '+polarity+' Q'+c.id,()=>{
+   const source=freshReviewedPages.find(p=>p.title===title&&p.page===c.page)!;
+   const span=c[polarity];
+   expect(source.text).toContain(span);
+   const result=resolveFAQEvidence(c.query,span,source.text);
+   console.log('FAQ_GENERALIZATION '+JSON.stringify({id:c.id,polarity,eligible:result.eligibleForSemanticReview,signals:result.signals}));
+   expect(result.answerSpan).toBe(span);
+   expect(source.text).toContain(result.evidence);
+   expect(result.eligibleForSemanticReview).toBe(polarity==='positive');
+  });
+ }
+}
