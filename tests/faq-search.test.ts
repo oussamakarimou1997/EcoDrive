@@ -873,3 +873,59 @@ test('local intent does not call AI or query the database',()=>{
  analyzeFAQQuestion('What should staff do before a test?');
  expect([calls.length,queries.length]).toEqual(before);
 });
+
+const {assessFAQContext}=await import('../worker/faqContextValidator');
+test('context signals distinguish verbatim and altered evidence',()=>{
+ const source='MOT Regular, Flexi, Lumpsum.';
+ expect(assessFAQContext('Which packages for MOT?',source,source).sourceIntegrity).toBe(true);
+ expect(assessFAQContext('Which packages for MOT?','MOT packages Regular, Flexi, Lumpsum.',source).sourceIntegrity).toBe(false);
+ expect(assessFAQContext('Which packages for MOT?','',source).sourceIntegrity).toBe(false);
+});
+test('context signals detect explicit competing vehicles',()=>{
+ const span='Heavy truck requires 10 hours.';
+ const a=assessFAQContext('How many hours for heavy bus?',span,'Heavy bus requires 20 hours. '+span);
+ expect(a.competingSubjects).toEqual(['hvt']);
+ expect(a.inheritedSubjects).toEqual(['hvb']);
+ expect(a.explicitSubjects).toEqual([]);
+});
+test('context signals detect competing packages',()=>{
+ const span='GCC package requires documents.';
+ expect(assessFAQContext('Which tests for Golden Opportunity?',span,'Golden Opportunity requires tests. '+span).competingSubjects).toEqual(['gcc package']);
+});
+test('context signals distinguish missing and inherited subjects',()=>{
+ const span='Training requires 10 hours.';
+ expect(assessFAQContext('How many hours for heavy bus?',span,span).missingSubjects).toEqual(['hvb']);
+ expect(assessFAQContext('How many hours for heavy bus?',span,'Heavy bus. '+span).inheritedSubjects).toEqual(['hvb']);
+});
+test('context signals preserve explicit subjects',()=>{
+ const span='Heavy bus requires 10 hours.';
+ expect(assessFAQContext('How many hours for heavy bus?',span,span).explicitSubjects).toEqual(['hvb']);
+});
+test('context signals distinguish gender conditions',()=>{
+ const span='MOT beginner male requires 8 road hours.';
+ const a=assessFAQContext('How many road hours for beginner female MOT?',span,span);
+ expect(a.missingConditions).toEqual(['female']);
+ expect(a.numericEvidence).toBe(true);
+});
+test('context signals distinguish numeric presence from requested attribute',()=>{
+ const span='Regular cancellation requires 48 hours.';
+ const a=assessFAQContext('How many road hours for Regular?',span,span);
+ expect(a.numericEvidence).toBe(true);
+ expect(a.missingAttributes).toEqual(['road']);
+});
+test('context signals detect negative instruction without deciding correctness',()=>{
+ const span='Do not reattempt booking during this time.';
+ const a=assessFAQContext('Should staff reattempt booking?',span,span);
+ expect(a.kind).toBe('confirmation');
+ expect(a.polarityEvidence).toBe(true);
+ expect(a.numericEvidence).toBe(false);
+});
+test('context signals identify missing payment condition',()=>{
+ const span='Request payment clearance.';
+ expect(assessFAQContext('Who should clear payment when already paid?',span,span).missingConditions).toEqual(['already paid']);
+});
+test('context assessment does not call AI or query database',()=>{
+ const before=[calls.length,queries.length];
+ assessFAQContext('How many hours for MOT?','MOT requires 10 hours.','MOT requires 10 hours.');
+ expect([calls.length,queries.length]).toEqual(before);
+});
