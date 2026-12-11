@@ -21,7 +21,7 @@ Authorized branch feature-faq; latest application/test commit 2e1b624aa31b0bd408
 - Next 8.7C.64: verify documentation CI, then prepare a fresh independent holdout from reviewed sources, excluding previous benchmark questions and near duplicates, freeze expected answers/references and unsupported cases before execution; verify runtime version and release safety separately. No production release authorized.
 
 ## Exact next unfinished task
-**8.8B.52 — Verify representation and source-binding regression CI. See latest checkpoint below.**
+**8.8B.53 — Implement bounded semantic representation distinctions. See latest checkpoint below.**
 
 ## Safety and continuation
 No production changes, merge to main, database migrations, permissions changes, secret changes or R2 writes. Preview only; existing rate/analytics writes during authorized live tests are expected. Verify HTTPS preview hostname and schema gate; stop on 503, do not bypass. Do not use old deployment guide's remote migration instructions. Never expose secrets or personal records. Do not assume build success proves deployed runtime SHA. Owner prefers incremental changes and concise Darija updates, next/check workflow.
@@ -56,3 +56,9 @@ Repository source reopened: worker/faqSemanticQuestion.ts, faqQuestionIntent.ts,
 - Five contrastive representation tests: stage 3 vs 4, required vs not required, per day vs per week, Moroccan vs Algerian license books, forward vs reverse vehicle conversion. One source-binding test expects unapproved synthetic caller context (999 hours) to be rejected before reviewer invocation.
 - Expected (not verified): 324 total, 298 pass, 26 fail (21 existing + 5 new diagnostic failures; direction should pass). Tests deliberately expose current defects. Source-binding test specifies future stricter contract; existing injected reviewer tests will need explicit trusted fixture binding rather than bypassing approval. No app changes, no external AI calls.
 - Exact next task 8.8B.52: verify CI for a1ddaa6340c8faa99a34a3e442e414793fe5759b, record actual results and then implement bounded representation fixes and trusted source binding. Documentation CI also pending. Feature-faq only; no production changes.
+
+
+## 2026-12-11 — 8.8B.52 regression verification
+- Exact test commit a1ddaa6340c8faa99a34a3e442e414793fe5759b, completed failed CI run 48741784776, job 149835530241. Logs verified: 298 pass, 26 fail, 324 total. Five new diagnostic failures as predicted: stage numbers, polarity, frequency, license nationality, unapproved caller source binding. Conversion direction passes. Overall CI remains red; 21 previous failures remain by count.
+- No application changes or external AI calls in verification. Documentation-triggered CI not checked.
+- Exact next task 8.8B.53: implement bounded representation distinctions for stage/step, polarity, frequency and license nationality, preserving arbitrary identifier exclusion; update schema/privacy tests as needed and verify CI. Then implement trusted reviewed-source binding separately. Do not integrate live or claim semantic accuracy before independent evaluation.
