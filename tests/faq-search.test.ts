@@ -1479,3 +1479,27 @@ test('semantic conversion binds reverse question to reverse row',async()=>{
  });
  expect(result.verdict).toBe('supported');
 });
+
+for(const c of resolverGeneralizationCases){
+ for(const polarity of ['positive','negative'] as const){
+  test('semantic gate diagnostic Q'+c.id+' '+polarity,async()=>{
+   const source=getReviewedTrainingSource(c.module)!;
+   const page=source.pages.find(p=>p.page===c.page)!;
+   let invoked=false;
+   let payloadValid=false;
+   let evidenceLength=0;
+   let questionRepresentation:unknown=null;
+   const result=await validateFAQSemantics(c.query,c[polarity],{moduleId:c.module,revision:source.revision,page:c.page},async input=>{
+    invoked=true;
+    evidenceLength=input.evidence.length;
+    questionRepresentation=input.question;
+    payloadValid=input.answerSpan===c[polarity]&&page.text.includes(input.evidence)&&input.evidence.endsWith(input.answerSpan)&&evidenceLength<=4000;
+    return {verdict:'uncertain'};
+   },{TRAINING_PUBLIC_APPROVED:'true'});
+   console.log('FAQ_SEMANTIC_GATE '+JSON.stringify({id:c.id,polarity,expected:polarity==='positive'?'supported':'unsupported',invoked,payloadValid,evidenceLength,questionRepresentation,...result}));
+   expect(result.verdict).not.toBe('supported');
+   if(invoked){expect(payloadValid).toBe(true);expect(result.reason).toBe('semantic-review');}
+   if(polarity==='positive')expect(invoked).toBe(true);
+  });
+ }
+}
