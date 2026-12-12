@@ -1782,3 +1782,27 @@ test('resolver conversion binding does not waive unrelated requirements',()=>{
  expect(resolveFAQEvidence('Is the smart yard test and payment required for conversion from heavy truck to heavy bus?',conversionForward,context).eligibleForSemanticReview).toBe(false);
  expect(resolveFAQEvidence('Is the smart yard test required for conversion from heavy truck to heavy bus in 2026?',conversionForward,context).eligibleForSemanticReview).toBe(false);
 });
+
+test('scoped mission accepts labeled mission and rejects same-page vision and values',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===1)!;
+ const page=getReviewedTrainingSource(1)!.pages.find(p=>p.page===2)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ expect(validateContextualAnswer('What is the Eco Drive mission?',c.expected,page)).toBe(true);
+ for(const row of page.split(/(?<=[.!?])\s+/).filter(row=>row!==c.expected))
+  expect(validateContextualAnswer(c.query,row,page)).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
+ expect(validateContextualAnswer(c.query,'Mission: build safe drivers.',page)).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,'Other organization. '+page)).toBe(false);
+});
+test('scoped daily hours binds package and daily unit without weekly substitution',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===2)!;
+ const page=getReviewedTrainingSource(1)!.pages.find(p=>p.page===6)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ expect(validateContextualAnswer('How many hours daily are required for Regular training?',c.expected,page)).toBe(true);
+ for(const row of page.split(/(?<=[.!?])\s+/).filter(row=>row!==c.expected))
+  expect(validateContextualAnswer(c.query,row,page)).toBe(false);
+ for(const row of ['Regular: 6 hours weekly.','Regular: 2 hours/day, 3 hours/day.','Regular: not 2 hours/day.','Regular: 2 hours/day for MOT.','Regular: up to 2 hours/day.'])
+  expect(validateContextualAnswer(c.query,row,row)).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
+ expect(validateContextualAnswer(c.query,'Regular: 9 hours/day.',page)).toBe(false);
+});

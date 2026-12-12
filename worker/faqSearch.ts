@@ -1,3 +1,4 @@
+import {assessScopedContext} from './faqScopedContext';
 import {analyzeFAQQuestion} from './faqQuestionIntent';
 import {verifyFAQPreview} from './faqPreviewGate';
 import { GoogleGenAI, Type } from '@google/genai';
@@ -330,6 +331,8 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
    const action=/^Wait until the wallet is funded before reapplying and avoid clicking the same error more than once\.$/i;
    return rows.some((row,j)=>condition.test(row)&&action.test(rows[j+1]||'')&&(span===rows[j+1]||span===row+' '+rows[j+1]))&&rows.filter(row=>condition.test(row)).length===1;
   }
+  const scoped=assessScopedContext(query,span,context);
+  if(scoped.decision!=='not-applicable')return scoped.decision==='supported';
   // Inspect complete reviewed context, independently of the retrieval keyword budget.
   const tokens=(v:string)=>(conceptText(v).match(/[\p{L}\p{N}]+/gu)||[])
    .filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,''));
