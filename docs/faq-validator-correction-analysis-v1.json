@@ -1,0 +1,648 @@
+{
+  "version": 1,
+  "method": "Developer review of frozen facts and reviewed text, not original PDF verification or independent review.",
+  "rows": [
+    {
+      "id": "M1-A1",
+      "query": "Does the school offer category 7?",
+      "requiredFacts": [
+        "No; Light Mechanical Equipment is not offered."
+      ],
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 3,
+        "span": "RTA categories offered: 1 Motorcycle MOT, 3 LMV, 4 HVT, 6 HVB, 8 HME. Category 5 Light Bus and 7 Light Mechanical Equipment are not offered."
+      },
+      "selectedSpan": {
+        "text": "Category 5 Light Bus and 7 Light Mechanical Equipment are not offered.",
+        "index": 1,
+        "previous": "RTA categories offered: 1 Motorcycle MOT, 3 LMV, 4 HVT, 6 HVB, 8 HME.",
+        "next": "",
+        "rank": 1,
+        "score": 7.819085009768877,
+        "matchedTerms": 2,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:school"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Explicit category-number negation; do not infer absence from offered list.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M1-A2",
+      "query": "Which packages can a heavy mechanical equipment learner choose?",
+      "requiredFacts": [
+        "Regular and Lumpsum."
+      ],
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 5,
+        "span": "LMV packages Regular, Flexi, Lumpsum, VIP. MOT Regular, Flexi, Lumpsum. HVT, HVB and HME Regular and Lumpsum."
+      },
+      "selectedSpan": {
+        "text": "HVT, HVB and HME Regular and Lumpsum.",
+        "index": 2,
+        "previous": "MOT Regular, Flexi, Lumpsum.",
+        "next": "",
+        "rank": null,
+        "score": null,
+        "matchedTerms": null,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-span-anchor"
+        ],
+        "stage": "lexical-exclusion",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Normalize HME alias; bind exact shared package row, not LMV/MOT.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M1-A3",
+      "query": "How many highway training hours are allocated in the mid-experienced LMV plan?",
+      "requiredFacts": [
+        "1 hour."
+      ],
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 12,
+        "span": "Mid experienced 15 hours/30 classes: 9 stages 2–3 including night, 4 stage 4, 1 independent, 1 highway."
+      },
+      "selectedSpan": {
+        "text": "Mid experienced 15 hours/30 classes: 9 stages 2–3 including night, 4 stage 4, 1 independent, 1 highway.",
+        "index": 1,
+        "previous": "Beginner 20 hours/40 classes: 11 stages 1–3 including night, 5 stage 4 yard, 2 independent, 2 highway.",
+        "next": "Experienced 10 hours/20 classes: 6 stages 2–3 including night, 2 stage 4, 1 independent, 1 highway.",
+        "rank": 1,
+        "score": 16.99819876935895,
+        "matchedTerms": 4,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:allocat,lmv,plan"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Require mid-experienced row and highway column; LMV page subject is not explicit, verify source heading before inheritance.",
+      "status": "source-context-verification-needed"
+    },
+    {
+      "id": "M1-A5",
+      "query": "How much extra training follows an unsuccessful motorcycle yard exam?",
+      "requiredFacts": [
+        "2 hours."
+      ],
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 10,
+        "span": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license. Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing."
+      },
+      "selectedSpan": {
+        "text": "Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing.",
+        "index": 1,
+        "previous": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license.",
+        "next": "",
+        "rank": 2,
+        "score": 10.961167731814532,
+        "matchedTerms": 3,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:extra,follow,unsuccessful"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Bind motorcycle journey to adjacent failed-yard clause; distinguish 4-hour road/assessment clause.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M1-A6",
+      "query": "What riding skills are covered in motorcycle lessons?",
+      "requiredFacts": [
+        "Balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette."
+      ],
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 8,
+        "span": "Motorcycle training covers balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette. Minimum age 17. Without valid foreign motorcycle license minimum 20 hours; with valid foreign motorcycle license minimum 10 hours, subject to course eligibility on page 7."
+      },
+      "selectedSpan": {
+        "text": "Motorcycle training covers balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette.",
+        "index": 0,
+        "previous": "",
+        "next": "Minimum age 17.",
+        "rank": 1,
+        "score": 12.518938443666908,
+        "matchedTerms": 3,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:skill"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Require motorcycle subject and skills list, not age or duration.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M2-A3",
+      "query": "What must be passed before the forklift RTA yard test?",
+      "requiredFacts": [
+        "Internal Yard Assessment."
+      ],
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 8,
+        "span": "Heavy Forklift: complete 5 hours theory including 5 lectures before RTA theory test. Pass theory before training up to Internal Yard Assessment. Pass Internal Yard Assessment before RTA yard test."
+      },
+      "selectedSpan": {
+        "text": "Pass Internal Yard Assessment before RTA yard test.",
+        "index": 2,
+        "previous": "Pass theory before training up to Internal Yard Assessment.",
+        "next": "",
+        "rank": 3,
+        "score": 11.925045016233339,
+        "matchedTerms": 5,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:pass"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Normalize passed/pass; bind forklift heading and explicit prerequisite order.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M2-A4",
+      "query": "How much additional training follows an unsuccessful articulated assessment?",
+      "requiredFacts": [
+        "2 hours."
+      ],
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 4,
+        "span": "Heavy Truck journey: registration and RTA file opening, 9 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, mandatory 4 hours articulated training, Articulated Assessment Test, RTA Road Test, collect UAE license. Failed initial assessment or road test requires 4 hours training; failed articulated assessment requires 2 hours training."
+      },
+      "selectedSpan": {
+        "text": "Failed initial assessment or road test requires 4 hours training; failed articulated assessment requires 2 hours training.",
+        "index": 1,
+        "previous": "Heavy Truck journey: registration and RTA file opening, 9 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, mandatory 4 hours articulated training, Articulated Assessment Test, RTA Road Test, collect UAE license.",
+        "next": "",
+        "rank": 2,
+        "score": 9.202482290459844,
+        "matchedTerms": 3,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:additional,follow,unsuccessful"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Normalize unsuccessful/failed; select articulated clause, not 4-hour initial/road clause.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M2-A5",
+      "query": "What passenger capacity defines a heavy bus in the material?",
+      "requiredFacts": [
+        "More than 26 excluding driver."
+      ],
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 6,
+        "span": "Heavy Bus category 6; learners above 21 years. Heavy bus holds more than 26 passengers excluding driver. Training includes passenger safety, difficult driving conditions and emergency response."
+      },
+      "selectedSpan": {
+        "text": "Heavy bus holds more than 26 passengers excluding driver.",
+        "index": 1,
+        "previous": "Heavy Bus category 6; learners above 21 years.",
+        "next": "Training includes passenger safety, difficult driving conditions and emergency response.",
+        "rank": 1,
+        "score": 7.008154793552548,
+        "matchedTerms": 2,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:capacity,define,material"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Bind passenger count and exclusion of driver; no generic capacity synonym bypass.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M3-A1",
+      "query": "Which tab contains the traffic file number?",
+      "requiredFacts": [
+        "CDD Info."
+      ],
+      "source": {
+        "revision": "training-module-3-v1-text-subset",
+        "page": 5,
+        "span": "CDD Info tab displays Student CDD Information including traffic file number, license application ID, application status and document expiry fields. Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time. Topics shown include Attitude and Responsibilities, Traffic Rules and Regulations, Characteristics of Road Users, Driver's Condition and Driving Environment."
+      },
+      "selectedSpan": {
+        "text": "CDD Info tab displays Student CDD Information including traffic file number, license application ID, application status and document expiry fields.",
+        "index": 0,
+        "previous": "",
+        "next": "Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time.",
+        "rank": 1,
+        "score": 15.329868659883239,
+        "matchedTerms": 4,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:contain"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Bind traffic file field to named CDD Info tab.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M3-A3",
+      "query": "Which table column records when a CTS request was made?",
+      "requiredFacts": [
+        "Request Time."
+      ],
+      "source": {
+        "revision": "training-module-3-v1-text-subset",
+        "page": 8,
+        "span": "Integrator DI menu contains CTS Schedule Class, CTS Lecture Attendance Info, Customer CDD and Exam Result. CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message. Success appears in response code and message for successful entries."
+      },
+      "selectedSpan": {
+        "text": "CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message.",
+        "index": 1,
+        "previous": "Integrator DI menu contains CTS Schedule Class, CTS Lecture Attendance Info, Customer CDD and Exam Result.",
+        "next": "Success appears in response code and message for successful entries.",
+        "rank": 1,
+        "score": 15.638170019537755,
+        "matchedTerms": 4,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:record,wa,made"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Bind CTS request time column; do not substitute response fields.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M3-A4",
+      "query": "Can I locate a customer record using their mobile number?",
+      "requiredFacts": [
+        "Yes."
+      ],
+      "source": {
+        "revision": "training-module-3-v1-text-subset",
+        "page": 3,
+        "span": "Search customer profile using LP number, ECO ID or mobile number. Main page displays payment history and due amount, upcoming/completed/canceled/absent classes, exam results and attempts."
+      },
+      "selectedSpan": {
+        "text": "Search customer profile using LP number, ECO ID or mobile number.",
+        "index": 0,
+        "previous": "",
+        "next": "Main page displays payment history and due amount, upcoming/completed/canceled/absent classes, exam results and attempts.",
+        "rank": 1,
+        "score": 13.861930309722837,
+        "matchedTerms": 4,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:locate,record"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Bind mobile lookup to customer profile, not payment record.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M3-A6",
+      "query": "Which tool tracks CTS lecture attendance?",
+      "requiredFacts": [
+        "Integrator DI."
+      ],
+      "source": {
+        "revision": "training-module-3-v1-text-subset",
+        "page": 7,
+        "span": "Integrator DI facilitates CTS schedule status and tracks CTS lecture attendance."
+      },
+      "selectedSpan": {
+        "text": "Integrator DI facilitates CTS schedule status and tracks CTS lecture attendance.",
+        "index": 0,
+        "previous": "",
+        "next": "",
+        "rank": 1,
+        "score": 11.486771769887678,
+        "matchedTerms": 4,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:tool"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Bind CTS attendance action to named Integrator DI tool.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M4-A1",
+      "query": "Which step is skipped by a student without a home-country licence?",
+      "requiredFacts": [
+        "Step 9; proceed to step 10."
+      ],
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 8,
+        "span": "Students without home-country license skip step 9 and proceed to step 10. Step 9 records existing licence details; step 10 selects licence and course option."
+      },
+      "selectedSpan": {
+        "text": "Students without home-country license skip step 9 and proceed to step 10.",
+        "index": 0,
+        "previous": "",
+        "next": "Step 9 records existing licence details; step 10 selects licence and course option.",
+        "rank": 1,
+        "score": 21.598407954259628,
+        "matchedTerms": 6,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:skipp,by"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Normalize skipped/skip; preserve without-license condition and both step numbers.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M4-A2",
+      "query": "What evidence of studying in Dubai is listed?",
+      "requiredFacts": [
+        "Official school or college enrollment letter."
+      ],
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 13,
+        "span": "Valid Emirates ID, passport copy for GCC and UAE nationals, valid RTA-approved eye test. Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment. Living in Dubai: Ejari tenancy contract or title deed. Studying in Dubai: official school or college enrollment letter."
+      },
+      "selectedSpan": {
+        "text": "Studying in Dubai: official school or college enrollment letter.",
+        "index": 3,
+        "previous": "Living in Dubai: Ejari tenancy contract or title deed.",
+        "next": "",
+        "rank": 1,
+        "score": 5.386294361119891,
+        "matchedTerms": 2,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:evidence,list"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Bind studying condition to enrollment letter, exclude work/living evidence.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M4-A3",
+      "query": "When may the gear category be changed after Golden Chance?",
+      "requiredFacts": [
+        "Only after reactivation."
+      ],
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 21,
+        "span": "After receiving OLJ number wait for RTA Admin & Support approval. Gear category change only after reactivation."
+      },
+      "selectedSpan": {
+        "text": "Gear category change only after reactivation.",
+        "index": 1,
+        "previous": "After receiving OLJ number wait for RTA Admin & Support approval.",
+        "next": "",
+        "rank": 1,
+        "score": 12.827239803321426,
+        "matchedTerms": 3,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:may,chang,golden,chance"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Golden Chance not explicit in page text; require verified source context before widening positive timing shortcut.",
+      "status": "source-context-verification-needed"
+    },
+    {
+      "id": "M4-A5",
+      "query": "Which sides of an existing licence must be uploaded at steps 11–12?",
+      "requiredFacts": [
+        "Clear front and back copies."
+      ],
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 9,
+        "span": "Steps 11–12: upload clear front and back copies of existing driving licence, then review driving school options."
+      },
+      "selectedSpan": {
+        "text": "Steps 11–12: upload clear front and back copies of existing driving licence, then review driving school options.",
+        "index": 0,
+        "previous": "",
+        "next": "",
+        "rank": 1,
+        "score": 23.148953669652116,
+        "matchedTerms": 6,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:side,at"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Bind both sides and steps 11–12; preserve existing licence condition.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M4-A6",
+      "query": "What review timeframe is stated for the other-emirate visa request?",
+      "requiredFacts": [
+        "Within 2 working days."
+      ],
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 15,
+        "span": "Other Emirate Visa steps 3–4: review personal information, select relevant Dubai work/live/study declaration, submit request. Confirmation says information and documents will be reviewed within 2 working days."
+      },
+      "selectedSpan": {
+        "text": "Confirmation says information and documents will be reviewed within 2 working days.",
+        "index": 1,
+        "previous": "Other Emirate Visa steps 3–4: review personal information, select relevant Dubai work/live/study declaration, submit request.",
+        "next": "",
+        "rank": 2,
+        "score": 10.3002445579069,
+        "matchedTerms": 5,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:timeframe,stat"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Bind adjacent confirmation to other-emirate visa request, not selected-school contact.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M5-A4",
+      "query": "How long should a student be told a completed but unupdated road-test training CTS issue will take?",
+      "requiredFacts": [
+        "48 hours."
+      ],
+      "source": {
+        "revision": "rta-test-booking-errors-v1",
+        "page": 1,
+        "span": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated. For Theory Test, check required online/offline training. If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes. For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours. A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue."
+      },
+      "selectedSpan": {
+        "text": "For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours.",
+        "index": 4,
+        "previous": "If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+        "next": "A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue.",
+        "rank": 1,
+        "score": 50.878797421198534,
+        "matchedTerms": 12,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:told"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Normalize told/inform; bind completed but not updated road-test CTS, not theory 30-minute path.",
+      "status": "candidate-for-targeted-rule-review"
+    },
+    {
+      "id": "M5-A5",
+      "query": "What should be attached when emailing support about RTA Yard pending prerequisites?",
+      "requiredFacts": [
+        "Error attachment."
+      ],
+      "source": {
+        "revision": "rta-test-booking-errors-v1",
+        "page": 2,
+        "span": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile. Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling. E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once. Pay The Required Fees Error means test payment is not reflected in RTA. If already paid, request payment clearance from CSR coordinators."
+      },
+      "selectedSpan": {
+        "text": "Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling.",
+        "index": 1,
+        "previous": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile.",
+        "next": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet.",
+        "rank": 2,
+        "score": 13.647506787691249,
+        "matchedTerms": 6,
+        "valid": false,
+        "scoped": {
+          "decision": "not-applicable",
+          "reason": "outside-scope"
+        },
+        "predicates": [
+          "missing-context-anchor:attach"
+        ],
+        "stage": "validator-rejection",
+        "reason": "generic-or-special-validator-predicate-unresolved"
+      },
+      "plan": "Bind error attachment to adjacent RTA Yard prerequisite, not wallet or fee errors.",
+      "status": "candidate-for-targeted-rule-review"
+    }
+  ],
+  "groups": {
+    "lexicalAlias": "M1-A2",
+    "sourceContextUnresolved": [
+      "M1-A3",
+      "M4-A3"
+    ],
+    "conditionAndAttributeBinding": "All other cases require explicit subject/attribute/condition binding; normalization alone is insufficient."
+  },
+  "implementationGates": [
+    "No global removal of unknown anchors or unconditional synonym equivalence.",
+    "Normalize bounded aliases and inflections consistently in retrieval and validation; preserve negation, numbers, conditions and unknown subjects.",
+    "Require explicit attribute and subject binding, adjacent context only when unambiguous; reject competing rows.",
+    "Keep model-dependent selection fail closed without key; candidate acceptance is not handler answer recovery.",
+    "Add negative and paraphrase controls before accepting changes; verify 37/28/447 suites and full frozen challenge separately."
+  ]
+}
