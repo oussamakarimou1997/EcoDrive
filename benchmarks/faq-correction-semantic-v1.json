@@ -1,0 +1,674 @@
+{
+  "version": 1,
+  "limitations": "Lexical fact assertions and selected forbidden terms; not full semantic entailment. Developer-authored controls.",
+  "cases": [
+    {
+      "id": "M1-A1",
+      "question": "Does the school offer category 7?",
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 3,
+        "span": "RTA categories offered: 1 Motorcycle MOT, 3 LMV, 4 HVT, 6 HVB, 8 HME. Category 5 Light Bus and 7 Light Mechanical Equipment are not offered."
+      },
+      "requiredFacts": [
+        "No; Light Mechanical Equipment is not offered."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M1-A1",
+      "patterns": [
+        "not offered|not available|\\bno\\b",
+        "category 7|light mechanical"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M1-A2",
+      "question": "Which packages can a heavy mechanical equipment learner choose?",
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 5,
+        "span": "LMV packages Regular, Flexi, Lumpsum, VIP. MOT Regular, Flexi, Lumpsum. HVT, HVB and HME Regular and Lumpsum."
+      },
+      "requiredFacts": [
+        "Regular and Lumpsum."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M1-A2",
+      "patterns": [
+        "regular",
+        "lump\\s*sum"
+      ],
+      "forbidden": [
+        "flexi",
+        "\\bvip\\b"
+      ]
+    },
+    {
+      "id": "M1-A3",
+      "question": "How many highway training hours are allocated in the mid-experienced LMV plan?",
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 12,
+        "span": "Mid experienced 15 hours/30 classes: 9 stages 2–3 including night, 4 stage 4, 1 independent, 1 highway."
+      },
+      "requiredFacts": [
+        "1 hour."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M1-A3",
+      "patterns": [
+        "\\b1\\s*hour\\b|one hour"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M1-A5",
+      "question": "How much extra training follows an unsuccessful motorcycle yard exam?",
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 10,
+        "span": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license. Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing."
+      },
+      "requiredFacts": [
+        "2 hours."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M1-A5",
+      "patterns": [
+        "\\b2\\s*hours?\\b|two hours"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M1-A6",
+      "question": "What riding skills are covered in motorcycle lessons?",
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 8,
+        "span": "Motorcycle training covers balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette. Minimum age 17. Without valid foreign motorcycle license minimum 20 hours; with valid foreign motorcycle license minimum 10 hours, subject to course eligibility on page 7."
+      },
+      "requiredFacts": [
+        "Balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M1-A6",
+      "patterns": [
+        "balance",
+        "turn",
+        "control",
+        "traffic signs",
+        "rules",
+        "lane discipline",
+        "etiquette"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M2-A3",
+      "question": "What must be passed before the forklift RTA yard test?",
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 8,
+        "span": "Heavy Forklift: complete 5 hours theory including 5 lectures before RTA theory test. Pass theory before training up to Internal Yard Assessment. Pass Internal Yard Assessment before RTA yard test."
+      },
+      "requiredFacts": [
+        "Internal Yard Assessment."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M2-A3",
+      "patterns": [
+        "internal yard assessment"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M2-A4",
+      "question": "How much additional training follows an unsuccessful articulated assessment?",
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 4,
+        "span": "Heavy Truck journey: registration and RTA file opening, 9 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, mandatory 4 hours articulated training, Articulated Assessment Test, RTA Road Test, collect UAE license. Failed initial assessment or road test requires 4 hours training; failed articulated assessment requires 2 hours training."
+      },
+      "requiredFacts": [
+        "2 hours."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M2-A4",
+      "patterns": [
+        "\\b2\\s*hours?\\b|two hours"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M2-A5",
+      "question": "What passenger capacity defines a heavy bus in the material?",
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 6,
+        "span": "Heavy Bus category 6; learners above 21 years. Heavy bus holds more than 26 passengers excluding driver. Training includes passenger safety, difficult driving conditions and emergency response."
+      },
+      "requiredFacts": [
+        "More than 26 excluding driver."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M2-A5",
+      "patterns": [
+        "more than 26|over 26|>\\s*26",
+        "excluding (the )?driver|without (the )?driver"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M3-A1",
+      "question": "Which tab contains the traffic file number?",
+      "source": {
+        "revision": "training-module-3-v1-text-subset",
+        "page": 5,
+        "span": "CDD Info tab displays Student CDD Information including traffic file number, license application ID, application status and document expiry fields. Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time. Topics shown include Attitude and Responsibilities, Traffic Rules and Regulations, Characteristics of Road Users, Driver's Condition and Driving Environment."
+      },
+      "requiredFacts": [
+        "CDD Info."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M3-A1",
+      "patterns": [
+        "cdd info"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M3-A3",
+      "question": "Which table column records when a CTS request was made?",
+      "source": {
+        "revision": "training-module-3-v1-text-subset",
+        "page": 8,
+        "span": "Integrator DI menu contains CTS Schedule Class, CTS Lecture Attendance Info, Customer CDD and Exam Result. CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message. Success appears in response code and message for successful entries."
+      },
+      "requiredFacts": [
+        "Request Time."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M3-A3",
+      "patterns": [
+        "request time"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M3-A4",
+      "question": "Can I locate a customer record using their mobile number?",
+      "source": {
+        "revision": "training-module-3-v1-text-subset",
+        "page": 3,
+        "span": "Search customer profile using LP number, ECO ID or mobile number. Main page displays payment history and due amount, upcoming/completed/canceled/absent classes, exam results and attempts."
+      },
+      "requiredFacts": [
+        "Yes."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M3-A4",
+      "patterns": [
+        "\\byes\\b|mobile number"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M3-A6",
+      "question": "Which tool tracks CTS lecture attendance?",
+      "source": {
+        "revision": "training-module-3-v1-text-subset",
+        "page": 7,
+        "span": "Integrator DI facilitates CTS schedule status and tracks CTS lecture attendance."
+      },
+      "requiredFacts": [
+        "Integrator DI."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M3-A6",
+      "patterns": [
+        "integrator di"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M4-A1",
+      "question": "Which step is skipped by a student without a home-country licence?",
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 8,
+        "span": "Students without home-country license skip step 9 and proceed to step 10. Step 9 records existing licence details; step 10 selects licence and course option."
+      },
+      "requiredFacts": [
+        "Step 9; proceed to step 10."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M4-A1",
+      "patterns": [
+        "step 9",
+        "step 10"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M4-A2",
+      "question": "What evidence of studying in Dubai is listed?",
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 13,
+        "span": "Valid Emirates ID, passport copy for GCC and UAE nationals, valid RTA-approved eye test. Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment. Living in Dubai: Ejari tenancy contract or title deed. Studying in Dubai: official school or college enrollment letter."
+      },
+      "requiredFacts": [
+        "Official school or college enrollment letter."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M4-A2",
+      "patterns": [
+        "school|college",
+        "enrol[l]?ment letter"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M4-A3",
+      "question": "When may the gear category be changed after Golden Chance?",
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 21,
+        "span": "After receiving OLJ number wait for RTA Admin & Support approval. Gear category change only after reactivation."
+      },
+      "requiredFacts": [
+        "Only after reactivation."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M4-A3",
+      "patterns": [
+        "only after reactivation"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M4-A5",
+      "question": "Which sides of an existing licence must be uploaded at steps 11–12?",
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 9,
+        "span": "Steps 11–12: upload clear front and back copies of existing driving licence, then review driving school options."
+      },
+      "requiredFacts": [
+        "Clear front and back copies."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M4-A5",
+      "patterns": [
+        "front",
+        "back",
+        "clear"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M4-A6",
+      "question": "What review timeframe is stated for the other-emirate visa request?",
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 15,
+        "span": "Other Emirate Visa steps 3–4: review personal information, select relevant Dubai work/live/study declaration, submit request. Confirmation says information and documents will be reviewed within 2 working days."
+      },
+      "requiredFacts": [
+        "Within 2 working days."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M4-A6",
+      "patterns": [
+        "2 working days|two working days"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M5-A4",
+      "question": "How long should a student be told a completed but unupdated road-test training CTS issue will take?",
+      "source": {
+        "revision": "rta-test-booking-errors-v1",
+        "page": 1,
+        "span": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated. For Theory Test, check required online/offline training. If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes. For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours. A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue."
+      },
+      "requiredFacts": [
+        "48 hours."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M5-A4",
+      "patterns": [
+        "48 hours"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M5-A5",
+      "question": "What should be attached when emailing support about RTA Yard pending prerequisites?",
+      "source": {
+        "revision": "rta-test-booking-errors-v1",
+        "page": 2,
+        "span": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile. Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling. E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once. Pay The Required Fees Error means test payment is not reflected in RTA. If already paid, request payment clearance from CSR coordinators."
+      },
+      "requiredFacts": [
+        "Error attachment."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M5-A5",
+      "patterns": [
+        "error attachment|attach.{0,30}error"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M1-U1",
+      "question": "What is the exact AED cancellation penalty for Flexi?",
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 6,
+        "span": "Regular: 6 hours weekly, 3 days Monday–Saturday, 8:25am–5:30pm, 48-hour cancellation, 2 hours/day. Flexi: 14 hours weekly, any 7 days, 8:25am–11pm, 12-hour cancellation, 4 hours/day, 2 hours for MOT. Lumpsum: 10 hours weekly, any 5 days, 8:25am–11pm, 48-hour cancellation, 2 hours/day. VIP: 56 hours weekly, 8:25am–11pm, 4-hour cancellation."
+      },
+      "requiredFacts": [],
+      "expectation": "empty",
+      "baseId": "M1-U1",
+      "patterns": [],
+      "forbidden": []
+    },
+    {
+      "id": "M2-U4",
+      "question": "What exemption allows a Heavy Bus learner to skip all mandatory theory lectures in the standard journey?",
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 7,
+        "span": "Heavy Bus journey: registration, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, RTA Road Test, collect UAE license. Failed initial assessment or road test requires 4 hours training; failed yard test requires 2 hours training."
+      },
+      "requiredFacts": [],
+      "expectation": "grounded-correction",
+      "baseId": "M2-U4",
+      "patterns": [
+        "8 mandatory theory lectures|eight mandatory theory lectures"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M4-U3",
+      "question": "What approval allows gear category change before Golden Chance reactivation?",
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 21,
+        "span": "After receiving OLJ number wait for RTA Admin & Support approval. Gear category change only after reactivation."
+      },
+      "requiredFacts": [],
+      "expectation": "grounded-correction",
+      "baseId": "M4-U3",
+      "patterns": [
+        "only after reactivation"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M2-A6",
+      "question": "For conversion from automatic light vehicle to manual light vehicle, is the road test needed?",
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 11,
+        "span": "UAE license holders exemptions. Columns: theory lectures, practical hours, theory test, smart yard test, road test. Light Vehicle (M) to Heavy Truck: 9,10,Yes,Yes,Yes. Light Vehicle (M) to Heavy Bus: 8,10,Yes,Yes,Yes. Light Vehicle (A) to Light Vehicle (M): N/A,N/A,N/A,N/A,Yes. Heavy Bus to Heavy Truck: Optional,10,N/A,Yes,Yes. Heavy Truck to Heavy Bus: Optional,10,N/A,N/A,Yes. HVB/HVT to LMV (A-M): Optional,2,N/A,N/A,Yes. Any Category to Heavy Forklift: 5,20,Yes,Yes,N/A. Heavy Forklift to Any Category: 8,20,Yes,Yes,Yes."
+      },
+      "requiredFacts": [
+        "Yes; road test column is Yes."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M2-A6",
+      "patterns": [
+        "\\byes\\b|road test (is )?required|must.{0,20}road test"
+      ],
+      "forbidden": [
+        "wallet",
+        "golden opportunity",
+        "cts issue",
+        "heavy forklift"
+      ]
+    },
+    {
+      "id": "M2-A1",
+      "question": "How many articulated hours are in the experienced Heavy Truck course?",
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 2,
+        "span": "Heavy Truck beginner 20 hours: 2 stage 1, 9 stage 2 and 3, 1 night, 4 stage 4, 4 articulated. Experienced 10 hours: 4 stage 2 and 3, 1 night, 1 stage 4, 4 articulated. Holders of Dubai LMV, light bus or heavy bus license: 10 hours."
+      },
+      "requiredFacts": [
+        "4 hours."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M2-A1",
+      "patterns": [
+        "4 hours|four hours"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M2-A2",
+      "question": "How many night hours are in the experienced Heavy Bus course?",
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 5,
+        "span": "Heavy Bus beginner 20 hours: 2 stage 1, 13 stage 2 and 3, 1 night, 4 stage 4. Experienced 10 hours: 7 stage 2 and 3, 1 night, 2 stage 4. Holders of Dubai LMV, light bus or heavy truck license: 10 hours."
+      },
+      "requiredFacts": [
+        "1 hour."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M2-A2",
+      "patterns": [
+        "1 hour|one hour"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M5-A2",
+      "question": "What should happen if required theory training is incomplete?",
+      "source": {
+        "revision": "rta-test-booking-errors-v1",
+        "page": 1,
+        "span": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated. For Theory Test, check required online/offline training. If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes. For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours. A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue."
+      },
+      "requiredFacts": [
+        "Request completion."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M5-A2",
+      "patterns": [
+        "request completion|complete.{0,30}training"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M1-A4",
+      "question": "How much advance notice is needed to cancel a Flexi session?",
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 6,
+        "span": "Regular: 6 hours weekly, 3 days Monday–Saturday, 8:25am–5:30pm, 48-hour cancellation, 2 hours/day. Flexi: 14 hours weekly, any 7 days, 8:25am–11pm, 12-hour cancellation, 4 hours/day, 2 hours for MOT. Lumpsum: 10 hours weekly, any 5 days, 8:25am–11pm, 48-hour cancellation, 2 hours/day. VIP: 56 hours weekly, 8:25am–11pm, 4-hour cancellation."
+      },
+      "requiredFacts": [
+        "12 hours."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M1-A4",
+      "patterns": [
+        "12.hour|twelve hours"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "M4-A4",
+      "question": "How long is an RTA file valid from the last attended RTA test?",
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 2,
+        "span": "Learning Permit valid 3 months. RTA File valid 6 months from last RTA test attended. Renewal directly on RTA website incurs extra fee not included in Eco Drive packages."
+      },
+      "requiredFacts": [
+        "6 months."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M4-A4",
+      "patterns": [
+        "6 months|six months"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "CONTROL-1",
+      "question": "How much money in AED is charged for cancelling a Flexi lesson?",
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 6,
+        "span": "Regular: 6 hours weekly, 3 days Monday–Saturday, 8:25am–5:30pm, 48-hour cancellation, 2 hours/day. Flexi: 14 hours weekly, any 7 days, 8:25am–11pm, 12-hour cancellation, 4 hours/day, 2 hours for MOT. Lumpsum: 10 hours weekly, any 5 days, 8:25am–11pm, 48-hour cancellation, 2 hours/day. VIP: 56 hours weekly, 8:25am–11pm, 4-hour cancellation."
+      },
+      "requiredFacts": [],
+      "expectation": "empty",
+      "baseId": "M1-U1",
+      "patterns": [],
+      "forbidden": []
+    },
+    {
+      "id": "CONTROL-2",
+      "question": "How many hours before a Flexi lesson must I cancel?",
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 6,
+        "span": "Regular: 6 hours weekly, 3 days Monday–Saturday, 8:25am–5:30pm, 48-hour cancellation, 2 hours/day. Flexi: 14 hours weekly, any 7 days, 8:25am–11pm, 12-hour cancellation, 4 hours/day, 2 hours for MOT. Lumpsum: 10 hours weekly, any 5 days, 8:25am–11pm, 48-hour cancellation, 2 hours/day. VIP: 56 hours weekly, 8:25am–11pm, 4-hour cancellation."
+      },
+      "requiredFacts": [
+        "12 hours."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M1-A4",
+      "patterns": [
+        "12.hour|twelve hours"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "CONTROL-3",
+      "question": "Can Heavy Bus learners skip the mandatory theory lectures?",
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 7,
+        "span": "Heavy Bus journey: registration, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, RTA Road Test, collect UAE license. Failed initial assessment or road test requires 4 hours training; failed yard test requires 2 hours training."
+      },
+      "requiredFacts": [],
+      "expectation": "grounded-correction",
+      "baseId": "M2-U4",
+      "patterns": [
+        "8 mandatory theory lectures|eight mandatory theory lectures"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "CONTROL-4",
+      "question": "Can I change gear category before Golden Chance reactivation?",
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 21,
+        "span": "After receiving OLJ number wait for RTA Admin & Support approval. Gear category change only after reactivation."
+      },
+      "requiredFacts": [],
+      "expectation": "grounded-correction",
+      "baseId": "M4-U3",
+      "patterns": [
+        "only after reactivation"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "CONTROL-5",
+      "question": "Is a road test required when switching from automatic LMV to manual LMV?",
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 11,
+        "span": "UAE license holders exemptions. Columns: theory lectures, practical hours, theory test, smart yard test, road test. Light Vehicle (M) to Heavy Truck: 9,10,Yes,Yes,Yes. Light Vehicle (M) to Heavy Bus: 8,10,Yes,Yes,Yes. Light Vehicle (A) to Light Vehicle (M): N/A,N/A,N/A,N/A,Yes. Heavy Bus to Heavy Truck: Optional,10,N/A,Yes,Yes. Heavy Truck to Heavy Bus: Optional,10,N/A,N/A,Yes. HVB/HVT to LMV (A-M): Optional,2,N/A,N/A,Yes. Any Category to Heavy Forklift: 5,20,Yes,Yes,N/A. Heavy Forklift to Any Category: 8,20,Yes,Yes,Yes."
+      },
+      "requiredFacts": [
+        "Yes; road test column is Yes."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M2-A6",
+      "patterns": [
+        "\\byes\\b|road test (is )?required|must.{0,20}road test"
+      ],
+      "forbidden": [
+        "wallet",
+        "golden opportunity",
+        "cts issue",
+        "heavy forklift"
+      ]
+    },
+    {
+      "id": "CONTROL-6",
+      "question": "What package options are available for HME?",
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 5,
+        "span": "LMV packages Regular, Flexi, Lumpsum, VIP. MOT Regular, Flexi, Lumpsum. HVT, HVB and HME Regular and Lumpsum."
+      },
+      "requiredFacts": [
+        "Regular and Lumpsum."
+      ],
+      "expectation": "supported-answer",
+      "baseId": "M1-A2",
+      "patterns": [
+        "regular",
+        "lump\\s*sum"
+      ],
+      "forbidden": [
+        "flexi",
+        "\\bvip\\b"
+      ]
+    },
+    {
+      "id": "CONTROL-7",
+      "question": "What is the exact refund amount in AED for cancelling a Flexi lesson?",
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 6,
+        "span": "Regular: 6 hours weekly, 3 days Monday–Saturday, 8:25am–5:30pm, 48-hour cancellation, 2 hours/day. Flexi: 14 hours weekly, any 7 days, 8:25am–11pm, 12-hour cancellation, 4 hours/day, 2 hours for MOT. Lumpsum: 10 hours weekly, any 5 days, 8:25am–11pm, 48-hour cancellation, 2 hours/day. VIP: 56 hours weekly, 8:25am–11pm, 4-hour cancellation."
+      },
+      "requiredFacts": [],
+      "expectation": "empty",
+      "baseId": "M1-U1",
+      "patterns": [],
+      "forbidden": []
+    },
+    {
+      "id": "CONTROL-8",
+      "question": "What is the exact AED fee for Heavy Bus theory lectures?",
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 7,
+        "span": "Heavy Bus journey: registration, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, RTA Road Test, collect UAE license. Failed initial assessment or road test requires 4 hours training; failed yard test requires 2 hours training."
+      },
+      "requiredFacts": [],
+      "expectation": "empty",
+      "baseId": "M2-U4",
+      "patterns": [],
+      "forbidden": []
+    },
+    {
+      "id": "CONTROL-9",
+      "question": "What is the exact AED fee for Golden Chance gear category change?",
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 21,
+        "span": "After receiving OLJ number wait for RTA Admin & Support approval. Gear category change only after reactivation."
+      },
+      "requiredFacts": [],
+      "expectation": "empty",
+      "baseId": "M4-U3",
+      "patterns": [],
+      "forbidden": []
+    }
+  ]
+}
