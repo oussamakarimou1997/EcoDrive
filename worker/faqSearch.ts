@@ -73,8 +73,13 @@ export function normalizeFAQConcepts(value:string){
   .replace(/\b(?:reapplying|reapplies|reapplied)\b/g,'reapply')
   .replace(/\b(?:without|no) (?:a |an )?(?=home country license\b)/g,'without ');
 }
+// Bounded morphological normalization for contextual retrieval and validation.
+function contextualWord(w:string){
+ const forms:Record<string,string>={pass:'pass',passed:'pass',passing:'pass',passes:'pass',skip:'skip',skipped:'skip',skipping:'skip',attach:'attach',attached:'attach',attaching:'attach',attachment:'attach',attachments:'attach'};
+ return forms[w]??w.replace(/(?:ing|ed|s)$/,'');
+}
 function conceptText(value:string){
- return normalizeFAQConcepts(value).replace(/\bheavy bus\b/g,'hvb').replace(/\bheavy truck\b/g,'hvt').replace(/\blight motor vehicle\b/g,'lmv').replace(/\bmotorcycle\b/g,'mot').replace(/\blearners? permit\b/g,'learning permit');
+ return normalizeFAQConcepts(value).replace(/\bheavy mechanical equipment\b/g,'hme').replace(/\bheavy bus\b/g,'hvb').replace(/\bheavy truck\b/g,'hvt').replace(/\blight motor vehicle\b/g,'lmv').replace(/\bmotorcycle\b/g,'mot').replace(/\blearners? permit\b/g,'learning permit');
 }
 export function attributeEvidence(evidence:readonly Evidence[],query:string):Evidence[]{
  const q=conceptText(query);
@@ -126,9 +131,12 @@ export function proceduralAnswer(ranked:readonly Evidence[],query:string){
 
 // Resolve explicit vehicle package lists only when one unique reviewed row is valid.
 export function directVehiclePackages(ranked:readonly Evidence[],query:string){
- const q=conceptText(query);
- if(!/^(?:which|what) packages? (?:are |is )?(?:offered|available|provided) (?:for|to) (?:lmv|mot|hvt|hvb|hme)(?: learners?| students?)?$/.test(q))return null;
- const rows=ranked.filter(e=>e.tab==='training'&&!e.managed).flatMap(source=>source.text.split(/(?<=[.!?])\s+/).filter(text=>/^(?:(?:lmv|mot|hvt|hvb|hme)(?:\s+and)?\s+)+(?:packages?\s+)?(?:regular|flexi|lumpsum|vip)(?:\s+(?:and\s+)?(?:regular|flexi|lumpsum|vip))*$/.test(conceptText(text))&&validateContextualAnswer(query,text,source.text)).map(text=>({text,source})));
+ const q=conceptText(query).replace(/\bpackage options\b/g,'packages');
+ const request=/^(?:which|what) packages? (?:are |is )?(?:offered|available|provided) (?:for|to) (?:lmv|mot|hvt|hvb|hme)(?: learners?| students?)?$/;
+ const choice=/^(?:which|what) packages? can (?:a |the )?(?:lmv|mot|hvt|hvb|hme) (?:learner|student) choose$/;
+ if(!request.test(q)&&!choice.test(q))return null;
+ const canonical=choice.test(q)||/\bpackage options\b/i.test(query)?'what packages are available for '+q.match(/\b(?:lmv|mot|hvt|hvb|hme)\b/)![0]:query;
+ const rows=ranked.filter(e=>e.tab==='training'&&!e.managed).flatMap(source=>source.text.split(/(?<=[.!?])\s+/).filter(text=>/^(?:(?:lmv|mot|hvt|hvb|hme)(?:\s+and)?\s+)+(?:packages?\s+)?(?:regular|flexi|lumpsum|vip)(?:\s+(?:and\s+)?(?:regular|flexi|lumpsum|vip))*$/.test(conceptText(text))&&validateContextualAnswer(canonical,text,source.text)).map(text=>({text,source})));
  return rows.length===1?rows[0]:null;
 }
 
@@ -235,7 +243,7 @@ export function contextualTrainingChunks(evidence:readonly Evidence[]){
 
 // Local hybrid lexical/context retrieval. No external embedding service or user data transfer.
 export function rankContextualChunks(evidence:readonly Evidence[],query:string,limit=16){
- const tokens=(v:string)=>new Set((conceptText(v).match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,'')).filter(w=>w.length>1));
+ const tokens=(v:string)=>new Set((conceptText(v).match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>w.length>1&&!stop.has(w)).map(contextualWord).filter(w=>w.length>1));
  const terms=[...tokens(query)];
  const chunks=contextualTrainingChunks(evidence);
  const pages=evidence.filter(e=>e.tab==='training'&&!e.managed);
@@ -338,7 +346,7 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
   if(scoped.decision!=='not-applicable'){trace?.('scoped:'+scoped.decision);return scoped.decision==='supported';}
   // Inspect complete reviewed context, independently of the retrieval keyword budget.
   const tokens=(v:string)=>(conceptText(v).match(/[\p{L}\p{N}]+/gu)||[])
-   .filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,''));
+   .filter(w=>w.length>1&&!stop.has(w)).map(contextualWord);
   const generic=new Set(tokens('which who why happens happen if should would could must need required mandatory available shown mean means take long old minimum maximum number count student students learner learners training course courses driving license licence theory lectures lessons age test exam their'));
   // Discourse verbs describe the question format, not the requested entity or condition.
   // Keep unknown nouns, qualifiers, negation and numeric constraints as hard anchors.
