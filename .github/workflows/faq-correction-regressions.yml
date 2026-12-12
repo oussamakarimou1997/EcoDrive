@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feature-faq]
-    paths: ['.github/workflows/faq-correction-regressions.yml', 'scripts/faq-correction-regressions.ts', 'benchmarks/faq-correction-regressions-v1.json']
+    paths: ['worker/faqSearch.ts', '.github/workflows/faq-correction-regressions.yml', 'scripts/faq-correction-regressions.ts', 'benchmarks/faq-correction-regressions-v1.json']
 permissions:
   contents: read
 jobs:

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feature-faq]
-    paths: ['.github/workflows/faq-correction-semantic.yml', 'scripts/faq-correction-semantic.ts', 'benchmarks/faq-correction-semantic-v1.json']
+    paths: ['worker/faqSearch.ts', '.github/workflows/faq-correction-semantic.yml', 'scripts/faq-correction-semantic.ts', 'benchmarks/faq-correction-semantic-v1.json']
 permissions:
   contents: read
 jobs:

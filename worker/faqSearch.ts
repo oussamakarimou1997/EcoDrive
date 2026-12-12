@@ -185,6 +185,8 @@ export function directTrainingAnswer(ranked:readonly Evidence[],query:string){
  const q=conceptText(query);
  const subjects=['learning permit','rta file','hvb','hvt','lmv','mot','vip','regular','flexi','lumpsum'].filter(x=>new RegExp('\\b'+x+'\\b').test(q));
  if(subjects.length!==1)return null;
+ // Do not substitute a duration for an explicitly monetary cancellation attribute.
+ if(/\b(cancel\w*|cancellation)\b/i.test(query)&&/\b(aed|money|monetary|fee\w*|penalt\w*|refund\w*|charge\w*|cost\w*|price\w*|pay\w*)\b/i.test(query))return null;
  const subject=subjects[0];
  const names:Record<string,string>={hvb:'Heavy Bus',hvt:'Heavy Truck',lmv:'LMV',mot:'Motorcycle',vip:'VIP',regular:'Regular',flexi:'Flexi',lumpsum:'Lumpsum','learning permit':'Learning Permit','rta file':'RTA File'};
  const name=names[subject];
@@ -465,7 +467,7 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
  }catch{/* optional FAQ source unavailable; existing sources remain usable */}
  // For policy questions with no explicit live-data intent, prefer reviewed training.
  const questionIntent=analyzeFAQQuestion(query);
- const natural=questionIntent.kind!=='unknown'||/^(what|which|how|when|where|why|who|at what|can|does|is|are)\b/i.test(query.trim());
+ const natural=questionIntent.kind!=='unknown'||/^(what|which|how|when|where|why|who|at what|can|does|is|are)\b/i.test(query.trim())||/\?\s*$/.test(query);
  const inferred=faqIntent(query);
  const policy=natural&&category==='all'&&inferred==='all'&&/\b(training|test|exam|assessment|license|licence|course|application|payment|wallet|package|documents|permit)\b/i.test(query);
  let ranked=intentEvidence(evidence,query,policy?'training':category);
@@ -477,6 +479,8 @@ export async function handleFAQSearch(request:Request,env:Env):Promise<Response>
   else if(new Set(ranked.map(e=>e.tab)).size>1)return finish({status:'empty',partial:failures.length>0});
  }
  if(!ranked.length)return finish({status:'empty',partial:failures.length>0});
+ // A cancellation notice is not evidence of a monetary charge or refund.
+ if(/\b(cancel\w*|cancellation)\b/i.test(query)&&/\b(aed|money|monetary|fee\w*|penalt\w*|refund\w*|charge\w*|cost\w*|price\w*|pay\w*)\b/i.test(query)&&ranked.every(e=>e.tab==='training'&&!e.managed))return finish({status:'empty',partial:failures.length>0});
  const direct=directVehiclePackages(ranked,query)||directPermitRenewal(ranked,query)||directWalletReapplication(ranked,query)||directCTSDuration(ranked,query)||directCTSAttendance(ranked,query)||directStableReviewedAnswer(ranked,query)||directTrainingAnswer(ranked,query)||proceduralAnswer(ranked,query);
  if(direct)return finish({status:'answer',answer:{text:direct.text,references:[{title:direct.source.title,tab:direct.source.tab,page:direct.source.page}]},mode:'keyword',partial:failures.length>0});
  // AI selects reviewed excerpts only. Never send raw user input, live rows or raw PDFs.
