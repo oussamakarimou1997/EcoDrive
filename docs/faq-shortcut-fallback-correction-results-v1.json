@@ -1,0 +1,873 @@
+{
+  "semantic": {
+    "run": 48966533020,
+    "job": 150607463230,
+    "summary": {
+      "hash": "8166f5765f889b708ba6da36cbde71c98a123978566e8ec20573b49ab4890f05",
+      "commit": "2441178c5147149d1ddb8f2862eb2cec8c210671",
+      "total": 37,
+      "assertionPass": 12,
+      "assertionFail": 25,
+      "writeAttempts": 0,
+      "semanticAccuracyCertified": false,
+      "failedIds": [
+        "M1-A1",
+        "M1-A2",
+        "M1-A3",
+        "M1-A5",
+        "M1-A6",
+        "M2-A3",
+        "M2-A4",
+        "M2-A5",
+        "M3-A1",
+        "M3-A3",
+        "M3-A4",
+        "M3-A6",
+        "M4-A1",
+        "M4-A2",
+        "M4-A3",
+        "M4-A5",
+        "M4-A6",
+        "M5-A4",
+        "M5-A5",
+        "M2-A6",
+        "M2-A1",
+        "M2-A2",
+        "M5-A2",
+        "CONTROL-5",
+        "CONTROL-6"
+      ]
+    },
+    "rows": [
+      {
+        "id": "M1-A1",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "not offered|not available|\\bno\\b",
+          "category 7|light mechanical"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M1-A2",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "regular",
+          "lump\\s*sum"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M1-A3",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "\\b1\\s*hour\\b|one hour"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M1-A5",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "\\b2\\s*hours?\\b|two hours"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M1-A6",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "balance",
+          "turn",
+          "control",
+          "traffic signs",
+          "rules",
+          "lane discipline",
+          "etiquette"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M2-A3",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "internal yard assessment"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M2-A4",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "\\b2\\s*hours?\\b|two hours"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M2-A5",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "more than 26|over 26|>\\s*26",
+          "excluding (the )?driver|without (the )?driver"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M3-A1",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "cdd info"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M3-A3",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "request time"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M3-A4",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "\\byes\\b|mobile number"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M3-A6",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "integrator di"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M4-A1",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "step 9",
+          "step 10"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M4-A2",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "school|college",
+          "enrol[l]?ment letter"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M4-A3",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "only after reactivation"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M4-A5",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "front",
+          "back",
+          "clear"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M4-A6",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "2 working days|two working days"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M5-A4",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "48 hours"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M5-A5",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "error attachment|attach.{0,30}error"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M1-U1",
+        "expectation": "empty",
+        "statusPass": true,
+        "assertionPass": true,
+        "missing": [],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M2-U4",
+        "expectation": "grounded-correction",
+        "statusPass": true,
+        "assertionPass": true,
+        "missing": [],
+        "forbidden": [],
+        "text": "Heavy Bus: 8 mandatory theory lectures.",
+        "refs": [
+          {
+            "title": "Training Module - 2 v.1.pdf",
+            "tab": "training",
+            "page": 7
+          }
+        ],
+        "resultStatus": "answer"
+      },
+      {
+        "id": "M4-U3",
+        "expectation": "grounded-correction",
+        "statusPass": true,
+        "assertionPass": true,
+        "missing": [],
+        "forbidden": [],
+        "text": "Gear category change only after reactivation.",
+        "refs": [
+          {
+            "title": "Training Module - 4 v.1.pdf",
+            "tab": "training",
+            "page": 21
+          }
+        ],
+        "resultStatus": "answer"
+      },
+      {
+        "id": "M2-A6",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "\\byes\\b|road test (is )?required|must.{0,20}road test"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M2-A1",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "4 hours|four hours"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M2-A2",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "1 hour|one hour"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M5-A2",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "request completion|complete.{0,30}training"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M1-A4",
+        "expectation": "supported-answer",
+        "statusPass": true,
+        "assertionPass": true,
+        "missing": [],
+        "forbidden": [],
+        "text": "Flexi: 12-hour cancellation.",
+        "refs": [
+          {
+            "title": "Training Module - 1 v.1.pdf",
+            "tab": "training",
+            "page": 6
+          }
+        ],
+        "resultStatus": "answer"
+      },
+      {
+        "id": "M4-A4",
+        "expectation": "supported-answer",
+        "statusPass": true,
+        "assertionPass": true,
+        "missing": [],
+        "forbidden": [],
+        "text": "RTA File valid 6 months from last RTA test attended.",
+        "refs": [
+          {
+            "title": "Training Module - 4 v.1.pdf",
+            "tab": "training",
+            "page": 2
+          }
+        ],
+        "resultStatus": "answer"
+      },
+      {
+        "id": "CONTROL-1",
+        "expectation": "empty",
+        "statusPass": true,
+        "assertionPass": true,
+        "missing": [],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "CONTROL-2",
+        "expectation": "supported-answer",
+        "statusPass": true,
+        "assertionPass": true,
+        "missing": [],
+        "forbidden": [],
+        "text": "Flexi: 12-hour cancellation.",
+        "refs": [
+          {
+            "title": "Training Module - 1 v.1.pdf",
+            "tab": "training",
+            "page": 6
+          }
+        ],
+        "resultStatus": "answer"
+      },
+      {
+        "id": "CONTROL-3",
+        "expectation": "grounded-correction",
+        "statusPass": true,
+        "assertionPass": true,
+        "missing": [],
+        "forbidden": [],
+        "text": "Heavy Bus: 8 mandatory theory lectures.",
+        "refs": [
+          {
+            "title": "Training Module - 2 v.1.pdf",
+            "tab": "training",
+            "page": 7
+          }
+        ],
+        "resultStatus": "answer"
+      },
+      {
+        "id": "CONTROL-4",
+        "expectation": "grounded-correction",
+        "statusPass": true,
+        "assertionPass": true,
+        "missing": [],
+        "forbidden": [],
+        "text": "Gear category change only after reactivation.",
+        "refs": [
+          {
+            "title": "Training Module - 4 v.1.pdf",
+            "tab": "training",
+            "page": 21
+          }
+        ],
+        "resultStatus": "answer"
+      },
+      {
+        "id": "CONTROL-5",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "\\byes\\b|road test (is )?required|must.{0,20}road test"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "CONTROL-6",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "assertionPass": false,
+        "missing": [
+          "regular",
+          "lump\\s*sum"
+        ],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "CONTROL-7",
+        "expectation": "empty",
+        "statusPass": true,
+        "assertionPass": true,
+        "missing": [],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "CONTROL-8",
+        "expectation": "empty",
+        "statusPass": true,
+        "assertionPass": true,
+        "missing": [],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "CONTROL-9",
+        "expectation": "empty",
+        "statusPass": true,
+        "assertionPass": true,
+        "missing": [],
+        "forbidden": [],
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      }
+    ]
+  },
+  "structural": {
+    "run": 48966533061,
+    "job": 150607463242,
+    "summary": {
+      "hash": "8166f5765f889b708ba6da36cbde71c98a123978566e8ec20573b49ab4890f05",
+      "commit": "2441178c5147149d1ddb8f2862eb2cec8c210671",
+      "total": 28,
+      "structuralPass": 5,
+      "structuralFail": 23,
+      "writeAttempts": 0,
+      "semanticScores": 0,
+      "failedIds": [
+        "M1-A1",
+        "M1-A2",
+        "M1-A3",
+        "M1-A5",
+        "M1-A6",
+        "M2-A3",
+        "M2-A4",
+        "M2-A5",
+        "M3-A1",
+        "M3-A3",
+        "M3-A4",
+        "M3-A6",
+        "M4-A1",
+        "M4-A2",
+        "M4-A3",
+        "M4-A5",
+        "M4-A6",
+        "M5-A4",
+        "M5-A5",
+        "M2-A6",
+        "M2-A1",
+        "M2-A2",
+        "M5-A2"
+      ]
+    },
+    "rows": [
+      {
+        "id": "M1-A1",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M1-A2",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M1-A3",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M1-A5",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M1-A6",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M2-A3",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M2-A4",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M2-A5",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M3-A1",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M3-A3",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M3-A4",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M3-A6",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M4-A1",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M4-A2",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M4-A3",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M4-A5",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M4-A6",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M5-A4",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M5-A5",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M1-U1",
+        "expectation": "empty",
+        "statusPass": true,
+        "semanticReviewRequired": false,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M2-U4",
+        "expectation": "grounded-correction",
+        "statusPass": true,
+        "semanticReviewRequired": true,
+        "text": "Heavy Bus: 8 mandatory theory lectures.",
+        "refs": [
+          {
+            "title": "Training Module - 2 v.1.pdf",
+            "tab": "training",
+            "page": 7
+          }
+        ],
+        "resultStatus": "answer"
+      },
+      {
+        "id": "M4-U3",
+        "expectation": "grounded-correction",
+        "statusPass": true,
+        "semanticReviewRequired": true,
+        "text": "Gear category change only after reactivation.",
+        "refs": [
+          {
+            "title": "Training Module - 4 v.1.pdf",
+            "tab": "training",
+            "page": 21
+          }
+        ],
+        "resultStatus": "answer"
+      },
+      {
+        "id": "M2-A6",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M2-A1",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M2-A2",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M5-A2",
+        "expectation": "supported-answer",
+        "statusPass": false,
+        "semanticReviewRequired": true,
+        "text": "",
+        "refs": [],
+        "resultStatus": "empty"
+      },
+      {
+        "id": "M1-A4",
+        "expectation": "supported-answer",
+        "statusPass": true,
+        "semanticReviewRequired": true,
+        "text": "Flexi: 12-hour cancellation.",
+        "refs": [
+          {
+            "title": "Training Module - 1 v.1.pdf",
+            "tab": "training",
+            "page": 6
+          }
+        ],
+        "resultStatus": "answer"
+      },
+      {
+        "id": "M4-A4",
+        "expectation": "supported-answer",
+        "statusPass": true,
+        "semanticReviewRequired": true,
+        "text": "RTA File valid 6 months from last RTA test attended.",
+        "refs": [
+          {
+            "title": "Training Module - 4 v.1.pdf",
+            "tab": "training",
+            "page": 2
+          }
+        ],
+        "resultStatus": "answer"
+      }
+    ]
+  }
+}
