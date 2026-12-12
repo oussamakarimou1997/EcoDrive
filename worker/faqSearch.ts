@@ -282,7 +282,8 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
 
 
  // Conservative local coverage gate: unknown content words cannot silently disappear.
- export function validateContextualAnswer(query:string,span:string,context:string){
+ export function validateContextualAnswer(query:string,span:string,context:string,trace?:(reason:string)=>void){
+  const reject=(reason:string)=>{trace?.(reason);return false;};
   const intent=analyzeFAQQuestion(query);
   const answerIntent=conceptText(span);
   // Reject explicit competing package subjects, even when the requested package
@@ -290,9 +291,9 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
   const distinctPackages=['golden opportunity','golden chance','gcc package'];
   const requestedPackages=intent.subjects.filter(s=>distinctPackages.includes(s));
   const mentionedPackages=distinctPackages.filter(s=>answerIntent.includes(s));
-  if(requestedPackages.length&&mentionedPackages.length&&!requestedPackages.every(s=>mentionedPackages.includes(s)))return false;
+  if(requestedPackages.length&&mentionedPackages.length&&!requestedPackages.every(s=>mentionedPackages.includes(s)))return reject('competing-package');
   // A requested document subtype must be addressed by the answer itself.
-  if(/\blicen[cs]e books?\b/.test(conceptText(query))&&!/\blicen[cs]e books?\b/.test(answerIntent))return false;
+  if(/\blicen[cs]e books?\b/.test(conceptText(query))&&!/\blicen[cs]e books?\b/.test(answerIntent))return reject('document-subtype');
 
   // Company values are a labeled list; the organization name is implicit in
   // the reviewed mission/vision page. Limit this exception to that question
@@ -334,7 +335,7 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
    return rows.some((row,j)=>condition.test(row)&&action.test(rows[j+1]||'')&&(span===rows[j+1]||span===row+' '+rows[j+1]))&&rows.filter(row=>condition.test(row)).length===1;
   }
   const scoped=assessScopedContext(query,span,context);
-  if(scoped.decision!=='not-applicable')return scoped.decision==='supported';
+  if(scoped.decision!=='not-applicable'){trace?.('scoped:'+scoped.decision);return scoped.decision==='supported';}
   // Inspect complete reviewed context, independently of the retrieval keyword budget.
   const tokens=(v:string)=>(conceptText(v).match(/[\p{L}\p{N}]+/gu)||[])
    .filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(?:ing|ed|s)$/,''));
@@ -354,23 +355,23 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
   const ageQuery=/\b(minimum age|how old|age requirement)\b/.test(conceptText(query));
   const preceding=(context.includes(span)?context.slice(0,context.indexOf(span)):'').trim().split(/(?<=[.!?])\s+/).pop()||'';
   const inheritedAge=ageSpan&&ageQuery&&anchors.length>0&&anchors.every(w=>tokens(preceding).includes(w));
-  if(!anchors.length||(!inheritedAge&&!anchors.some(w=>spanWords.has(w))))return false;
-  if(anchors.some(w=>!contextWords.has(w)))return false;
+  if(!anchors.length||(!inheritedAge&&!anchors.some(w=>spanWords.has(w))))return reject('missing-span-anchor');
+  if(anchors.some(w=>!contextWords.has(w)))return reject('missing-context-anchor:'+anchors.filter(w=>!contextWords.has(w)).join(','));
   const q=conceptText(query), answer=conceptText(span);
   // An explicit competing vehicle in the selected span cannot inherit a different
   // requested vehicle from the page. Subjectless spans retain existing validation.
   const vehicles=/\b(?:lmv|mot|hvt|hvb|hme|forklift)\b/g;
   const requestedVehicles=new Set(q.match(vehicles)||[]);
   const answerVehicles=new Set(answer.match(vehicles)||[]);
-  if(requestedVehicles.size&&answerVehicles.size&&[...requestedVehicles].some(v=>!answerVehicles.has(v)))return false;
+  if(requestedVehicles.size&&answerVehicles.size&&[...requestedVehicles].some(v=>!answerVehicles.has(v)))return reject('competing-vehicle');
   // A page mentioning a condition is not enough: the selected answer must address it.
-  if(/\b(?:fail|failed)\b/.test(q)&&!/\b(?:fail|failed)\b/.test(answer))return false;
-  if(/\b(?:optional|mandatory)\b/.test(q)&&!/\b(?:optional|mandatory|not required|required|compulsory)\b/.test(answer))return false;
-  if(/\bhow many\b/.test(q)&&/\b(?:hours|lectures|lessons|classes)\b/.test(q)&&!/\b\d+\b/.test(answer))return false;
+  if(/\b(?:fail|failed)\b/.test(q)&&!/\b(?:fail|failed)\b/.test(answer))return reject('failure-condition');
+  if(/\b(?:optional|mandatory)\b/.test(q)&&!/\b(?:optional|mandatory|not required|required|compulsory)\b/.test(answer))return reject('mandatory-condition');
+  if(/\bhow many\b/.test(q)&&/\b(?:hours|lectures|lessons|classes)\b/.test(q)&&!/\b\d+\b/.test(answer))return reject('numeric-attribute');
   // Compound renewal questions require both the location and fee-inclusion facts.
   // Do not infer inclusion from a bare fee amount or a renewal location alone.
   if(/\b(?:renew|renewal)\b/.test(q)&&/\bwhere\b/.test(q)&&/\b(?:fee|fees)\b/.test(q)&&/\bincluded\b/.test(q)){
-   if(!/\b(?:renew|renewal)\b/.test(answer)||!/\b(?:website|portal|office|branch|center|centre)\b/.test(answer)||!/\b(?:fee|fees)\b/.test(answer)||!/\b(?:not included|included|excluded)\b/.test(answer))return false;
+   if(!/\b(?:renew|renewal)\b/.test(answer)||!/\b(?:website|portal|office|branch|center|centre)\b/.test(answer)||!/\b(?:fee|fees)\b/.test(answer)||!/\b(?:not included|included|excluded)\b/.test(answer))return reject('compound-renewal');
   }
   const attributes=attributePatterns.filter(([pattern])=>pattern.test(q));
   // A vehicle package list may omit its heading in subsequent sentences.
@@ -386,7 +387,8 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
     if(/\bpackages?\b/.test(row)){inheritedPackages=true;break;}
    }
   }
-  return attributes.every(([,pattern])=>pattern.test(answer)||(pattern===attributePatterns[4][1]&&inheritedPackages));
+  const valid=attributes.every(([,pattern])=>pattern.test(answer)||(pattern===attributePatterns[4][1]&&inheritedPackages));
+  trace?.(valid?'accepted':'attribute-mismatch');return valid;
  }
 
 const limits = new Map<string,{count:number;until:number}>();
