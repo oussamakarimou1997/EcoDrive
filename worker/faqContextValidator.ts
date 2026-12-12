@@ -1,4 +1,6 @@
 // Experimental local evidence assessment. Not wired into live search.
+import {bindConversionTable,conversionRowPrefix} from './faqConversionTable';
+import {buildFAQSemanticQuestion} from './faqSemanticQuestion';
 import {analyzeFAQQuestion} from './faqQuestionIntent';
 import {normalizeFAQ} from './faqIntegration';
 
@@ -177,6 +179,22 @@ export function resolveFAQEvidence(query:string,span:string,context:string){
  if(original.decision==='reject')return result(span,false,original.reasons);
  const scope=inspectFAQInheritance(query,span,context);
  if(!scope.unique)return result(span,false,['non-unique-evidence']);
+ const question=buildFAQSemanticQuestion(query);
+ if(question.direction&&conversionRowPrefix.test(span)){
+  const bound=bindConversionTable(span,context,question.direction);
+  if(!bound.ok)return result(span,false,[bound.reason]);
+  const a=assessFAQContext(query,span,context);
+  // Only the explicit smart-yard confirmation column is enabled locally.
+  // Never waive unrelated conditions, attributes or incomplete question scope.
+  const intent=analyzeFAQQuestion(query);
+  const narrow=question.kind==='confirmation'&&question.concepts.includes('smart yard test')&&
+    question.concepts.includes('required')&&!question.hasUnrepresentedNumbers&&
+    /^(?:is|are) (?:the )?smart yard test required for conversion from (?:heavy truck|heavy bus|hvt|hvb) to (?:heavy truck|heavy bus|hvt|hvb)$/.test(intent.normalized);
+  if(narrow&&a.missingAttributes.every(x=>x==='yard'||x==='test')&&
+    original.reasons.every(x=>x==='missing-attribute'))
+   return result(bound.evidence,true,['conversion-table-binding']);
+  return result(span,false,original.reasons.length?original.reasons:['unrepresented-conversion-scope']);
+ }
  if(recovery.decision.decision==='candidate')return result(recovery.span,true,recovery.recovered?['recovered-subject']:[]);
  const a=assessFAQContext(query,span,context);
  const hints=inspectFAQAnswerRequirements(query,span,context);

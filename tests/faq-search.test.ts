@@ -1751,3 +1751,31 @@ test('resolver communication action scope preserves integrity and unrelated quer
  const unrelated='Wait until the wallet is funded before reapplying.';
  expect(resolveFAQEvidence('What should staff do before reapplying with the wallet?',unrelated,unrelated).eligibleForSemanticReview).toBe(true);
 });
+
+test('resolver conversion binding preserves Q6 direction and exact header window',()=>{
+ const c=resolverGeneralizationCases.find(c=>c.id===6)!;
+ const page=getReviewedTrainingSource(c.module)!.pages.find(p=>p.page===c.page)!;
+ const positive=resolveFAQEvidence(c.query,c.positive,page.text);
+ expect(positive.eligibleForSemanticReview).toBe(true);
+ expect(positive.answerSpan).toBe(c.positive);
+ expect(positive.evidence.startsWith(conversionHeader)).toBe(true);
+ expect(positive.evidence.endsWith(c.positive)).toBe(true);
+ expect(resolveFAQEvidence(c.query,c.negative,page.text).eligibleForSemanticReview).toBe(false);
+ expect(resolveFAQEvidence('Is the smart yard test required for conversion from heavy bus to heavy truck?',c.negative,page.text).eligibleForSemanticReview).toBe(true);
+});
+test('resolver conversion binding rejects invalid table evidence',()=>{
+ for(const [span,context] of [
+  [conversionForward,conversionForward],
+  [conversionForward,conversionHeader+' '+conversionHeader+' '+conversionForward],
+  [conversionForward,conversionHeader+' Unrelated text. '+conversionForward],
+  [conversionForward,conversionHeader+' '+conversionForward+' '+conversionForward],
+  ['Heavy Truck to Heavy Bus: Optional,10,N/A,Yes.',conversionHeader+' Heavy Truck to Heavy Bus: Optional,10,N/A,Yes.']
+ ]){
+  expect(resolveFAQEvidence(conversionQuestion,span,context).eligibleForSemanticReview).toBe(false);
+ }
+});
+test('resolver conversion binding does not waive unrelated requirements',()=>{
+ const context=conversionHeader+' '+conversionForward;
+ expect(resolveFAQEvidence('Is the smart yard test and payment required for conversion from heavy truck to heavy bus?',conversionForward,context).eligibleForSemanticReview).toBe(false);
+ expect(resolveFAQEvidence('Is the smart yard test required for conversion from heavy truck to heavy bus in 2026?',conversionForward,context).eligibleForSemanticReview).toBe(false);
+});
