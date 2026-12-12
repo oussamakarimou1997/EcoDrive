@@ -36,11 +36,19 @@ export function assessFAQContext(query:string,span:string,context:string){
  const guidanceRelation=/\b(?:follows?|followed|recommendations?|guidance|advice|based on|according to|determines?|guided by)\b/;
  const requiresMedicalGuidance=disabilityScope.test(intent.normalized)&&trainingScope.test(intent.normalized)&&medicalGuidance.test(intent.normalized);
  const missingMedicalGuidanceScope=requiresMedicalGuidance&&!(disabilityScope.test(answer)&&trainingScope.test(answer)&&medicalGuidance.test(answer)&&guidanceRelation.test(answer));
+ // For tab lookup questions, bind recognized requested fields to one
+ // explicit tab clause in the candidate, not to neighboring page text.
+ const tabLookup=/^(?:which|what)\s+tab\b/.test(intent.normalized);
+ const tabFields=[/\b(?:gear type|transmission type)\b/,/\b(?:training week sequence|training week order|order of training weeks)\b/];
+ const requestedTabFields=tabLookup?tabFields.filter(field=>field.test(intent.normalized)):[];
+ const tabClauses=answer.split(/(?<=[.!?;])\s+/).filter(clause=>/\btab\s+(?:shows?|displays?|contains?|lists?|includes?|provides?)\b/.test(clause));
+ const missingTabFieldScope=requestedTabFields.length>0&&!tabClauses.some(clause=>
+   (clause.match(/\btab\b/g)||[]).length===1&&requestedTabFields.every(field=>field.test(clause)));
  const missingAttributes=intent.attributes.filter(a=>!candidate.attributes.includes(a)&&
    !(scopedDocumentHint&&/^documents?$/.test(a)));
  // Signals are deliberately not an acceptance decision: page inheritance,
  // numeric presence and polarity alone cannot establish answer correctness.
- return {sourceIntegrity,kind:intent.kind,missingSubjects,explicitSubjects,inheritedSubjects,missingConditions,competingSubjects,numericEvidence,polarityEvidence,missingAttributes,missingMedicalGuidanceScope};
+ return {sourceIntegrity,kind:intent.kind,missingSubjects,explicitSubjects,inheritedSubjects,missingConditions,competingSubjects,numericEvidence,polarityEvidence,missingAttributes,missingMedicalGuidanceScope,missingTabFieldScope};
 }
 
 export type ContextDecision='reject'|'needs-context'|'candidate';
@@ -65,6 +73,7 @@ export function decideFAQContext(query:string,span:string,context:string):{decis
  if(a.missingConditions.length)unresolved.push('missing-condition');
  if(a.missingAttributes.length)unresolved.push('missing-attribute');
  if(a.missingMedicalGuidanceScope)unresolved.push('missing-medical-guidance-scope');
+ if(a.missingTabFieldScope)unresolved.push('missing-tab-field-scope');
  if(a.kind==='quantity'&&!a.numericEvidence)unresolved.push('missing-number');
  if(a.kind==='confirmation'&&!a.polarityEvidence)unresolved.push('missing-polarity');
  if(unresolved.length)return {decision:'needs-context',reasons:unresolved};
@@ -145,7 +154,7 @@ export function resolveFAQEvidence(query:string,span:string,context:string){
  if(recovery.decision.decision==='candidate')return result(recovery.span,true,recovery.recovered?['recovered-subject']:[]);
  const a=assessFAQContext(query,span,context);
  const hints=inspectFAQAnswerRequirements(query,span,context);
- if(a.missingMedicalGuidanceScope||!scope.hints.length||scope.hints.some(h=>h.status!=='nearby'))return result(span,false,original.reasons);
+ if(a.missingMedicalGuidanceScope||a.missingTabFieldScope||!scope.hints.length||scope.hints.some(h=>h.status!=='nearby'))return result(span,false,original.reasons);
  const allowed=['unverified-subject-inheritance','nearby-subject-evidence'];
  if(hints.documentHint&&a.missingAttributes.every(x=>/^documents?$/.test(x)))allowed.push('missing-attribute');
  if(a.missingConditions.length&&a.missingConditions.every(x=>hints.conditionHints.includes(x)))allowed.push('missing-condition');

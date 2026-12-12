@@ -1649,3 +1649,34 @@ test('resolver medical guidance scope preserves other requirements and integrity
  const unrelated='General eligibility: medically fit.';
  expect(resolveFAQEvidence('What eligibility applies?',unrelated,unrelated).eligibleForSemanticReview).toBe(true);
 });
+
+test('resolver tab field scope preserves Q7 evidence and excludes unrelated tab',()=>{
+ const c=resolverGeneralizationCases.find(c=>c.id===7)!;
+ const page=getReviewedTrainingSource(c.module)!.pages.find(p=>p.page===c.page)!;
+ const result=resolveFAQEvidence(c.query,c.positive,page.text);
+ expect(result.eligibleForSemanticReview).toBe(true);
+ expect(result.answerSpan).toBe(c.positive);
+ expect(result.evidence).toBe(c.positive);
+ const negative=resolveFAQEvidence(c.query,c.negative,page.text);
+ expect(negative.eligibleForSemanticReview).toBe(false);
+ expect(negative.signals).toContain('missing-tab-field-scope');
+});
+test('resolver tab field scope requires all requested fields in one tab clause',()=>{
+ const query='Which tab shows gear type and training week sequence?';
+ const partial='Registration tab displays gear type.';
+ const other='Schedule tab shows training week sequence.';
+ expect(resolveFAQEvidence(query,partial,partial+' '+other).eligibleForSemanticReview).toBe(false);
+ expect(resolveFAQEvidence(query,partial+' '+other,partial+' '+other).eligibleForSemanticReview).toBe(false);
+ const both='Registration tab displays transmission type and training week order.';
+ expect(resolveFAQEvidence(query,both,both).eligibleForSemanticReview).toBe(true);
+ expect(resolveFAQEvidence('Which tab shows gear type?',partial,partial).eligibleForSemanticReview).toBe(true);
+});
+test('resolver tab field scope preserves integrity and unrelated requirements',()=>{
+ const span='Registration tab shows gear type and training week sequence.';
+ const query='Which tab shows gear type and training week sequence?';
+ expect(resolveFAQEvidence(query,span,span+' '+span).eligibleForSemanticReview).toBe(false);
+ expect(resolveFAQEvidence(query,span,'Registration tab shows gear type.').eligibleForSemanticReview).toBe(false);
+ expect(resolveFAQEvidence('Which tab shows gear type and payment?',span,span).eligibleForSemanticReview).toBe(false);
+ const unrelated='Customer Profile tab contains editable Profile Details.';
+ expect(resolveFAQEvidence('Which tab contains editable profile details?',unrelated,unrelated).eligibleForSemanticReview).toBe(true);
+});
