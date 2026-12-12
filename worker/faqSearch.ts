@@ -106,12 +106,20 @@ function scopedProcedureKind(query:string){
  const q=conceptText(query);
  if(/^(?:what must be passed before the forklift rta yard test|which assessment must (?:a |the )?(?:heavy )?forklift learner pass before (?:the )?rta yard test|what assessment is required before (?:the )?(?:heavy )?forklift rta yard test)$/.test(q))return 'forklift-yard';
  if(/^(?:what should be attached when emailing support about rta yard pending prerequisites|what attachment should be sent to support for rta yard pending prerequisites|which attachment is required when emailing support about rta yard pending prerequisites)$/.test(q))return 'yard-attachment';
+ if(/^(?:what passenger capacity defines a hvb in the material|how many passengers does a hvb hold excluding (?:the )?driver|what is the passenger capacity of a hvb excluding (?:the )?driver)$/.test(q))return 'bus-capacity';
+ if(/^(?:which tab contains the traffic file number|where is the traffic file number displayed|which tab displays the traffic file number)$/.test(q))return 'traffic-file-tab';
+ if(/^(?:which table column records when a cts request was made|which column shows the cts request time|which column records the time of a cts request)$/.test(q))return 'cts-request-time';
+ if(/^(?:which tool tracks cts lecture attendance|what tool tracks cts lecture attendance|which tool is used to track cts lecture attendance)$/.test(q))return 'cts-attendance-tool';
  return null;
 }
 function scopedProcedureSpan(kind:string,span:string,context:string){
  const rows=context.split(/(?<=[.!?])\s+/);
  const i=rows.indexOf(span);
  if(i<0||rows.filter(row=>row===span).length!==1)return false;
+ if(kind==='bus-capacity')return /^Heavy bus holds more than \d+ passengers excluding driver\.$/i.test(span);
+ if(kind==='traffic-file-tab')return /^CDD Info tab displays Student CDD Information including traffic file number, [^.]+\.$/i.test(span);
+ if(kind==='cts-request-time')return /^CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message\.$/i.test(span);
+ if(kind==='cts-attendance-tool')return /^Integrator DI facilitates CTS schedule status and tracks CTS lecture attendance\.$/i.test(span);
  if(kind==='forklift-yard')return /^Pass Internal Yard Assessment before RTA yard test\.$/i.test(span)
   &&i>=2&&/^Heavy Forklift:/i.test(rows[i-2])&&/^Pass theory before training up to Internal Yard Assessment\.$/i.test(rows[i-1]);
  return kind==='yard-attachment'&&/^Email DTS support, LAIT support or Support Team with the error attachment; [^.]+\.$/i.test(span)
