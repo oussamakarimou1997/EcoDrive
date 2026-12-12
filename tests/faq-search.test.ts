@@ -1622,3 +1622,30 @@ test('resolver named document hint does not waive unrelated attributes or integr
  expect(resolveFAQEvidence('What documents are required for POD?',span,span+' '+span).eligibleForSemanticReview).toBe(false);
  expect(resolveFAQEvidence('What documents are required for POD?',span,'POD requires an eye test.').eligibleForSemanticReview).toBe(false);
 });
+
+test('resolver medical guidance scope preserves explicit disability training evidence',()=>{
+ const c=resolverGeneralizationCases.find(c=>c.id===1)!;
+ const page=getReviewedTrainingSource(c.module)!.pages.find(p=>p.page===c.page)!;
+ const result=resolveFAQEvidence(c.query,c.positive,page.text);
+ expect(result.eligibleForSemanticReview).toBe(true);
+ expect(result.answerSpan).toBe(c.positive);
+ expect(result.evidence).toBe(c.positive);
+ const negative=resolveFAQEvidence(c.query,c.negative,page.text);
+ expect(negative.eligibleForSemanticReview).toBe(false);
+ expect(negative.signals).toContain('missing-medical-guidance-scope');
+});
+test('resolver medical guidance scope cannot borrow adjacent disability training context',()=>{
+ const query='Which medical advice guides training for people of determination?';
+ const span='Medical report recommendations apply.';
+ expect(resolveFAQEvidence(query,span,'Disability training file. '+span).eligibleForSemanticReview).toBe(false);
+ const positive='POD training follows medical report recommendations.';
+ expect(resolveFAQEvidence(query,positive,positive).eligibleForSemanticReview).toBe(true);
+});
+test('resolver medical guidance scope preserves other requirements and integrity',()=>{
+ const span='Disability training file follows medical report recommendations.';
+ expect(resolveFAQEvidence('What medical guidance and payment determine disability training?',span,span).eligibleForSemanticReview).toBe(false);
+ expect(resolveFAQEvidence('What medical guidance determines disability training?',span,span+' '+span).eligibleForSemanticReview).toBe(false);
+ expect(resolveFAQEvidence('What medical guidance determines disability training?',span,'General eligibility.').eligibleForSemanticReview).toBe(false);
+ const unrelated='General eligibility: medically fit.';
+ expect(resolveFAQEvidence('What eligibility applies?',unrelated,unrelated).eligibleForSemanticReview).toBe(true);
+});

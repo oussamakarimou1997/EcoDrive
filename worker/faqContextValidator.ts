@@ -28,11 +28,19 @@ export function assessFAQContext(query:string,span:string,context:string){
  const scopedDocumentHint=podScope.test(intent.normalized)&&podScope.test(answer)&&
    /\b(?:medical report|sanad card)\b/.test(answer)&&
    /\b(?:requires?|required|mandatory|must provide|must submit)\b/.test(answer);
+ // Require explicit disability training scope and medical guidance in the
+ // candidate itself. This is a local review-preparation hint, not entailment.
+ const disabilityScope=/\b(?:disability|disabled|pod|persons? of determination|people of determination)\b/;
+ const trainingScope=/\btraining\b/;
+ const medicalGuidance=/\b(?:medical guidance|medical report|medical recommendations?|medical advice)\b/;
+ const guidanceRelation=/\b(?:follows?|followed|recommendations?|guidance|advice|based on|according to|determines?|guided by)\b/;
+ const requiresMedicalGuidance=disabilityScope.test(intent.normalized)&&trainingScope.test(intent.normalized)&&medicalGuidance.test(intent.normalized);
+ const missingMedicalGuidanceScope=requiresMedicalGuidance&&!(disabilityScope.test(answer)&&trainingScope.test(answer)&&medicalGuidance.test(answer)&&guidanceRelation.test(answer));
  const missingAttributes=intent.attributes.filter(a=>!candidate.attributes.includes(a)&&
    !(scopedDocumentHint&&/^documents?$/.test(a)));
  // Signals are deliberately not an acceptance decision: page inheritance,
  // numeric presence and polarity alone cannot establish answer correctness.
- return {sourceIntegrity,kind:intent.kind,missingSubjects,explicitSubjects,inheritedSubjects,missingConditions,competingSubjects,numericEvidence,polarityEvidence,missingAttributes};
+ return {sourceIntegrity,kind:intent.kind,missingSubjects,explicitSubjects,inheritedSubjects,missingConditions,competingSubjects,numericEvidence,polarityEvidence,missingAttributes,missingMedicalGuidanceScope};
 }
 
 export type ContextDecision='reject'|'needs-context'|'candidate';
@@ -56,6 +64,7 @@ export function decideFAQContext(query:string,span:string,context:string):{decis
  }
  if(a.missingConditions.length)unresolved.push('missing-condition');
  if(a.missingAttributes.length)unresolved.push('missing-attribute');
+ if(a.missingMedicalGuidanceScope)unresolved.push('missing-medical-guidance-scope');
  if(a.kind==='quantity'&&!a.numericEvidence)unresolved.push('missing-number');
  if(a.kind==='confirmation'&&!a.polarityEvidence)unresolved.push('missing-polarity');
  if(unresolved.length)return {decision:'needs-context',reasons:unresolved};
@@ -136,7 +145,7 @@ export function resolveFAQEvidence(query:string,span:string,context:string){
  if(recovery.decision.decision==='candidate')return result(recovery.span,true,recovery.recovered?['recovered-subject']:[]);
  const a=assessFAQContext(query,span,context);
  const hints=inspectFAQAnswerRequirements(query,span,context);
- if(!scope.hints.length||scope.hints.some(h=>h.status!=='nearby'))return result(span,false,original.reasons);
+ if(a.missingMedicalGuidanceScope||!scope.hints.length||scope.hints.some(h=>h.status!=='nearby'))return result(span,false,original.reasons);
  const allowed=['unverified-subject-inheritance','nearby-subject-evidence'];
  if(hints.documentHint&&a.missingAttributes.every(x=>/^documents?$/.test(x)))allowed.push('missing-attribute');
  if(a.missingConditions.length&&a.missingConditions.every(x=>hints.conditionHints.includes(x)))allowed.push('missing-condition');
