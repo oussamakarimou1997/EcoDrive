@@ -1,0 +1,37 @@
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import type {Env} from '../worker/types';
+import {assessScopedContext} from '../worker/faqScopedContext';
+import {analyzeFAQQuestion} from '../worker/faqQuestionIntent';
+import {collectFAQEvidence,handleFAQSearch,faqTerms,faqIntent,intentEvidence,rankContextualChunks,contextualTrainingChunks,validateContextualAnswer,directVehiclePackages,directPermitRenewal,directWalletReapplication,directCTSDuration,directCTSAttendance,directStableReviewedAnswer,directTrainingAnswer,proceduralAnswer} from '../worker/faqSearch';
+const raw=readFileSync('benchmarks/faq-developer-challenge-v1.json');
+const hash=createHash('sha256').update(raw).digest('hex');
+if(hash!=='8166f5765f889b708ba6da36cbde71c98a123978566e8ec20573b49ab4890f05')throw Error('Frozen manifest hash mismatch');
+const {cases,freeze}=JSON.parse(raw.toString('utf8'));
+const baseline=JSON.parse(readFileSync('docs/faq-developer-challenge-offline-results-v1.json','utf8'));
+const oldRows=Array.isArray(baseline)?baseline:baseline.rows??baseline.cases??[];
+const reads=new Set<string>();let writeAttempts=0;
+const deny=()=>{writeAttempts++;throw Error('Offline fixture write forbidden');};
+const env={TRAINING_PUBLIC_APPROVED:'true',DB:{prepare(sql:string){if(!/^\s*SELECT\b/i.test(sql))return deny();reads.add(sql);const stmt={all:async()=>({results:[]}),first:async()=>null,bind:()=>stmt,run:deny};return stmt;},batch:deny,exec:deny}} as unknown as Env;
+const {evidence,failures}=await collectFAQEvidence(env,'all');
+if(failures.length)throw Error('Fixture collection failed: '+failures.join(','));
+const fixtures=JSON.parse(readFileSync('benchmarks/faq-correction-regressions-v1.json','utf8'));
+const rows=[];
+for(const f of fixtures.cases){
+ const c=cases.find((x:any)=>x.id===f.id);
+ if(!c||c.question!==f.question)throw Error('Fixture drift '+f.id);
+ const response=await handleFAQSearch(new Request('https://offline.invalid/api/faq/search',{method:'POST',headers:{'content-type':'application/json','cf-connecting-ip':'192.0.2.'+(rows.length+1)},body:JSON.stringify({query:f.question,category:'all'})}),env);
+ const result=await response.json() as any;
+ if(response.status!==200||result.partial||!['answer','empty'].includes(result.status))throw Error('Unexpected response '+f.id);
+ const text=String(result.answer?.text??'');
+ const refs=result.answer?.references??[];
+ const title=c.module===5?'RTA Test Booking Errors.pdf':'Training Module - '+c.module+' v.1.pdf';
+ const scoped=refs.length===1&&refs[0].title===title&&refs[0].page===c.source.page;
+ const statusPass=f.expectation==='empty'?result.status==='empty':result.status==='answer'&&scoped;
+ const row={id:f.id,expectation:f.expectation,statusPass,semanticReviewRequired:f.expectation!=='empty',text,refs,resultStatus:result.status};
+ rows.push(row);console.log('REGRESSION_CASE '+JSON.stringify(row));
+}
+if(writeAttempts||rows.length!==28||new Set(rows.map(x=>x.id)).size!==rows.length)throw Error('Fixture integrity failure');
+const failures=rows.filter(x=>!x.statusPass);
+console.log('REGRESSION_SUMMARY '+JSON.stringify({hash,commit:process.env.GITHUB_SHA,total:rows.length,structuralPass:rows.length-failures.length,structuralFail:failures.length,writeAttempts,semanticScores:0,failedIds:failures.map(x=>x.id)}));
+if(process.env.FAQ_REGRESSION_ENFORCE==='1'&&failures.length)throw Error('Correction regression gate failed');
