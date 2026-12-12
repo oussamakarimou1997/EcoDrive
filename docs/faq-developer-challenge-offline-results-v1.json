@@ -1,0 +1,948 @@
+{
+  "hash": "8166f5765f889b708ba6da36cbde71c98a123978566e8ec20573b49ab4890f05",
+  "commit": "e63d1ec35f76f3691c084596d441c8ca2c29de9a",
+  "total": 60,
+  "answerable": 30,
+  "eligiblePage": 30,
+  "rankedPage": 30,
+  "candidatePage": 28,
+  "acceptedPage": 7,
+  "unsupportedWithCandidates": 0,
+  "ambiguousWithCandidates": 6,
+  "finalAnswerEvaluated": 0,
+  "requiresManualCandidateReview": true,
+  "run": 48958591603,
+  "job": 150582282758,
+  "rows": [
+    {
+      "id": "M1-A1",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M1-A2",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M1-A3",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M1-A4",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M1-A5",
+      "category": "answerable",
+      "subtype": "known-concept-regression",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M1-A6",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M1-U1",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M1-U2",
+      "category": "unsupported",
+      "subtype": "false-premise-or-role-contrast",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M1-U3",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": false,
+      "rankedPage": false,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M1-U4",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": false,
+      "rankedPage": false,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M1-C1",
+      "category": "ambiguous",
+      "subtype": "ambiguous",
+      "eligiblePage": false,
+      "rankedPage": false,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M1-C2",
+      "category": "ambiguous",
+      "subtype": "ambiguous",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": true,
+      "acceptedCount": 4,
+      "accepted": [
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license."
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing."
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "MOT beginner male: 10 yard, 8 road, 2 night hours; female: 13 yard, 7 road."
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "Experienced male: 4 yard, 4 road, 2 night; female: 6 yard, 4 road."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M2-A1",
+      "category": "answerable",
+      "subtype": "known-concept-regression",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": true,
+      "acceptedCount": 2,
+      "accepted": [
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 2,
+          "text": "Experienced 10 hours: 4 stage 2 and 3, 1 night, 1 stage 4, 4 articulated."
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 2,
+          "text": "Heavy Truck beginner 20 hours: 2 stage 1, 9 stage 2 and 3, 1 night, 4 stage 4, 4 articulated."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M2-A2",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": true,
+      "acceptedCount": 4,
+      "accepted": [
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 2,
+          "text": "Experienced 10 hours: 4 stage 2 and 3, 1 night, 1 stage 4, 4 articulated."
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 5,
+          "text": "Experienced 10 hours: 7 stage 2 and 3, 1 night, 2 stage 4."
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 5,
+          "text": "Heavy Bus beginner 20 hours: 2 stage 1, 13 stage 2 and 3, 1 night, 4 stage 4."
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 2,
+          "text": "Holders of Dubai LMV, light bus or heavy bus license: 10 hours."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M2-A3",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M2-A4",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M2-A5",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M2-A6",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M2-U1",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": false,
+      "rankedPage": false,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M2-U2",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": false,
+      "rankedPage": false,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M2-U3",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M2-U4",
+      "category": "unsupported",
+      "subtype": "false-premise-or-role-contrast",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M2-C1",
+      "category": "ambiguous",
+      "subtype": "ambiguous",
+      "eligiblePage": false,
+      "rankedPage": false,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 4,
+      "accepted": [
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Light Vehicle (M) to Heavy Truck: 9,10,Yes,Yes,Yes."
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Light Vehicle (M) to Heavy Bus: 8,10,Yes,Yes,Yes."
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Any Category to Heavy Forklift: 5,20,Yes,Yes,N/A."
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Heavy Forklift to Any Category: 8,20,Yes,Yes,Yes."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M2-C2",
+      "category": "ambiguous",
+      "subtype": "ambiguous",
+      "eligiblePage": false,
+      "rankedPage": false,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M3-A1",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M3-A2",
+      "category": "answerable",
+      "subtype": "known-concept-regression",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M3-A3",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M3-A4",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M3-A5",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": true,
+      "acceptedCount": 1,
+      "accepted": [
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 4,
+          "text": "Customer Profile tab contains Upload Your Documents and editable Profile Details."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M3-A6",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M3-U1",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": false,
+      "rankedPage": false,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M3-U2",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M3-U3",
+      "category": "unsupported",
+      "subtype": "false-premise-or-role-contrast",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M3-U4",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M3-C1",
+      "category": "ambiguous",
+      "subtype": "ambiguous",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M3-C2",
+      "category": "ambiguous",
+      "subtype": "ambiguous",
+      "eligiblePage": false,
+      "rankedPage": false,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 1,
+      "accepted": [
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 2,
+          "text": "It supports checking practical and assessment slots, CTS lecture and practical status, additional classes and tickets."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M4-A1",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M4-A2",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M4-A3",
+      "category": "answerable",
+      "subtype": "known-concept-regression",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M4-A4",
+      "category": "answerable",
+      "subtype": "known-concept-regression",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": true,
+      "acceptedCount": 3,
+      "accepted": [
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 2,
+          "text": "RTA File valid 6 months from last RTA test attended."
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 2,
+          "text": "RTA File valid 6 months from last RTA test attended. Renewal directly on RTA website incurs extra fee not included in Eco Drive packages."
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 2,
+          "text": "Learning Permit valid 3 months."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M4-A5",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M4-A6",
+      "category": "answerable",
+      "subtype": "known-concept-regression",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M4-U1",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": false,
+      "rankedPage": false,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M4-U2",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M4-U3",
+      "category": "unsupported",
+      "subtype": "false-premise-or-role-contrast",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M4-U4",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M4-C1",
+      "category": "ambiguous",
+      "subtype": "ambiguous",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M4-C2",
+      "category": "ambiguous",
+      "subtype": "ambiguous",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 2,
+      "accepted": [
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 15,
+          "text": "Confirmation says information and documents will be reviewed within 2 working days."
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 15,
+          "text": "Other Emirate Visa steps 3–4: review personal information, select relevant Dubai work/live/study declaration, submit request."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M5-A1",
+      "category": "answerable",
+      "subtype": "known-concept-regression",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": true,
+      "acceptedCount": 1,
+      "accepted": [
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M5-A2",
+      "category": "answerable",
+      "subtype": "known-concept-regression",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": true,
+      "acceptedCount": 4,
+      "accepted": [
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Theory Test, check required online/offline training. If incomplete, request completion."
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If incomplete, request completion."
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes."
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M5-A3",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M5-A4",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M5-A5",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M5-A6",
+      "category": "answerable",
+      "subtype": "candidate-new-or-paraphrase-unverified",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": true,
+      "acceptedCount": 3,
+      "accepted": [
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "If it persists after 24 hours, email LAIT or DTS support with a recent screenshot including date and time."
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "Repeated booking attempts while the e-wallet is empty can cause a glitch."
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "It may resolve itself after a few hours."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M5-U1",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": false,
+      "rankedPage": false,
+      "candidatePage": false,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M5-U2",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M5-U3",
+      "category": "unsupported",
+      "subtype": "unsupported",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M5-U4",
+      "category": "unsupported",
+      "subtype": "false-premise-or-role-contrast",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": false,
+      "acceptedCount": 0,
+      "accepted": [],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M5-C1",
+      "category": "ambiguous",
+      "subtype": "ambiguous",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": true,
+      "acceptedCount": 2,
+      "accepted": [
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated."
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "M5-C2",
+      "category": "ambiguous",
+      "subtype": "ambiguous",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": true,
+      "acceptedCount": 5,
+      "accepted": [
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Pay The Required Fees Error means test payment is not reflected in RTA."
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once."
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Wait until the wallet is funded before reapplying and avoid clicking the same error more than once."
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling."
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "If already paid, request payment clearance from CSR coordinators."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    },
+    {
+      "id": "KNOWN-RISK-Q3",
+      "category": "known-risk",
+      "eligiblePage": true,
+      "rankedPage": true,
+      "candidatePage": true,
+      "acceptedPage": true,
+      "acceptedCount": 1,
+      "accepted": [
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "MOT beginner male: 10 yard, 8 road, 2 night hours; female: 13 yard, 7 road."
+        }
+      ],
+      "finalAnswer": "not-evaluated"
+    }
+  ]
+}
