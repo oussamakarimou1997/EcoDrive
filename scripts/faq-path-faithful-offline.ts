@@ -31,6 +31,8 @@ for(const [i,c] of [...cases,{id:'KNOWN-RISK-Q3',category:'known-risk',module:fr
  const accepted=chunks.filter(x=>validateContextualAnswer(query,x.text,x.context)).slice(0,16);
  const reviewed=precise?accepted:ranked.filter(e=>e.tab==='training'&&!e.managed);
  const modelEligible=!!(active&&reviewed.length&&ranked.every(e=>e.tab==='training'&&!e.managed));
+ // Respect the actual handler's global 60-request/minute window; do not bypass production rules.
+ if(i===60)await new Promise(resolve=>setTimeout(resolve,61000));
  const response=await handleFAQSearch(new Request('https://offline.invalid/api/faq/search',{method:'POST',headers:{'content-type':'application/json','cf-connecting-ip':'192.0.2.'+(i+1)},body:JSON.stringify({query,category})}),env);
  const result=await response.json() as any;
  if(response.status!==200||!['answer','empty'].includes(result.status)||result.partial)throw Error('Unexpected handler result '+c.id+' '+JSON.stringify(result));
