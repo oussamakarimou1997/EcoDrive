@@ -110,12 +110,20 @@ function scopedProcedureKind(query:string){
  if(/^(?:which tab contains the traffic file number|where is the traffic file number displayed|which tab displays the traffic file number)$/.test(q))return 'traffic-file-tab';
  if(/^(?:which table column records when a cts request was made|which column shows the cts request time|which column records the time of a cts request)$/.test(q))return 'cts-request-time';
  if(/^(?:which tool tracks cts lecture attendance|what tool tracks cts lecture attendance|which tool is used to track cts lecture attendance)$/.test(q))return 'cts-attendance-tool';
+ if(/^(?:how much extra training follows an unsuccessful mot yard exam|how many hours of training are required after a failed mot yard test)$/.test(q))return 'mot-yard-failure';
+ if(/^(?:how much additional training follows an unsuccessful articulated assessment|how many extra training hours follow a failed articulated assessment)$/.test(q))return 'articulated-failure';
+ if(/^(?:which step is skipped by a student without a home country license|which step does a student without a home country license skip)$/.test(q))return 'no-home-license';
+ if(/^(?:how long should a student be told a completed but unupdated road test training cts issue will take|how long does a completed but not updated road test training cts issue take)$/.test(q))return 'road-cts-duration';
  return null;
 }
 function scopedProcedureSpan(kind:string,span:string,context:string){
  const rows=context.split(/(?<=[.!?])\s+/);
  const i=rows.indexOf(span);
  if(i<0||rows.filter(row=>row===span).length!==1)return false;
+ if(kind==='mot-yard-failure')return /^Failed yard test requires \d+ hours training; failed Initial Driving Assessment or road test requires \d+ hours training before reappearing\.$/i.test(span)&&i>0&&/^Motorcycle journey:/i.test(rows[i-1]);
+ if(kind==='articulated-failure')return /^Failed initial assessment or road test requires \d+ hours training; failed articulated assessment requires \d+ hours training\.$/i.test(span)&&i>0&&/^Heavy Truck journey:/i.test(rows[i-1]);
+ if(kind==='no-home-license')return /^Students without home-country license skip step \d+ and proceed to step \d+\.$/i.test(span);
+ if(kind==='road-cts-duration')return /^For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take \d+ hours\.$/i.test(span);
  if(kind==='bus-capacity')return /^Heavy bus holds more than \d+ passengers excluding driver\.$/i.test(span);
  if(kind==='traffic-file-tab')return /^CDD Info tab displays Student CDD Information including traffic file number, [^.]+\.$/i.test(span);
  if(kind==='cts-request-time')return /^CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message\.$/i.test(span);
