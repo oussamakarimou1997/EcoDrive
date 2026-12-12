@@ -1711,3 +1711,16 @@ test('resolver ticket comment scope preserves integrity and unrelated ticket que
  const unrelated='Ticket system escalates internal issues.';
  expect(resolveFAQEvidence('What does the ticket system do?',unrelated,unrelated).eligibleForSemanticReview).toBe(true);
 });
+
+test('resolver clause boundaries survive normalization for ticket and tab scopes',()=>{
+ const ticketQuery='Whose comments should staff review on a ticket?';
+ for(const separator of ['. ','; ','\n']){
+  const span='Review details'+separator+'Assigned agent comments.';
+  expect(resolveFAQEvidence(ticketQuery,span,'Ticket system handles requests. '+span).eligibleForSemanticReview).toBe(false);
+ }
+ const tabQuery='Which tab shows gear type and training week sequence?';
+ const span='Registration tab shows gear type. Training week sequence is recorded separately.';
+ expect(resolveFAQEvidence(tabQuery,span,span).eligibleForSemanticReview).toBe(false);
+ const valid='Registration tab shows gear type and training week sequence.';
+ expect(resolveFAQEvidence(tabQuery,valid,valid).eligibleForSemanticReview).toBe(true);
+});

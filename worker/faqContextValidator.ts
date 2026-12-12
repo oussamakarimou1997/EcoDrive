@@ -12,6 +12,8 @@ export function assessFAQContext(query:string,span:string,context:string){
  const inheritedSubjects=intent.subjects.filter(s=>!candidate.subjects.includes(s)&&surrounding.subjects.includes(s));
  const canonical=(s:string)=>normalizeFAQ(s).replace(/\bfailure\b/g,'failed');
  const answer=canonical(span);
+ // Split original evidence before normalization removes clause boundaries.
+ const answerClauses=span.normalize('NFKC').split(/[.!?;\n]+/).map(canonical).filter(Boolean);
  const conditions=intent.conditions.filter(s=>!['before','after','during','while'].includes(s)).map(canonical);
  const missingConditions=conditions.filter(s=>!new RegExp('\\b'+s+'\\b').test(answer));
  const groups=[['lmv','hvt','hvb','mot','hme','forklift'],['regular','flexi','lumpsum','vip','golden opportunity','golden chance','gcc package']];
@@ -41,7 +43,7 @@ export function assessFAQContext(query:string,span:string,context:string){
  const tabLookup=/^(?:which|what)\s+tab\b/.test(intent.normalized);
  const tabFields=[/\b(?:gear type|transmission type)\b/,/\b(?:training week sequence|training week order|order of training weeks)\b/];
  const requestedTabFields=tabLookup?tabFields.filter(field=>field.test(intent.normalized)):[];
- const tabClauses=answer.split(/(?<=[.!?;])\s+/).filter(clause=>/\btab\s+(?:shows?|displays?|contains?|lists?|includes?|provides?)\b/.test(clause));
+ const tabClauses=answerClauses.filter(clause=>/\btab\s+(?:shows?|displays?|contains?|lists?|includes?|provides?)\b/.test(clause));
  const missingTabFieldScope=requestedTabFields.length>0&&!tabClauses.some(clause=>
    (clause.match(/\btab\b/g)||[]).length===1&&requestedTabFields.every(field=>field.test(clause)));
  // Actor lookup for ticket comments: context may supply the ticket subject,
@@ -49,7 +51,7 @@ export function assessFAQContext(query:string,span:string,context:string){
  const ticketCommentLookup=intent.kind==='actor'&&intent.subjects.includes('ticket')&&
    /\bcomments?\b/.test(intent.normalized)&&/\b(?:check|review|read|monitor)\b/.test(intent.normalized);
  const commentOwner=/\b(?:(?:assigned\s+)?(?:team members?|agents?|staff members?|support staff|ticket owners?|assignees?)\s+comments?|comments?\s+(?:from|by)\s+(?:the\s+)?(?:assigned\s+)?(?:team members?|agents?|staff members?|support staff|ticket owners?|assignees?))\b/;
- const missingTicketCommentScope=ticketCommentLookup&&!answer.split(/(?<=[.!?;])\s+/).some(clause=>
+ const missingTicketCommentScope=ticketCommentLookup&&!answerClauses.some(clause=>
    /\b(?:check|review|read|monitor)\b/.test(clause)&&commentOwner.test(clause));
  const missingAttributes=intent.attributes.filter(a=>!candidate.attributes.includes(a)&&
    !(scopedDocumentHint&&/^documents?$/.test(a)));
