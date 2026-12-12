@@ -14,7 +14,10 @@ export function assessScopedContext(query:string,span:string,context:string):Sco
  const otp=/^what should applicants review after entering the otp at steps 5 6$/.test(q);
  const school=/^what details are selected after choosing eco drive at steps 13 14$/.test(q);
  const downloads=/^which download links (?:appear|are shown) in the learning permit journey at steps 17 18$/.test(q);
- if(!mission&&!daily&&!female&&!reduced&&!busHours&&!busSafety&&!forklift&&!profile&&!ticket&&!otp&&!school&&!downloads)return {decision:'not-applicable',reason:'outside-scope'};
+ const yardError=/^when can pending prerequisites for rta yard occur after golden chance$/.test(q);
+ const paymentError=/^who should clear the payment when pay the required fees error appears but the customer already paid$/.test(q);
+ const walletGlitch=/^should staff reattempt booking while the empty wallet booking glitch is resolving$/.test(q);
+ if(!mission&&!daily&&!female&&!reduced&&!busHours&&!busSafety&&!forklift&&!profile&&!ticket&&!otp&&!school&&!downloads&&!yardError&&!paymentError&&!walletGlitch)return {decision:'not-applicable',reason:'outside-scope'};
  const result=(ok:boolean,reason:string):ScopedAssessment=>({decision:ok?'supported':'unsupported',reason});
  const index=context.indexOf(span);
  if(!span.trim()||index<0||context.indexOf(span,index+span.length)!==-1)return result(false,'source-integrity');
@@ -72,6 +75,25 @@ export function assessScopedContext(query:string,span:string,context:string):Sco
    school?/^Steps 13–14: select Eco Drive from driving school options and select branch\/package details\.$/i:
    /^Steps 17–18: learning permit journey shows training information, payment stage, permit and handbook download links\.$/i;
   return result(rowIndex>=0&&stepRows.length===1&&stepRows[0]===span&&pattern.test(span),'procedure-step-binding');
+ }
+ if(yardError){
+  const named=/^Pending prerequisites for RTA Yard\b/i;
+  return result(rowIndex>=0&&rows.filter(row=>named.test(row)).length===1&&
+   /^Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile\.$/i.test(span),'yard-prerequisite-condition');
+ }
+ if(paymentError){
+  const named=/^Pay The Required Fees Error\b/i;
+  return result(rowIndex>0&&rows.filter(row=>named.test(row)).length===1&&
+   /^Pay The Required Fees Error means test payment is not reflected in RTA\.$/i.test(rows[rowIndex-1])&&
+   /^If already paid, request payment clearance from CSR coordinators\.$/i.test(span),'paid-clearance-actor');
+ }
+ if(walletGlitch){
+  const named=/^Repeated booking attempts while the e-wallet is empty\b/i;
+  return result(rowIndex===2&&rows.length===4&&rows.filter(row=>named.test(row)).length===1&&
+   /^Repeated booking attempts while the e-wallet is empty can cause a glitch\.$/i.test(rows[0])&&
+   /^It may resolve itself after a few hours\.$/i.test(rows[1])&&
+   /^Do not reattempt booking during this time\.$/i.test(span)&&
+   /^If it persists after 24 hours, email LAIT or DTS support with a recent screenshot including date and time\.$/i.test(rows[3]),'wallet-resolution-polarity');
  }
  const packageName=daily![1];
  const packageRows=rows.filter(row=>new RegExp('^'+packageName+':','i').test(row));

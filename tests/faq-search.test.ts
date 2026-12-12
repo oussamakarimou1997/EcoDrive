@@ -1904,3 +1904,39 @@ test('scoped download links preserve step and requested link scope',()=>{
   expect(validateContextualAnswer(c.query,wrong,wrong)).toBe(false);
  expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
 });
+
+test('scoped yard prerequisite binds prior Golden Chance and normal profile',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===20)!;
+ const page=getReviewedTrainingSource(5)!.pages.find(p=>p.page===2)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ for(const row of page.split(/(?<=[.!?])\s+/).filter(row=>row!==c.expected))
+  expect(validateContextualAnswer(c.query,row,page)).toBe(false);
+ for(const wrong of [c.expected.replace('Golden Chance','Golden Opportunity'),c.expected.replace('normal profile','Golden Chance profile'),c.expected.replace('previously attended','never attended')])
+  expect(validateContextualAnswer(c.query,wrong,page.replace(c.expected,wrong))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
+});
+test('scoped payment clearance binds named error paid condition and CSR actor',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===21)!;
+ const page=getReviewedTrainingSource(5)!.pages.find(p=>p.page===2)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ for(const row of page.split(/(?<=[.!?])\s+/).filter(row=>row!==c.expected))
+  expect(validateContextualAnswer(c.query,row,page)).toBe(false);
+ for(const wrong of [c.expected.replace('already paid','not paid'),c.expected.replace('CSR coordinators','DTS support')])
+  expect(validateContextualAnswer(c.query,wrong,page.replace(c.expected,wrong))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page.replace('Pay The Required Fees Error','Other Error'))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,c.expected)).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
+});
+test('scoped wallet glitch preserves resolution context and no retry polarity',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===22)!;
+ const page=getReviewedTrainingSource(5)!.pages.find(p=>p.page===3)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ for(const row of page.split(/(?<=[.!?])\s+/).filter(row=>row!==c.expected))
+  expect(validateContextualAnswer(c.query,row,page)).toBe(false);
+ const wrong='Reattempt booking during this time.';
+ expect(validateContextualAnswer(c.query,wrong,page.replace(c.expected,wrong))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page.replace('e-wallet is empty','e-wallet is funded'))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page.replace('It may resolve itself after a few hours. ',''))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,c.expected)).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
+});
