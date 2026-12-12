@@ -1,0 +1,3998 @@
+{
+  "run": 48969313640,
+  "job": 150616237610,
+  "summary": {
+    "hash": "8166f5765f889b708ba6da36cbde71c98a123978566e8ec20573b49ab4890f05",
+    "commit": "4e33d4db7d5e5aade806d28230b81c1b8e060533",
+    "total": 19,
+    "writeAttempts": 0,
+    "readQueries": [
+      "SELECT category,product_name,price_display,currency FROM prices WHERE price_status='valid' ORDER BY sort_order LIMIT 1000",
+      "SELECT json_extract(fields_json,'$.\"REGISTRATION OFFICES\"') AS office,json_extract(fields_json,'$.LOCATION') AS location FROM branch_info WHERE json_valid(fields_json) ORDER BY sort_order LIMIT 500",
+      "SELECT json_extract(fields_json,'$.Branch') AS branch,COUNT(*) AS total FROM instructors WHERE json_valid(fields_json) GROUP BY branch LIMIT 500",
+      "SELECT c.name AS center,r.route_code,r.title,s.name AS stop,t.pickup_time FROM transport_stop_times t JOIN transport_routes r ON r.id=t.route_id JOIN transport_centers c ON c.id=r.center_id JOIN transport_stops s ON s.id=t.stop_id AND s.route_id=r.id JOIN transport_trips p ON p.id=t.trip_id AND p.route_id=r.id WHERE r.active=1 AND s.active=1 AND p.active=1 ORDER BY r.route_code,s.position,t.pickup_time LIMIT 1500",
+      "SELECT id,question,answer,category,source_ref,revision,status FROM faq_entries WHERE status='approved' ORDER BY updated_at DESC,id LIMIT 500",
+      "SELECT e.id,e.question,e.answer,e.category,e.source_ref,e.revision,e.status FROM faq_knowledge_chunks k JOIN faq_entries e ON e.id=k.entry_id AND e.revision=k.revision AND e.answer=k.text WHERE e.status='approved' ORDER BY e.id LIMIT 500"
+    ],
+    "spanCount": 57,
+    "stages": {
+      "validator-rejection": 51,
+      "accepted": 6
+    }
+  },
+  "rows": [
+    {
+      "id": "M1-A1",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "Does the school offer category 7?",
+      "requiredFacts": [
+        "No; Light Mechanical Equipment is not offered."
+      ],
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 3,
+        "span": "RTA categories offered: 1 Motorcycle MOT, 3 LMV, 4 HVT, 6 HVB, 8 HME. Category 5 Light Bus and 7 Light Mechanical Equipment are not offered."
+      },
+      "intent": {
+        "kind": "confirmation",
+        "subjects": [],
+        "conditions": [],
+        "attributes": [],
+        "explicitNumbers": [
+          "7"
+        ],
+        "normalized": "does the school offer category 7"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "RTA categories offered: 1 Motorcycle MOT, 3 LMV, 4 HVT, 6 HVB, 8 HME. Category 5 Light Bus and 7 Light Mechanical Equipment are not offered."
+      ],
+      "spans": [
+        {
+          "text": "RTA categories offered: 1 Motorcycle MOT, 3 LMV, 4 HVT, 6 HVB, 8 HME.",
+          "index": 0,
+          "previous": "",
+          "next": "Category 5 Light Bus and 7 Light Mechanical Equipment are not offered.",
+          "rank": 2,
+          "score": 6.13252688003908,
+          "matchedTerms": 2,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-span-anchor"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Category 5 Light Bus and 7 Light Mechanical Equipment are not offered.",
+          "index": 1,
+          "previous": "RTA categories offered: 1 Motorcycle MOT, 3 LMV, 4 HVT, 6 HVB, 8 HME.",
+          "next": "",
+          "rank": 1,
+          "score": 7.819085009768877,
+          "matchedTerms": 2,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:school"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 3,
+          "text": "Category 5 Light Bus and 7 Light Mechanical Equipment are not offered.",
+          "score": 7.819085009768877,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 3,
+          "text": "RTA categories offered: 1 Motorcycle MOT, 3 LMV, 4 HVT, 6 HVB, 8 HME.",
+          "score": 6.13252688003908,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M1-A2",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": false,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "answer"
+      },
+      "query": "Which packages can a heavy mechanical equipment learner choose?",
+      "requiredFacts": [
+        "Regular and Lumpsum."
+      ],
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 5,
+        "span": "LMV packages Regular, Flexi, Lumpsum, VIP. MOT Regular, Flexi, Lumpsum. HVT, HVB and HME Regular and Lumpsum."
+      },
+      "intent": {
+        "kind": "attribute",
+        "subjects": [],
+        "conditions": [],
+        "attributes": [],
+        "explicitNumbers": [],
+        "normalized": "which packages can a heavy mechanical equipment learner choose"
+      },
+      "eligibleCount": 1,
+      "sourceTexts": [
+        "LMV packages Regular, Flexi, Lumpsum, VIP. MOT Regular, Flexi, Lumpsum. HVT, HVB and HME Regular and Lumpsum."
+      ],
+      "spans": [
+        {
+          "text": "LMV packages Regular, Flexi, Lumpsum, VIP.",
+          "index": 0,
+          "previous": "",
+          "next": "MOT Regular, Flexi, Lumpsum.",
+          "rank": 1,
+          "score": 2.35,
+          "matchedTerms": 2,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:choose"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "MOT Regular, Flexi, Lumpsum.",
+          "index": 1,
+          "previous": "LMV packages Regular, Flexi, Lumpsum, VIP.",
+          "next": "HVT, HVB and HME Regular and Lumpsum.",
+          "rank": 3,
+          "score": 1.6,
+          "matchedTerms": 2,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-span-anchor"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "HVT, HVB and HME Regular and Lumpsum.",
+          "index": 2,
+          "previous": "MOT Regular, Flexi, Lumpsum.",
+          "next": "",
+          "rank": 2,
+          "score": 2.35,
+          "matchedTerms": 2,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:choose"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 5,
+          "text": "LMV packages Regular, Flexi, Lumpsum, VIP.",
+          "score": 2.35,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 5,
+          "text": "HVT, HVB and HME Regular and Lumpsum.",
+          "score": 2.35,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 5,
+          "text": "MOT Regular, Flexi, Lumpsum.",
+          "score": 1.6,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "answer",
+        "answer": {
+          "text": "HVT, HVB and HME Regular and Lumpsum.",
+          "references": [
+            {
+              "title": "Training Module - 1 v.1.pdf",
+              "tab": "training",
+              "page": 5
+            }
+          ]
+        },
+        "mode": "keyword",
+        "partial": false
+      }
+    },
+    {
+      "id": "M1-A3",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "How many highway training hours are allocated in the mid-experienced LMV plan?",
+      "requiredFacts": [
+        "1 hour."
+      ],
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 12,
+        "span": "Mid experienced 15 hours/30 classes: 9 stages 2–3 including night, 4 stage 4, 1 independent, 1 highway."
+      },
+      "intent": {
+        "kind": "quantity",
+        "subjects": [
+          "lmv"
+        ],
+        "conditions": [
+          "experienced"
+        ],
+        "attributes": [
+          "hours"
+        ],
+        "explicitNumbers": [],
+        "normalized": "how many highway training hours are allocated in the mid experienced lmv plan"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "Beginner 20 hours/40 classes: 11 stages 1–3 including night, 5 stage 4 yard, 2 independent, 2 highway. Mid experienced 15 hours/30 classes: 9 stages 2–3 including night, 4 stage 4, 1 independent, 1 highway. Experienced 10 hours/20 classes: 6 stages 2–3 including night, 2 stage 4, 1 independent, 1 highway."
+      ],
+      "spans": [
+        {
+          "text": "Beginner 20 hours/40 classes: 11 stages 1–3 including night, 5 stage 4 yard, 2 independent, 2 highway.",
+          "index": 0,
+          "previous": "",
+          "next": "Mid experienced 15 hours/30 classes: 9 stages 2–3 including night, 4 stage 4, 1 independent, 1 highway.",
+          "rank": 3,
+          "score": 9.706281897991701,
+          "matchedTerms": 4,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:allocat,lmv,plan"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Mid experienced 15 hours/30 classes: 9 stages 2–3 including night, 4 stage 4, 1 independent, 1 highway.",
+          "index": 1,
+          "previous": "Beginner 20 hours/40 classes: 11 stages 1–3 including night, 5 stage 4 yard, 2 independent, 2 highway.",
+          "next": "Experienced 10 hours/20 classes: 6 stages 2–3 including night, 2 stage 4, 1 independent, 1 highway.",
+          "rank": 1,
+          "score": 16.99819876935895,
+          "matchedTerms": 4,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:allocat,lmv,plan"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Experienced 10 hours/20 classes: 6 stages 2–3 including night, 2 stage 4, 1 independent, 1 highway.",
+          "index": 2,
+          "previous": "Mid experienced 15 hours/30 classes: 9 stages 2–3 including night, 4 stage 4, 1 independent, 1 highway.",
+          "next": "",
+          "rank": 2,
+          "score": 13.993305893227422,
+          "matchedTerms": 4,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:allocat,lmv,plan"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 12,
+          "text": "Mid experienced 15 hours/30 classes: 9 stages 2–3 including night, 4 stage 4, 1 independent, 1 highway.",
+          "score": 16.99819876935895,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 12,
+          "text": "Experienced 10 hours/20 classes: 6 stages 2–3 including night, 2 stage 4, 1 independent, 1 highway.",
+          "score": 13.993305893227422,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 12,
+          "text": "Beginner 20 hours/40 classes: 11 stages 1–3 including night, 5 stage 4 yard, 2 independent, 2 highway.",
+          "score": 9.706281897991701,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 3 practical training 2, RTA Smart Yard Test, independent training, Initial Driving Assessment, highway training.",
+          "score": 8.832409204570757,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 2,
+          "text": "Experienced 10 hours: 4 stage 2 and 3, 1 night, 1 stage 4, 4 articulated.",
+          "score": 8.793870941094909,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 5,
+          "text": "Experienced 10 hours: 7 stage 2 and 3, 1 night, 2 stage 4.",
+          "score": 8.793870941094909,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "LMV journey: stage 1 file opening and registration, theory training, mock test, theory test.",
+          "score": 7.434367734931871,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 2 practical training 1, stages 1–3, night training, stage 4, Internal Smart Yard Assessment.",
+          "score": 6.877165950895433,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "Experienced male: 4 yard, 4 road, 2 night; female: 6 yard, 4 road.",
+          "score": 6.451479755682524,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 2,
+          "text": "Holders of Dubai LMV, light bus or heavy bus license: 10 hours.",
+          "score": 6.008424259796274,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 5,
+          "text": "Holders of Dubai LMV, light bus or heavy truck license: 10 hours.",
+          "score": 6.008424259796274,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 13,
+          "text": "Training covers car controls, traffic regulations, lane discipline and different driving conditions.",
+          "score": 5.529411055759644,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 13,
+          "text": "New learners minimum 20 hours.",
+          "score": 4.91550744487198,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 11,
+          "text": "LMV 20 hours for less than 2 years experience or no home-country license.",
+          "score": 4.738194927874579,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 13,
+          "text": "LMV learners above 17 years and 6 months; license issued at 18.",
+          "score": 4.1313695861207576,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 2,
+          "text": "Heavy Truck beginner 20 hours: 2 stage 1, 9 stage 2 and 3, 1 night, 4 stage 4, 4 articulated.",
+          "score": 3.943755453132779,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 5,
+          "text": "Heavy Bus beginner 20 hours: 2 stage 1, 13 stage 2 and 3, 1 night, 4 stage 4.",
+          "score": 3.943755453132779,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 4 RTA Road Test and license issue.",
+          "score": 3.7957397117672933,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "MOT beginner male: 10 yard, 8 road, 2 night hours; female: 13 yard, 7 road.",
+          "score": 3.505795403234462,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "Ten-hour course applies to home-country license held more than two years.",
+          "score": 3.505795403234462,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 11,
+          "text": "15 hours for 2 years and less than 5 years; 10 hours for 5 years and above.",
+          "score": 3.236617613937492,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "HVB/HVT to LMV (A-M): Optional,2,N/A,N/A,Yes.",
+          "score": 2.8938529190415463,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Columns: theory lectures, practical hours, theory test, smart yard test, road test.",
+          "score": 2.6735261212110837,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 13,
+          "text": "Avoid exact experience boundary questions because wording differs from page 11.",
+          "score": 2.508073943312539,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Heavy Truck to Heavy Bus: Optional,10,N/A,N/A,Yes.",
+          "score": 1.3922756051044591,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Any Category to Heavy Forklift: 5,20,Yes,Yes,N/A.",
+          "score": 1.3922756051044591,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 11,
+          "text": "Both reduced courses require original valid home-country license.",
+          "score": 1.3321864784234239,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "UAE license holders exemptions.",
+          "score": 1.3321864784234239,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Light Vehicle (M) to Heavy Truck: 9,10,Yes,Yes,Yes.",
+          "score": 1.3321864784234239,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Light Vehicle (M) to Heavy Bus: 8,10,Yes,Yes,Yes.",
+          "score": 0.8291841123780512,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Light Vehicle (A) to Light Vehicle (M): N/A,N/A,N/A,N/A,Yes.",
+          "score": 0.8291841123780512,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Heavy Bus to Heavy Truck: Optional,10,N/A,Yes,Yes.",
+          "score": 0.8291841123780512,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Heavy Forklift to Any Category: 8,20,Yes,Yes,Yes.",
+          "score": 0.8291841123780512,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M1-A5",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "How much extra training follows an unsuccessful motorcycle yard exam?",
+      "requiredFacts": [
+        "2 hours."
+      ],
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 10,
+        "span": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license. Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing."
+      },
+      "intent": {
+        "kind": "unknown",
+        "subjects": [
+          "mot"
+        ],
+        "conditions": [],
+        "attributes": [
+          "yard"
+        ],
+        "explicitNumbers": [],
+        "normalized": "how much extra training follows an unsuccessful motorcycle yard exam"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license. Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing."
+      ],
+      "spans": [
+        {
+          "text": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license.",
+          "index": 0,
+          "previous": "",
+          "next": "Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing.",
+          "rank": 1,
+          "score": 12.46274504575162,
+          "matchedTerms": 3,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:extra,follow,unsuccessful"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing.",
+          "index": 1,
+          "previous": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license.",
+          "next": "",
+          "rank": 2,
+          "score": 10.961167731814532,
+          "matchedTerms": 3,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:extra,follow,unsuccessful"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license.",
+          "score": 12.46274504575162,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing.",
+          "score": 10.961167731814532,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "MOT beginner male: 10 yard, 8 road, 2 night hours; female: 13 yard, 7 road.",
+          "score": 8.840884613318963,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 4,
+          "text": "Disability training file follows medical report recommendations.",
+          "score": 8.630015225985206,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "Experienced male: 4 yard, 4 road, 2 night; female: 6 yard, 4 road.",
+          "score": 7.3393072993818755,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 8,
+          "text": "Motorcycle training covers balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette.",
+          "score": 6.12448928899447,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 4,
+          "text": "General eligibility: minimum 17 years, Dubai resident or valid UAE residency visa, valid eye test from RTA-approved optical center, medically fit.",
+          "score": 3.4520060903940823,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 8,
+          "text": "Without valid foreign motorcycle license minimum 20 hours; with valid foreign motorcycle license minimum 10 hours, subject to course eligibility on page 7.",
+          "score": 3.136454432237527,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 8,
+          "text": "Minimum age 17.",
+          "score": 2.449795715597788,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "Ten-hour course applies to home-country license held more than two years.",
+          "score": 1.8867042228713802,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M1-A6",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "What riding skills are covered in motorcycle lessons?",
+      "requiredFacts": [
+        "Balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette."
+      ],
+      "source": {
+        "revision": "training-module-1-v1-text-subset",
+        "page": 8,
+        "span": "Motorcycle training covers balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette. Minimum age 17. Without valid foreign motorcycle license minimum 20 hours; with valid foreign motorcycle license minimum 10 hours, subject to course eligibility on page 7."
+      },
+      "intent": {
+        "kind": "attribute",
+        "subjects": [
+          "mot"
+        ],
+        "conditions": [],
+        "attributes": [],
+        "explicitNumbers": [],
+        "normalized": "what riding skills are covered in motorcycle lessons"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "Motorcycle training covers balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette. Minimum age 17. Without valid foreign motorcycle license minimum 20 hours; with valid foreign motorcycle license minimum 10 hours, subject to course eligibility on page 7."
+      ],
+      "spans": [
+        {
+          "text": "Motorcycle training covers balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette.",
+          "index": 0,
+          "previous": "",
+          "next": "Minimum age 17.",
+          "rank": 1,
+          "score": 12.518938443666908,
+          "matchedTerms": 3,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:skill"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Minimum age 17.",
+          "index": 1,
+          "previous": "Motorcycle training covers balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette.",
+          "next": "Without valid foreign motorcycle license minimum 20 hours; with valid foreign motorcycle license minimum 10 hours, subject to course eligibility on page 7.",
+          "rank": 2,
+          "score": 5.007575377466764,
+          "matchedTerms": 3,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-span-anchor"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Without valid foreign motorcycle license minimum 20 hours; with valid foreign motorcycle license minimum 10 hours, subject to course eligibility on page 7.",
+          "index": 2,
+          "previous": "Minimum age 17.",
+          "next": "",
+          "rank": 3,
+          "score": 4.255483034305204,
+          "matchedTerms": 3,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:skill"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 8,
+          "text": "Motorcycle training covers balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette.",
+          "score": 12.518938443666908,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 8,
+          "text": "Minimum age 17.",
+          "score": 5.007575377466764,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 8,
+          "text": "Without valid foreign motorcycle license minimum 20 hours; with valid foreign motorcycle license minimum 10 hours, subject to course eligibility on page 7.",
+          "score": 4.255483034305204,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M2-A3",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": true,
+        "status": "empty"
+      },
+      "query": "What must be passed before the forklift RTA yard test?",
+      "requiredFacts": [
+        "Internal Yard Assessment."
+      ],
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 8,
+        "span": "Heavy Forklift: complete 5 hours theory including 5 lectures before RTA theory test. Pass theory before training up to Internal Yard Assessment. Pass Internal Yard Assessment before RTA yard test."
+      },
+      "intent": {
+        "kind": "action",
+        "subjects": [
+          "forklift"
+        ],
+        "conditions": [
+          "before"
+        ],
+        "attributes": [
+          "yard",
+          "test"
+        ],
+        "explicitNumbers": [],
+        "normalized": "what must be passed before the forklift rta yard test"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "Heavy Forklift: complete 5 hours theory including 5 lectures before RTA theory test. Pass theory before training up to Internal Yard Assessment. Pass Internal Yard Assessment before RTA yard test."
+      ],
+      "spans": [
+        {
+          "text": "Heavy Forklift: complete 5 hours theory including 5 lectures before RTA theory test.",
+          "index": 0,
+          "previous": "",
+          "next": "Pass theory before training up to Internal Yard Assessment.",
+          "rank": 4,
+          "score": 14.012468253598293,
+          "matchedTerms": 6,
+          "valid": true,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "accepted"
+          ],
+          "stage": "accepted",
+          "reason": null
+        },
+        {
+          "text": "Pass theory before training up to Internal Yard Assessment.",
+          "index": 1,
+          "previous": "Heavy Forklift: complete 5 hours theory including 5 lectures before RTA theory test.",
+          "next": "Pass Internal Yard Assessment before RTA yard test.",
+          "rank": 2,
+          "score": 15.477575339686538,
+          "matchedTerms": 6,
+          "valid": true,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "accepted"
+          ],
+          "stage": "accepted",
+          "reason": null
+        },
+        {
+          "text": "Pass Internal Yard Assessment before RTA yard test.",
+          "index": 2,
+          "previous": "Pass theory before training up to Internal Yard Assessment.",
+          "next": "",
+          "rank": 1,
+          "score": 16.933199809785886,
+          "matchedTerms": 6,
+          "valid": true,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "accepted"
+          ],
+          "stage": "accepted",
+          "reason": null
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 8,
+          "text": "Pass Internal Yard Assessment before RTA yard test.",
+          "score": 16.933199809785886,
+          "valid": true
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 8,
+          "text": "Pass theory before training up to Internal Yard Assessment.",
+          "score": 15.477575339686538,
+          "valid": true
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 16,
+          "text": "Failed Golden Chance road test: ECO profile automatically reactivates to selected package; RTA portal profile must be resubmitted to driving institute, select Eco Drive.",
+          "score": 14.016309587105097,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 8,
+          "text": "Heavy Forklift: complete 5 hours theory including 5 lectures before RTA theory test.",
+          "score": 14.012468253598293,
+          "valid": true
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Failure of final road test requires practical training including Yard Assessment and RTA Yard Test before road retake.",
+          "score": 11.1905307151995,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing.",
+          "score": 9.990530715199501,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license.",
+          "score": 9.503972585469704,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 10,
+          "text": "Heavy Forklift journey diagram: registration, 5 theory lectures live/online, optional mock test, theory test, practical training, Initial Driving Assessment, RTA final test, collect UAE license.",
+          "score": 9.321596663822751,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 3 practical training 2, RTA Smart Yard Test, independent training, Initial Driving Assessment, highway training.",
+          "score": 8.379600498983171,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 4,
+          "text": "Heavy Truck journey: registration and RTA file opening, 9 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, mandatory 4 hours articulated training, Articulated Assessment Test, RTA Road Test, collect UAE license.",
+          "score": 8.379600498983171,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Golden Opportunity requires valid original home-country license; theory lectures optional, theory, yard and road tests.",
+          "score": 8.303972585469703,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile.",
+          "score": 7.853972585469703,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 10,
+          "text": "Failed initial assessment or final test requires 4 hours training before retake.",
+          "score": 7.289820047150817,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC package theory lectures optional, theory and road tests, yard optional.",
+          "score": 7.221513286821029,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 2 practical training 1, stages 1–3, night training, stage 4, Internal Smart Yard Assessment.",
+          "score": 5.979600498983172,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Pay The Required Fees Error means test payment is not reflected in RTA.",
+          "score": 5.562332136384849,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 4 RTA Road Test and license issue.",
+          "score": 5.001051542624725,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling.",
+          "score": 4.961981758841054,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "score": 4.848890266114646,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "score": 4.848890266114646,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 4,
+          "text": "Failed initial assessment or road test requires 4 hours training; failed articulated assessment requires 2 hours training.",
+          "score": 3.801051542624725,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "LMV journey: stage 1 file opening and registration, theory training, mock test, theory test.",
+          "score": 3.3510515426247247,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Golden Visa holders and Cabin Crew eligible for GCC package.",
+          "score": 2.6429643304625827,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "If already paid, request payment clearance from CSR coordinators.",
+          "score": 2.5298728377361748,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet.",
+          "score": 2.2623321363848485,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC course: valid or expired GCC license issued by GCC/exempted country.",
+          "score": 1.6298728377361744,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC nationals direct conversion without exams.",
+          "score": 1.6298728377361744,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M2-A4",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "How much additional training follows an unsuccessful articulated assessment?",
+      "requiredFacts": [
+        "2 hours."
+      ],
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 4,
+        "span": "Heavy Truck journey: registration and RTA file opening, 9 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, mandatory 4 hours articulated training, Articulated Assessment Test, RTA Road Test, collect UAE license. Failed initial assessment or road test requires 4 hours training; failed articulated assessment requires 2 hours training."
+      },
+      "intent": {
+        "kind": "unknown",
+        "subjects": [],
+        "conditions": [],
+        "attributes": [],
+        "explicitNumbers": [],
+        "normalized": "how much additional training follows an unsuccessful articulated assessment"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "Heavy Truck journey: registration and RTA file opening, 9 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, mandatory 4 hours articulated training, Articulated Assessment Test, RTA Road Test, collect UAE license. Failed initial assessment or road test requires 4 hours training; failed articulated assessment requires 2 hours training."
+      ],
+      "spans": [
+        {
+          "text": "Heavy Truck journey: registration and RTA file opening, 9 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, mandatory 4 hours articulated training, Articulated Assessment Test, RTA Road Test, collect UAE license.",
+          "index": 0,
+          "previous": "",
+          "next": "Failed initial assessment or road test requires 4 hours training; failed articulated assessment requires 2 hours training.",
+          "rank": 1,
+          "score": 9.202482290459844,
+          "matchedTerms": 3,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:additional,follow,unsuccessful"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Failed initial assessment or road test requires 4 hours training; failed articulated assessment requires 2 hours training.",
+          "index": 1,
+          "previous": "Heavy Truck journey: registration and RTA file opening, 9 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, mandatory 4 hours articulated training, Articulated Assessment Test, RTA Road Test, collect UAE license.",
+          "next": "",
+          "rank": 2,
+          "score": 9.202482290459844,
+          "matchedTerms": 3,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:additional,follow,unsuccessful"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 4,
+          "text": "Heavy Truck journey: registration and RTA file opening, 9 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, mandatory 4 hours articulated training, Articulated Assessment Test, RTA Road Test, collect UAE license.",
+          "score": 9.202482290459844,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 4,
+          "text": "Failed initial assessment or road test requires 4 hours training; failed articulated assessment requires 2 hours training.",
+          "score": 9.202482290459844,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 4,
+          "text": "Disability training file follows medical report recommendations.",
+          "score": 7.5107836501143606,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 2,
+          "text": "It supports checking practical and assessment slots, CTS lecture and practical status, additional classes and tickets.",
+          "score": 7.5107836501143606,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license.",
+          "score": 5.005257713123624,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing.",
+          "score": 5.005257713123624,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 2 practical training 1, stages 1–3, night training, stage 4, Internal Smart Yard Assessment.",
+          "score": 5.005257713123624,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 3 practical training 2, RTA Smart Yard Test, independent training, Initial Driving Assessment, highway training.",
+          "score": 5.005257713123624,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Failure of final road test requires practical training including Yard Assessment and RTA Yard Test before road retake.",
+          "score": 5.005257713123624,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 7,
+          "text": "Heavy Bus journey: registration, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, RTA Road Test, collect UAE license.",
+          "score": 5.005257713123624,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 7,
+          "text": "Failed initial assessment or road test requires 4 hours training; failed yard test requires 2 hours training.",
+          "score": 5.005257713123624,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "LMV journey: stage 1 file opening and registration, theory training, mock test, theory test.",
+          "score": 3.5036803991865373,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 4,
+          "text": "General eligibility: minimum 17 years, Dubai resident or valid UAE residency visa, valid eye test from RTA-approved optical center, medically fit.",
+          "score": 3.0043134600457444,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 2,
+          "text": "ECO Admin Application manages customer data, registration, class scheduling, file transfers, instructor schedules and payments.",
+          "score": 3.0043134600457444,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 4 RTA Road Test and license issue.",
+          "score": 2.0021030852494497,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Golden Opportunity requires valid original home-country license; theory lectures optional, theory, yard and road tests.",
+          "score": 2.0021030852494497,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC course: valid or expired GCC license issued by GCC/exempted country.",
+          "score": 0.8759200997966342,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC nationals direct conversion without exams.",
+          "score": 0.8759200997966342,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Golden Visa holders and Cabin Crew eligible for GCC package.",
+          "score": 0.8759200997966342,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC package theory lectures optional, theory and road tests, yard optional.",
+          "score": 0.8759200997966342,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M2-A5",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "What passenger capacity defines a heavy bus in the material?",
+      "requiredFacts": [
+        "More than 26 excluding driver."
+      ],
+      "source": {
+        "revision": "training-module-2-v1-text-subset",
+        "page": 6,
+        "span": "Heavy Bus category 6; learners above 21 years. Heavy bus holds more than 26 passengers excluding driver. Training includes passenger safety, difficult driving conditions and emergency response."
+      },
+      "intent": {
+        "kind": "attribute",
+        "subjects": [
+          "hvb"
+        ],
+        "conditions": [],
+        "attributes": [],
+        "explicitNumbers": [],
+        "normalized": "what passenger capacity defines a heavy bus in the material"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "Heavy Bus category 6; learners above 21 years. Heavy bus holds more than 26 passengers excluding driver. Training includes passenger safety, difficult driving conditions and emergency response."
+      ],
+      "spans": [
+        {
+          "text": "Heavy Bus category 6; learners above 21 years.",
+          "index": 0,
+          "previous": "",
+          "next": "Heavy bus holds more than 26 passengers excluding driver.",
+          "rank": 3,
+          "score": 4.003261917421019,
+          "matchedTerms": 2,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:capacity,define,material"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Heavy bus holds more than 26 passengers excluding driver.",
+          "index": 1,
+          "previous": "Heavy Bus category 6; learners above 21 years.",
+          "next": "Training includes passenger safety, difficult driving conditions and emergency response.",
+          "rank": 1,
+          "score": 7.008154793552548,
+          "matchedTerms": 2,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:capacity,define,material"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Training includes passenger safety, difficult driving conditions and emergency response.",
+          "index": 2,
+          "previous": "Heavy bus holds more than 26 passengers excluding driver.",
+          "next": "",
+          "rank": 2,
+          "score": 5.808154793552548,
+          "matchedTerms": 2,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:capacity,define,material"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 6,
+          "text": "Heavy bus holds more than 26 passengers excluding driver.",
+          "score": 7.008154793552548,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 6,
+          "text": "Training includes passenger safety, difficult driving conditions and emergency response.",
+          "score": 5.808154793552548,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 6,
+          "text": "Heavy Bus category 6; learners above 21 years.",
+          "score": 4.003261917421019,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M3-A1",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "Which tab contains the traffic file number?",
+      "requiredFacts": [
+        "CDD Info."
+      ],
+      "source": {
+        "revision": "training-module-3-v1-text-subset",
+        "page": 5,
+        "span": "CDD Info tab displays Student CDD Information including traffic file number, license application ID, application status and document expiry fields. Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time. Topics shown include Attitude and Responsibilities, Traffic Rules and Regulations, Characteristics of Road Users, Driver's Condition and Driving Environment."
+      },
+      "intent": {
+        "kind": "attribute",
+        "subjects": [],
+        "conditions": [],
+        "attributes": [],
+        "explicitNumbers": [],
+        "normalized": "which tab contains the traffic file number"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "CDD Info tab displays Student CDD Information including traffic file number, license application ID, application status and document expiry fields. Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time. Topics shown include Attitude and Responsibilities, Traffic Rules and Regulations, Characteristics of Road Users, Driver's Condition and Driving Environment."
+      ],
+      "spans": [
+        {
+          "text": "CDD Info tab displays Student CDD Information including traffic file number, license application ID, application status and document expiry fields.",
+          "index": 0,
+          "previous": "",
+          "next": "Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time.",
+          "rank": 1,
+          "score": 15.329868659883239,
+          "matchedTerms": 4,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:contain"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time.",
+          "index": 1,
+          "previous": "CDD Info tab displays Student CDD Information including traffic file number, license application ID, application status and document expiry fields.",
+          "next": "Topics shown include Attitude and Responsibilities, Traffic Rules and Regulations, Characteristics of Road Users, Driver's Condition and Driving Environment.",
+          "rank": 3,
+          "score": 8.650282210355027,
+          "matchedTerms": 4,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:contain"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Topics shown include Attitude and Responsibilities, Traffic Rules and Regulations, Characteristics of Road Users, Driver's Condition and Driving Environment.",
+          "index": 2,
+          "previous": "Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time.",
+          "next": "",
+          "rank": 5,
+          "score": 6.615137402137158,
+          "matchedTerms": 4,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:contain"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 5,
+          "text": "CDD Info tab displays Student CDD Information including traffic file number, license application ID, application status and document expiry fields.",
+          "score": 15.329868659883239,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 4,
+          "text": "Customer Profile tab contains Upload Your Documents and editable Profile Details.",
+          "score": 9.643339420787084,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 5,
+          "text": "Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time.",
+          "score": 8.650282210355027,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 4,
+          "text": "Course tab shows Registration Details including course name, course type, gear type, theory and practical class counts, training week sequence and weekly hours.",
+          "score": 7.201538037381964,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 5,
+          "text": "Topics shown include Attitude and Responsibilities, Traffic Rules and Regulations, Characteristics of Road Users, Driver's Condition and Driving Environment.",
+          "score": 6.615137402137158,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 4,
+          "text": "Course Details lists file opening and registration, theory training, mock test, theory test, practical stages 2 and 3, stage 4 and Internal Smart Yard Assessment, with payment and completion or scheduling status.",
+          "score": 5.057945776367996,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M3-A3",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "Which table column records when a CTS request was made?",
+      "requiredFacts": [
+        "Request Time."
+      ],
+      "source": {
+        "revision": "training-module-3-v1-text-subset",
+        "page": 8,
+        "span": "Integrator DI menu contains CTS Schedule Class, CTS Lecture Attendance Info, Customer CDD and Exam Result. CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message. Success appears in response code and message for successful entries."
+      },
+      "intent": {
+        "kind": "attribute",
+        "subjects": [],
+        "conditions": [],
+        "attributes": [],
+        "explicitNumbers": [],
+        "normalized": "which table column records when a cts request was made"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "Integrator DI menu contains CTS Schedule Class, CTS Lecture Attendance Info, Customer CDD and Exam Result. CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message. Success appears in response code and message for successful entries."
+      ],
+      "spans": [
+        {
+          "text": "Integrator DI menu contains CTS Schedule Class, CTS Lecture Attendance Info, Customer CDD and Exam Result.",
+          "index": 0,
+          "previous": "",
+          "next": "CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message.",
+          "rank": 3,
+          "score": 7.941826137544899,
+          "matchedTerms": 4,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:record,wa,made"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message.",
+          "index": 1,
+          "previous": "Integrator DI menu contains CTS Schedule Class, CTS Lecture Attendance Info, Customer CDD and Exam Result.",
+          "next": "Success appears in response code and message for successful entries.",
+          "rank": 1,
+          "score": 15.638170019537755,
+          "matchedTerms": 4,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:record,wa,made"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Success appears in response code and message for successful entries.",
+          "index": 2,
+          "previous": "CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message.",
+          "next": "",
+          "rank": 4,
+          "score": 6.255268007815102,
+          "matchedTerms": 4,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-span-anchor"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message. Success appears in response code and message for successful entries.",
+          "index": 1,
+          "previous": "Integrator DI menu contains CTS Schedule Class, CTS Lecture Attendance Info, Customer CDD and Exam Result.",
+          "next": "",
+          "rank": 2,
+          "score": 15.638170019537755,
+          "matchedTerms": 4,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:record,wa,made"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 8,
+          "text": "CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message.",
+          "score": 15.638170019537755,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 8,
+          "text": "CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message. Success appears in response code and message for successful entries.",
+          "score": 15.638170019537755,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 8,
+          "text": "Integrator DI menu contains CTS Schedule Class, CTS Lecture Attendance Info, Customer CDD and Exam Result.",
+          "score": 7.941826137544899,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 8,
+          "text": "Success appears in response code and message for successful entries.",
+          "score": 6.255268007815102,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet.",
+          "score": 5.500067581390406,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "score": 5.500067581390406,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "score": 3.93530230270286,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "If already paid, request payment clearance from CSR coordinators.",
+          "score": 3.6873573050880246,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Theory Test, check required online/offline training. If incomplete, request completion.",
+          "score": 3.3028430040541865,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If incomplete, request completion.",
+          "score": 3.3028430040541865,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours.",
+          "score": 3.3028430040541865,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue.",
+          "score": 3.3028430040541865,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 9,
+          "text": "Ticket system escalates internal issues and requests to departments.",
+          "score": 3.3028430040541865,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 9,
+          "text": "Verify lecture attendance through CTS before submitting.",
+          "score": 3.3028430040541865,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling.",
+          "score": 2.4951747052588766,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "score": 2.4951747052588766,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "score": 2.2487441729730633,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Pay The Required Fees Error means test payment is not reflected in RTA.",
+          "score": 2.0007991753582273,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Theory Test, check required online/offline training.",
+          "score": 1.6162848743243892,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 9,
+          "text": "Monitor and follow up; check assigned team member comments.",
+          "score": 1.6162848743243892,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 9,
+          "text": "Incorrect details may lead to closure with reason; resubmit accurate details.",
+          "score": 1.6162848743243892,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile.",
+          "score": 1.3683398767095534,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated.",
+          "score": 0.983825575675715,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M3-A4",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "Can I locate a customer record using their mobile number?",
+      "requiredFacts": [
+        "Yes."
+      ],
+      "source": {
+        "revision": "training-module-3-v1-text-subset",
+        "page": 3,
+        "span": "Search customer profile using LP number, ECO ID or mobile number. Main page displays payment history and due amount, upcoming/completed/canceled/absent classes, exam results and attempts."
+      },
+      "intent": {
+        "kind": "confirmation",
+        "subjects": [],
+        "conditions": [],
+        "attributes": [],
+        "explicitNumbers": [],
+        "normalized": "can i locate a customer record using their mobile number"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "Search customer profile using LP number, ECO ID or mobile number. Main page displays payment history and due amount, upcoming/completed/canceled/absent classes, exam results and attempts."
+      ],
+      "spans": [
+        {
+          "text": "Search customer profile using LP number, ECO ID or mobile number.",
+          "index": 0,
+          "previous": "",
+          "next": "Main page displays payment history and due amount, upcoming/completed/canceled/absent classes, exam results and attempts.",
+          "rank": 1,
+          "score": 13.861930309722837,
+          "matchedTerms": 4,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:locate,record"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Main page displays payment history and due amount, upcoming/completed/canceled/absent classes, exam results and attempts.",
+          "index": 1,
+          "previous": "Search customer profile using LP number, ECO ID or mobile number.",
+          "next": "",
+          "rank": 6,
+          "score": 5.5447721238891345,
+          "matchedTerms": 4,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-span-anchor"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 3,
+          "text": "Search customer profile using LP number, ECO ID or mobile number.",
+          "score": 13.861930309722837,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 5,
+          "text": "If customer does not possess the mobile number, use ICP link to update.",
+          "score": 8.853775516170288,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 5,
+          "text": "Steps 3–4: identity verification, confirm registered mobile number.",
+          "score": 7.352198202233201,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 14,
+          "text": "Other Emirate Visa steps 1–2: identity verification and confirmation of registered mobile number.",
+          "score": 6.351146659608476,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 17,
+          "text": "Golden Chance Reactivation steps 3–4: confirm registered mobile number and enter OTP.",
+          "score": 6.351146659608476,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 3,
+          "text": "Main page displays payment history and due amount, upcoming/completed/canceled/absent classes, exam results and attempts.",
+          "score": 5.5447721238891345,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M3-A6",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "Which tool tracks CTS lecture attendance?",
+      "requiredFacts": [
+        "Integrator DI."
+      ],
+      "source": {
+        "revision": "training-module-3-v1-text-subset",
+        "page": 7,
+        "span": "Integrator DI facilitates CTS schedule status and tracks CTS lecture attendance."
+      },
+      "intent": {
+        "kind": "attribute",
+        "subjects": [],
+        "conditions": [],
+        "attributes": [
+          "lecture"
+        ],
+        "explicitNumbers": [],
+        "normalized": "which tool tracks cts lecture attendance"
+      },
+      "eligibleCount": 6,
+      "sourceTexts": [
+        "Integrator DI facilitates CTS schedule status and tracks CTS lecture attendance."
+      ],
+      "spans": [
+        {
+          "text": "Integrator DI facilitates CTS schedule status and tracks CTS lecture attendance.",
+          "index": 0,
+          "previous": "",
+          "next": "",
+          "rank": 1,
+          "score": 11.486771769887678,
+          "matchedTerms": 4,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:tool"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 7,
+          "text": "Integrator DI facilitates CTS schedule status and tracks CTS lecture attendance.",
+          "score": 11.486771769887678,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 8,
+          "text": "Integrator DI menu contains CTS Schedule Class, CTS Lecture Attendance Info, Customer CDD and Exam Result.",
+          "score": 6.981245832896942,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 8,
+          "text": "CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message.",
+          "score": 6.981245832896942,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 8,
+          "text": "CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message. Success appears in response code and message for successful entries.",
+          "score": 6.981245832896942,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 9,
+          "text": "Verify lecture attendance through CTS before submitting.",
+          "score": 6.981245832896942,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 5,
+          "text": "Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time.",
+          "score": 4.672944473242426,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 2,
+          "text": "It supports checking practical and assessment slots, CTS lecture and practical status, additional classes and tickets.",
+          "score": 4.308301359654516,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours.",
+          "score": 3.108301359654517,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "score": 2.9233205438618066,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "score": 2.9233205438618066,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 8,
+          "text": "Success appears in response code and message for successful entries.",
+          "score": 2.792498333158777,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 9,
+          "text": "Incorrect details may lead to closure with reason; resubmit accurate details.",
+          "score": 2.792498333158777,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue.",
+          "score": 2.6583013596545166,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 5,
+          "text": "CDD Info tab displays Student CDD Information including traffic file number, license application ID, application status and document expiry fields.",
+          "score": 1.8691777892969705,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 5,
+          "text": "Topics shown include Attitude and Responsibilities, Traffic Rules and Regulations, Characteristics of Road Users, Driver's Condition and Driving Environment.",
+          "score": 1.8691777892969705,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 2,
+          "text": "ECO Admin Application manages customer data, registration, class scheduling, file transfers, instructor schedules and payments.",
+          "score": 1.7233205438618067,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 9,
+          "text": "Ticket system escalates internal issues and requests to departments.",
+          "score": 1.221718020756965,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 9,
+          "text": "Monitor and follow up; check assigned team member comments.",
+          "score": 1.221718020756965,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Theory Test, check required online/offline training. If incomplete, request completion.",
+          "score": 1.2039527379395405,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If incomplete, request completion.",
+          "score": 1.2039527379395405,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated.",
+          "score": 0.7539527379395403,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Theory Test, check required online/offline training.",
+          "score": 0.7539527379395403,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M4-A1",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "Which step is skipped by a student without a home-country licence?",
+      "requiredFacts": [
+        "Step 9; proceed to step 10."
+      ],
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 8,
+        "span": "Students without home-country license skip step 9 and proceed to step 10. Step 9 records existing licence details; step 10 selects licence and course option."
+      },
+      "intent": {
+        "kind": "attribute",
+        "subjects": [],
+        "conditions": [
+          "without"
+        ],
+        "attributes": [],
+        "explicitNumbers": [],
+        "normalized": "which step is skipped by a student without a home country licence"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "Students without home-country license skip step 9 and proceed to step 10. Step 9 records existing licence details; step 10 selects licence and course option."
+      ],
+      "spans": [
+        {
+          "text": "Students without home-country license skip step 9 and proceed to step 10.",
+          "index": 0,
+          "previous": "",
+          "next": "Step 9 records existing licence details; step 10 selects licence and course option.",
+          "rank": 1,
+          "score": 26.606562747812173,
+          "matchedTerms": 7,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:by"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Step 9 records existing licence details; step 10 selects licence and course option.",
+          "index": 1,
+          "previous": "Students without home-country license skip step 9 and proceed to step 10.",
+          "next": "",
+          "rank": 3,
+          "score": 13.549627489372991,
+          "matchedTerms": 7,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:by"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 8,
+          "text": "Students without home-country license skip step 9 and proceed to step 10.",
+          "score": 26.606562747812173,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 11,
+          "text": "LMV 20 hours for less than 2 years experience or no home-country license.",
+          "score": 13.779322944490751,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 8,
+          "text": "Step 9 records existing licence details; step 10 selects licence and course option.",
+          "score": 13.549627489372991,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC course: valid or expired GCC license issued by GCC/exempted country.",
+          "score": 11.88060574571908,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC nationals direct conversion without exams.",
+          "score": 10.134839092305818,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Golden Opportunity requires valid original home-country license; theory lectures optional, theory, yard and road tests.",
+          "score": 9.65422203892077,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 7,
+          "text": "Steps 7–8: answer Doctor Health Certificate question about health issues affecting driving; declare whether holding a valid driving licence from another country.",
+          "score": 9.243720864865317,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 11,
+          "text": "Both reduced courses require original valid home-country license.",
+          "score": 8.777794950049074,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "Ten-hour course applies to home-country license held more than two years.",
+          "score": 8.222069617333332,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 8,
+          "text": "Without valid foreign motorcycle license minimum 20 hours; with valid foreign motorcycle license minimum 10 hours, subject to course eligibility on page 7.",
+          "score": 7.792819398470184,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 5,
+          "text": "CDD Info tab displays Student CDD Information including traffic file number, license application ID, application status and document expiry fields.",
+          "score": 5.857426503745424,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC package theory lectures optional, theory and road tests, yard optional.",
+          "score": 4.720980268520771,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Failure of final road test requires practical training including Yard Assessment and RTA Yard Test before road retake.",
+          "score": 4.720980268520771,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 11,
+          "text": "15 hours for 2 years and less than 5 years; 10 hours for 5 years and above.",
+          "score": 4.559057178855029,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Golden Visa holders and Cabin Crew eligible for GCC package.",
+          "score": 3.5855186038267246,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "Experienced male: 4 yard, 4 road, 2 night; female: 6 yard, 4 road.",
+          "score": 3.2888278469333336,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 5,
+          "text": "Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time.",
+          "score": 2.3429706014981697,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 8,
+          "text": "Minimum age 17.",
+          "score": 2.1644557604468018,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "MOT beginner male: 10 yard, 8 road, 2 night hours; female: 13 yard, 7 road.",
+          "score": 1.4388621830333332,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 5,
+          "text": "Topics shown include Attitude and Responsibilities, Traffic Rules and Regulations, Characteristics of Road Users, Driver's Condition and Driving Environment.",
+          "score": 1.0250496381554492,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 8,
+          "text": "Motorcycle training covers balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette.",
+          "score": 0.9469493951954758,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M4-A2",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "What evidence of studying in Dubai is listed?",
+      "requiredFacts": [
+        "Official school or college enrollment letter."
+      ],
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 13,
+        "span": "Valid Emirates ID, passport copy for GCC and UAE nationals, valid RTA-approved eye test. Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment. Living in Dubai: Ejari tenancy contract or title deed. Studying in Dubai: official school or college enrollment letter."
+      },
+      "intent": {
+        "kind": "attribute",
+        "subjects": [],
+        "conditions": [],
+        "attributes": [],
+        "explicitNumbers": [],
+        "normalized": "what evidence of studying in dubai is listed"
+      },
+      "eligibleCount": 3,
+      "sourceTexts": [
+        "Valid Emirates ID, passport copy for GCC and UAE nationals, valid RTA-approved eye test. Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment. Living in Dubai: Ejari tenancy contract or title deed. Studying in Dubai: official school or college enrollment letter."
+      ],
+      "spans": [
+        {
+          "text": "Valid Emirates ID, passport copy for GCC and UAE nationals, valid RTA-approved eye test.",
+          "index": 0,
+          "previous": "",
+          "next": "Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment.",
+          "rank": 4,
+          "score": 1.3926015131959808,
+          "matchedTerms": 2,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-span-anchor"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment.",
+          "index": 1,
+          "previous": "Valid Emirates ID, passport copy for GCC and UAE nationals, valid RTA-approved eye test.",
+          "next": "Living in Dubai: Ejari tenancy contract or title deed.",
+          "rank": 3,
+          "score": 2.592601513195981,
+          "matchedTerms": 2,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:evidence,list"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Living in Dubai: Ejari tenancy contract or title deed.",
+          "index": 2,
+          "previous": "Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment.",
+          "next": "Studying in Dubai: official school or college enrollment letter.",
+          "rank": 2,
+          "score": 3.354517744447956,
+          "matchedTerms": 2,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:evidence,list"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Studying in Dubai: official school or college enrollment letter.",
+          "index": 3,
+          "previous": "Living in Dubai: Ejari tenancy contract or title deed.",
+          "next": "",
+          "rank": 1,
+          "score": 5.386294361119891,
+          "matchedTerms": 2,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:evidence,list"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 13,
+          "text": "Studying in Dubai: official school or college enrollment letter.",
+          "score": 5.386294361119891,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 13,
+          "text": "Living in Dubai: Ejari tenancy contract or title deed.",
+          "score": 3.354517744447956,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 13,
+          "text": "Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment.",
+          "score": 2.592601513195981,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 13,
+          "text": "Valid Emirates ID, passport copy for GCC and UAE nationals, valid RTA-approved eye test.",
+          "score": 1.3926015131959808,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M4-A3",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "When may the gear category be changed after Golden Chance?",
+      "requiredFacts": [
+        "Only after reactivation."
+      ],
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 21,
+        "span": "After receiving OLJ number wait for RTA Admin & Support approval. Gear category change only after reactivation."
+      },
+      "intent": {
+        "kind": "timing",
+        "subjects": [
+          "golden chance"
+        ],
+        "conditions": [
+          "after"
+        ],
+        "attributes": [],
+        "explicitNumbers": [],
+        "normalized": "when may the gear category be changed after golden chance"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "After receiving OLJ number wait for RTA Admin & Support approval. Gear category change only after reactivation."
+      ],
+      "spans": [
+        {
+          "text": "After receiving OLJ number wait for RTA Admin & Support approval.",
+          "index": 0,
+          "previous": "",
+          "next": "Gear category change only after reactivation.",
+          "rank": 5,
+          "score": 7.304012180788165,
+          "matchedTerms": 3,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:may,chang,golden,chance"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Gear category change only after reactivation.",
+          "index": 1,
+          "previous": "After receiving OLJ number wait for RTA Admin & Support approval.",
+          "next": "",
+          "rank": 1,
+          "score": 12.827239803321426,
+          "matchedTerms": 3,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:may,chang,golden,chance"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 21,
+          "text": "Gear category change only after reactivation.",
+          "score": 12.827239803321426,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 16,
+          "text": "Failed Golden Chance road test: ECO profile automatically reactivates to selected package; RTA portal profile must be resubmitted to driving institute, select Eco Drive.",
+          "score": 11.440945442201535,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile.",
+          "score": 7.87754644054103,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 9,
+          "text": "Mandatory accessories must be carried during training; otherwise session may be rescheduled or marked absent.",
+          "score": 7.8190850097688775,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 21,
+          "text": "After receiving OLJ number wait for RTA Admin & Support approval.",
+          "score": 7.304012180788165,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "It may resolve itself after a few hours.",
+          "score": 7.243720864865315,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 17,
+          "text": "Golden Chance Reactivation steps 3–4: confirm registered mobile number and enter OTP.",
+          "score": 7.243720864865315,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet.",
+          "score": 4.8895115837840875,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "score": 4.8895115837840875,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling.",
+          "score": 4.346232518919189,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "If it persists after 24 hours, email LAIT or DTS support with a recent screenshot including date and time.",
+          "score": 4.2556860081083725,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "Repeated booking attempts while the e-wallet is empty can cause a glitch.",
+          "score": 2.897488345946126,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "Do not reattempt booking during this time.",
+          "score": 2.897488345946126,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "score": 2.716395324324493,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Pay The Required Fees Error means test payment is not reflected in RTA.",
+          "score": 1.9014767270271453,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "If already paid, request payment clearance from CSR coordinators.",
+          "score": 1.9014767270271453,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M4-A5",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "Which sides of an existing licence must be uploaded at steps 11–12?",
+      "requiredFacts": [
+        "Clear front and back copies."
+      ],
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 9,
+        "span": "Steps 11–12: upload clear front and back copies of existing driving licence, then review driving school options."
+      },
+      "intent": {
+        "kind": "action",
+        "subjects": [],
+        "conditions": [],
+        "attributes": [
+          "steps 11"
+        ],
+        "explicitNumbers": [
+          "11",
+          "12"
+        ],
+        "normalized": "which sides of an existing licence must be uploaded at steps 11 12"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "Steps 11–12: upload clear front and back copies of existing driving licence, then review driving school options."
+      ],
+      "spans": [
+        {
+          "text": "Steps 11–12: upload clear front and back copies of existing driving licence, then review driving school options.",
+          "index": 0,
+          "previous": "",
+          "next": "",
+          "rank": 1,
+          "score": 23.148953669652116,
+          "matchedTerms": 6,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:side,at"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 9,
+          "text": "Steps 11–12: upload clear front and back copies of existing driving licence, then review driving school options.",
+          "score": 23.148953669652116,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 9,
+          "text": "Mandatory accessories must be carried during training; otherwise session may be rescheduled or marked absent.",
+          "score": 9.205379370888767,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 8,
+          "text": "Step 9 records existing licence details; step 10 selects licence and course option.",
+          "score": 8.935419505210799,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 13,
+          "text": "LMV learners above 17 years and 6 months; license issued at 18.",
+          "score": 8.2452979511482,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 8,
+          "text": "Students without home-country license skip step 9 and proceed to step 10.",
+          "score": 6.762303245751204,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 3,
+          "text": "File opening: document submission (valid Emirates ID, passport for residents, eye test, existing license if applicable), verification of no active file elsewhere or clearance letter, RTA registration, OTP activation, final approval before training and exams.",
+          "score": 6.12448928899447,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 13,
+          "text": "Avoid exact experience boundary questions because wording differs from page 11.",
+          "score": 5.511611716106233,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 15,
+          "text": "Confirmation says information and documents will be reviewed within 2 working days.",
+          "score": 5.321596663822752,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 4,
+          "text": "Steps 1–2: RTA portal Driver and Car Owner, Drivers Licensing, Apply for or Manage a Driving Licence, Start Now.",
+          "score": 5.3135590727781405,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 7,
+          "text": "Steps 7–8: answer Doctor Health Certificate question about health issues affecting driving; declare whether holding a valid driving licence from another country.",
+          "score": 5.3135590727781405,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 15,
+          "text": "Other Emirate Visa steps 3–4: review personal information, select relevant Dubai work/live/study declaration, submit request.",
+          "score": 4.4898200471508165,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 13,
+          "text": "New learners minimum 20 hours.",
+          "score": 3.738827761079583,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 3,
+          "text": "Original valid or expired foreign license; only Moroccan and Algerian license books accepted.",
+          "score": 3.136454432237527,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 13,
+          "text": "Training covers car controls, traffic regulations, lane discipline and different driving conditions.",
+          "score": 2.9932769697045014,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 3,
+          "text": "POD requires medical report and Sanad Card.",
+          "score": 2.449795715597788,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 3,
+          "text": "Eye test from RTA-approved optical center.",
+          "score": 1.63487711830044,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 3,
+          "text": "Active Dubai learning file requires clearance letter; Eco test department processes registration.",
+          "score": 1.63487711830044,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M4-A6",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "What review timeframe is stated for the other-emirate visa request?",
+      "requiredFacts": [
+        "Within 2 working days."
+      ],
+      "source": {
+        "revision": "training-module-4-v1-text-subset",
+        "page": 15,
+        "span": "Other Emirate Visa steps 3–4: review personal information, select relevant Dubai work/live/study declaration, submit request. Confirmation says information and documents will be reviewed within 2 working days."
+      },
+      "intent": {
+        "kind": "attribute",
+        "subjects": [],
+        "conditions": [],
+        "attributes": [],
+        "explicitNumbers": [],
+        "normalized": "what review timeframe is stated for the other emirate visa request"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "Other Emirate Visa steps 3–4: review personal information, select relevant Dubai work/live/study declaration, submit request. Confirmation says information and documents will be reviewed within 2 working days."
+      ],
+      "spans": [
+        {
+          "text": "Other Emirate Visa steps 3–4: review personal information, select relevant Dubai work/live/study declaration, submit request.",
+          "index": 0,
+          "previous": "",
+          "next": "Confirmation says information and documents will be reviewed within 2 working days.",
+          "rank": 1,
+          "score": 18.23837920443843,
+          "matchedTerms": 5,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:timeframe,stat"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Confirmation says information and documents will be reviewed within 2 working days.",
+          "index": 1,
+          "previous": "Other Emirate Visa steps 3–4: review personal information, select relevant Dubai work/live/study declaration, submit request.",
+          "next": "",
+          "rank": 2,
+          "score": 10.3002445579069,
+          "matchedTerms": 5,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:timeframe,stat"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 15,
+          "text": "Other Emirate Visa steps 3–4: review personal information, select relevant Dubai work/live/study declaration, submit request.",
+          "score": 18.23837920443843,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 15,
+          "text": "Confirmation says information and documents will be reviewed within 2 working days.",
+          "score": 10.3002445579069,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 13,
+          "text": "Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment.",
+          "score": 10.054651081081644,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 14,
+          "text": "Other Emirate Visa steps 1–2: identity verification and confirmation of registered mobile number.",
+          "score": 10.054651081081644,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 13,
+          "text": "Valid Emirates ID, passport copy for GCC and UAE nationals, valid RTA-approved eye test.",
+          "score": 6.194976691892252,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 13,
+          "text": "Living in Dubai: Ejari tenancy contract or title deed.",
+          "score": 4.021860432432658,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 13,
+          "text": "Studying in Dubai: official school or college enrollment letter.",
+          "score": 1.7595639391892877,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M5-A4",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": false,
+        "status": "empty"
+      },
+      "query": "How long should a student be told a completed but unupdated road-test training CTS issue will take?",
+      "requiredFacts": [
+        "48 hours."
+      ],
+      "source": {
+        "revision": "rta-test-booking-errors-v1",
+        "page": 1,
+        "span": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated. For Theory Test, check required online/offline training. If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes. For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours. A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue."
+      },
+      "intent": {
+        "kind": "duration",
+        "subjects": [],
+        "conditions": [],
+        "attributes": [
+          "road",
+          "test"
+        ],
+        "explicitNumbers": [],
+        "normalized": "how long should a student be told a completed but unupdated road test training cts issue will take"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated. For Theory Test, check required online/offline training. If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes. For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours. A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue."
+      ],
+      "spans": [
+        {
+          "text": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated.",
+          "index": 0,
+          "previous": "",
+          "next": "For Theory Test, check required online/offline training.",
+          "rank": 5,
+          "score": 23.963755773567975,
+          "matchedTerms": 12,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:told"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "For Theory Test, check required online/offline training.",
+          "index": 1,
+          "previous": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated.",
+          "next": "If incomplete, request completion.",
+          "rank": 7,
+          "score": 15.253970021304916,
+          "matchedTerms": 12,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-span-anchor"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "If incomplete, request completion.",
+          "index": 2,
+          "previous": "For Theory Test, check required online/offline training.",
+          "next": "If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "rank": 8,
+          "score": 11.778593765931493,
+          "matchedTerms": 12,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-span-anchor"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "For Theory Test, check required online/offline training. If incomplete, request completion.",
+          "index": 1,
+          "previous": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated.",
+          "next": "If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "rank": 6,
+          "score": 16.198345551205566,
+          "matchedTerms": 12,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-span-anchor"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "index": 3,
+          "previous": "If incomplete, request completion.",
+          "next": "For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours.",
+          "rank": 3,
+          "score": 25.274746591012672,
+          "matchedTerms": 12,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:told"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "index": 2,
+          "previous": "For Theory Test, check required online/offline training.",
+          "next": "For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours.",
+          "rank": 2,
+          "score": 25.274746591012672,
+          "matchedTerms": 12,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:told"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours.",
+          "index": 4,
+          "previous": "If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "next": "A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue.",
+          "rank": 1,
+          "score": 50.878797421198534,
+          "matchedTerms": 12,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:told"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue.",
+          "index": 5,
+          "previous": "For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours.",
+          "next": "",
+          "rank": 4,
+          "score": 25.274746591012672,
+          "matchedTerms": 12,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-context-anchor:told"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours.",
+          "score": 50.878797421198534,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "score": 25.274746591012672,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "score": 25.274746591012672,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue.",
+          "score": 25.274746591012672,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated.",
+          "score": 23.963755773567975,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Theory Test, check required online/offline training. If incomplete, request completion.",
+          "score": 16.198345551205566,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Theory Test, check required online/offline training.",
+          "score": 15.253970021304916,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If incomplete, request completion.",
+          "score": 11.778593765931493,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 4 RTA Road Test and license issue.",
+          "score": 10.93384219127371,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 16,
+          "text": "Failed Golden Chance road test: ECO profile automatically reactivates to selected package; RTA portal profile must be resubmitted to driving institute, select Eco Drive.",
+          "score": 10.743720864865315,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license.",
+          "score": 8.238194927874579,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing.",
+          "score": 8.238194927874579,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Failure of final road test requires practical training including Yard Assessment and RTA Yard Test before road retake.",
+          "score": 8.238194927874579,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 4,
+          "text": "Heavy Truck journey: registration and RTA file opening, 9 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, mandatory 4 hours articulated training, Articulated Assessment Test, RTA Road Test, collect UAE license.",
+          "score": 8.238194927874579,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 4,
+          "text": "Failed initial assessment or road test requires 4 hours training; failed articulated assessment requires 2 hours training.",
+          "score": 8.238194927874579,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 7,
+          "text": "Heavy Bus journey: registration, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, RTA Road Test, collect UAE license.",
+          "score": 8.238194927874579,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 7,
+          "text": "Failed initial assessment or road test requires 4 hours training; failed yard test requires 2 hours training.",
+          "score": 8.238194927874579,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 3 practical training 2, RTA Smart Yard Test, independent training, Initial Driving Assessment, highway training.",
+          "score": 7.217084758809067,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Golden Opportunity requires valid original home-country license; theory lectures optional, theory, yard and road tests.",
+          "score": 6.736617613937492,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 5,
+          "text": "Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time.",
+          "score": 6.676114408270708,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 5,
+          "text": "CDD Info tab displays Student CDD Information including traffic file number, license application ID, application status and document expiry fields.",
+          "score": 6.226114408270709,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC package theory lectures optional, theory and road tests, yard optional.",
+          "score": 6.173526121211084,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 5,
+          "text": "Topics shown include Attitude and Responsibilities, Traffic Rules and Regulations, Characteristics of Road Users, Driver's Condition and Driving Environment.",
+          "score": 5.913404131968327,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "LMV journey: stage 1 file opening and registration, theory training, mock test, theory test.",
+          "score": 5.822709228908417,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 2 practical training 1, stages 1–3, night training, stage 4, Internal Smart Yard Assessment.",
+          "score": 4.481369586120757,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Golden Visa holders and Cabin Crew eligible for GCC package.",
+          "score": 2.132186478423424,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC course: valid or expired GCC license issued by GCC/exempted country.",
+          "score": 1.1791841123780513,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC nationals direct conversion without exams.",
+          "score": 1.1791841123780513,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    },
+    {
+      "id": "M5-A5",
+      "baseline": {
+        "status": "empty",
+        "candidatePage": true,
+        "acceptedPage": false
+      },
+      "current": {
+        "precise": true,
+        "eligiblePage": true,
+        "candidatePage": true,
+        "acceptedPage": true,
+        "status": "empty"
+      },
+      "query": "What should be attached when emailing support about RTA Yard pending prerequisites?",
+      "requiredFacts": [
+        "Error attachment."
+      ],
+      "source": {
+        "revision": "rta-test-booking-errors-v1",
+        "page": 2,
+        "span": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile. Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling. E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once. Pay The Required Fees Error means test payment is not reflected in RTA. If already paid, request payment clearance from CSR coordinators."
+      },
+      "intent": {
+        "kind": "action",
+        "subjects": [],
+        "conditions": [],
+        "attributes": [
+          "yard"
+        ],
+        "explicitNumbers": [],
+        "normalized": "what should be attached when emailing support about rta yard pending prerequisites"
+      },
+      "eligibleCount": 8,
+      "sourceTexts": [
+        "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile. Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling. E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once. Pay The Required Fees Error means test payment is not reflected in RTA. If already paid, request payment clearance from CSR coordinators."
+      ],
+      "spans": [
+        {
+          "text": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile.",
+          "index": 0,
+          "previous": "",
+          "next": "Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling.",
+          "rank": 1,
+          "score": 20.370657304258373,
+          "matchedTerms": 7,
+          "valid": true,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "accepted"
+          ],
+          "stage": "accepted",
+          "reason": null
+        },
+        {
+          "text": "Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling.",
+          "index": 1,
+          "previous": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile.",
+          "next": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet.",
+          "rank": 2,
+          "score": 18.655661581243795,
+          "matchedTerms": 7,
+          "valid": true,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "accepted"
+          ],
+          "stage": "accepted",
+          "reason": null
+        },
+        {
+          "text": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet.",
+          "index": 2,
+          "previous": "Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling.",
+          "next": "Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "rank": 6,
+          "score": 7.659254293735724,
+          "matchedTerms": 7,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-span-anchor"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "index": 3,
+          "previous": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet.",
+          "next": "Pay The Required Fees Error means test payment is not reflected in RTA.",
+          "rank": 17,
+          "score": 5.146670771430474,
+          "matchedTerms": 7,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-span-anchor"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "index": 2,
+          "previous": "Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling.",
+          "next": "Pay The Required Fees Error means test payment is not reflected in RTA.",
+          "rank": 5,
+          "score": 8.162256659781097,
+          "matchedTerms": 7,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-span-anchor"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        },
+        {
+          "text": "Pay The Required Fees Error means test payment is not reflected in RTA.",
+          "index": 4,
+          "previous": "Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "next": "If already paid, request payment clearance from CSR coordinators.",
+          "rank": 12,
+          "score": 6.488010414218134,
+          "matchedTerms": 7,
+          "valid": true,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "accepted"
+          ],
+          "stage": "accepted",
+          "reason": null
+        },
+        {
+          "text": "If already paid, request payment clearance from CSR coordinators.",
+          "index": 5,
+          "previous": "Pay The Required Fees Error means test payment is not reflected in RTA.",
+          "next": "",
+          "rank": 18,
+          "score": 5.146670771430474,
+          "matchedTerms": 7,
+          "valid": false,
+          "scoped": {
+            "decision": "not-applicable",
+            "reason": "outside-scope"
+          },
+          "predicates": [
+            "missing-span-anchor"
+          ],
+          "stage": "validator-rejection",
+          "reason": "generic-or-special-validator-predicate-unresolved"
+        }
+      ],
+      "topCandidates": [
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile.",
+          "score": 20.370657304258373,
+          "valid": true
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling.",
+          "score": 18.655661581243795,
+          "valid": true
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated.",
+          "score": 10.630015225985208,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "If it persists after 24 hours, email LAIT or DTS support with a recent screenshot including date and time.",
+          "score": 8.39444915467244,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "score": 8.162256659781097,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet.",
+          "score": 7.659254293735724,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license.",
+          "score": 6.615166570295938,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 3 practical training 2, RTA Smart Yard Test, independent training, Initial Driving Assessment, highway training.",
+          "score": 6.615166570295938,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Failure of final road test requires practical training including Yard Assessment and RTA Yard Test before road retake.",
+          "score": 6.615166570295938,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 4,
+          "text": "Heavy Truck journey: registration and RTA file opening, 9 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, mandatory 4 hours articulated training, Articulated Assessment Test, RTA Road Test, collect UAE license.",
+          "score": 6.615166570295938,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 7,
+          "text": "Heavy Bus journey: registration, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, RTA Road Test, collect UAE license.",
+          "score": 6.615166570295938,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Pay The Required Fees Error means test payment is not reflected in RTA.",
+          "score": 6.488010414218134,
+          "valid": true
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing.",
+          "score": 5.273826927508278,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 2 practical training 1, stages 1–3, night training, stage 4, Internal Smart Yard Assessment.",
+          "score": 5.273826927508278,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Golden Opportunity requires valid original home-country license; theory lectures optional, theory, yard and road tests.",
+          "score": 5.273826927508278,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 7,
+          "text": "Failed initial assessment or road test requires 4 hours training; failed yard test requires 2 hours training.",
+          "score": 5.273826927508278,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "score": 5.146670771430474,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "If already paid, request payment clearance from CSR coordinators.",
+          "score": 5.146670771430474,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC package theory lectures optional, theory and road tests, yard optional.",
+          "score": 4.770824561462906,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Theory Test, check required online/offline training.",
+          "score": 4.252006090394083,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Theory Test, check required online/offline training. If incomplete, request completion.",
+          "score": 4.252006090394083,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours.",
+          "score": 3.7045946733804436,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue.",
+          "score": 3.7045946733804436,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "Do not reattempt booking during this time.",
+          "score": 3.3577796618689764,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "Stage 4 RTA Road Test and license issue.",
+          "score": 3.236617613937492,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "score": 2.3632550305927835,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "score": 2.3632550305927835,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 4,
+          "text": "Failed initial assessment or road test requires 4 hours training; failed articulated assessment requires 2 hours training.",
+          "score": 1.8952779711498315,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If incomplete, request completion.",
+          "score": 1.8602526645474111,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "Repeated booking attempts while the e-wallet is empty can cause a glitch.",
+          "score": 1.4690286020676768,
+          "valid": false
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "It may resolve itself after a few hours.",
+          "score": 1.4690286020676768,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 14,
+          "text": "LMV journey: stage 1 file opening and registration, theory training, mock test, theory test.",
+          "score": 1.3922756051044591,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "Golden Visa holders and Cabin Crew eligible for GCC package.",
+          "score": 1.3922756051044591,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC course: valid or expired GCC license issued by GCC/exempted country.",
+          "score": 0.8291841123780512,
+          "valid": false
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 15,
+          "text": "GCC nationals direct conversion without exams.",
+          "score": 0.8291841123780512,
+          "valid": false
+        }
+      ],
+      "handler": {
+        "status": "empty",
+        "partial": false
+      }
+    }
+  ]
+}
