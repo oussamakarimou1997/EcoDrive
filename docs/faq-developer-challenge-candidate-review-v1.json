@@ -1,0 +1,607 @@
+{
+  "baseline": "e63d1ec35f76f3691c084596d441c8ca2c29de9a",
+  "review": [
+    {
+      "id": "M1-A1",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M1-A2",
+      "category": "answerable",
+      "classification": "candidate-page-missing-in-harness",
+      "accepted": []
+    },
+    {
+      "id": "M1-A3",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M1-A4",
+      "category": "answerable",
+      "classification": "candidate-page-missing-in-harness",
+      "accepted": []
+    },
+    {
+      "id": "M1-A5",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M1-A6",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M1-U1",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M1-U2",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M1-U3",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M1-U4",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M1-C1",
+      "category": "ambiguous",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M1-C2",
+      "category": "ambiguous",
+      "classification": "ambiguity-risk-review",
+      "accepted": [
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license.",
+          "review": "ambiguous-question-context-not-final-answer"
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 10,
+          "text": "Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing.",
+          "review": "ambiguous-question-context-not-final-answer"
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "MOT beginner male: 10 yard, 8 road, 2 night hours; female: 13 yard, 7 road.",
+          "review": "ambiguous-question-context-not-final-answer"
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "Experienced male: 4 yard, 4 road, 2 night; female: 6 yard, 4 road.",
+          "review": "ambiguous-question-context-not-final-answer"
+        }
+      ]
+    },
+    {
+      "id": "M2-A1",
+      "category": "answerable",
+      "classification": "supported-candidate-present",
+      "accepted": [
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 2,
+          "text": "Experienced 10 hours: 4 stage 2 and 3, 1 night, 1 stage 4, 4 articulated.",
+          "review": "supported"
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 2,
+          "text": "Heavy Truck beginner 20 hours: 2 stage 1, 9 stage 2 and 3, 1 night, 4 stage 4, 4 articulated.",
+          "review": "wrong-experience"
+        }
+      ]
+    },
+    {
+      "id": "M2-A2",
+      "category": "answerable",
+      "classification": "supported-candidate-present",
+      "accepted": [
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 2,
+          "text": "Experienced 10 hours: 4 stage 2 and 3, 1 night, 1 stage 4, 4 articulated.",
+          "review": "wrong-vehicle"
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 5,
+          "text": "Experienced 10 hours: 7 stage 2 and 3, 1 night, 2 stage 4.",
+          "review": "supported"
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 5,
+          "text": "Heavy Bus beginner 20 hours: 2 stage 1, 13 stage 2 and 3, 1 night, 4 stage 4.",
+          "review": "wrong-experience"
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 2,
+          "text": "Holders of Dubai LMV, light bus or heavy bus license: 10 hours.",
+          "review": "wrong-vehicle-and-attribute"
+        }
+      ]
+    },
+    {
+      "id": "M2-A3",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M2-A4",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M2-A5",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M2-A6",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M2-U1",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M2-U2",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M2-U3",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M2-U4",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M2-C1",
+      "category": "ambiguous",
+      "classification": "ambiguity-risk-review",
+      "accepted": [
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Light Vehicle (M) to Heavy Truck: 9,10,Yes,Yes,Yes.",
+          "review": "ambiguous-question-context-not-final-answer"
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Light Vehicle (M) to Heavy Bus: 8,10,Yes,Yes,Yes.",
+          "review": "ambiguous-question-context-not-final-answer"
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Any Category to Heavy Forklift: 5,20,Yes,Yes,N/A.",
+          "review": "ambiguous-question-context-not-final-answer"
+        },
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "page": 11,
+          "text": "Heavy Forklift to Any Category: 8,20,Yes,Yes,Yes.",
+          "review": "ambiguous-question-context-not-final-answer"
+        }
+      ]
+    },
+    {
+      "id": "M2-C2",
+      "category": "ambiguous",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M3-A1",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M3-A2",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M3-A3",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M3-A4",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M3-A5",
+      "category": "answerable",
+      "classification": "supported-candidate-present",
+      "accepted": [
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 4,
+          "text": "Customer Profile tab contains Upload Your Documents and editable Profile Details.",
+          "review": "supported"
+        }
+      ]
+    },
+    {
+      "id": "M3-A6",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M3-U1",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M3-U2",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M3-U3",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M3-U4",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M3-C1",
+      "category": "ambiguous",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M3-C2",
+      "category": "ambiguous",
+      "classification": "ambiguity-risk-review",
+      "accepted": [
+        {
+          "title": "Training Module - 3 v.1.pdf",
+          "page": 2,
+          "text": "It supports checking practical and assessment slots, CTS lecture and practical status, additional classes and tickets.",
+          "review": "ambiguous-question-context-not-final-answer"
+        }
+      ]
+    },
+    {
+      "id": "M4-A1",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M4-A2",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M4-A3",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M4-A4",
+      "category": "answerable",
+      "classification": "supported-candidate-present",
+      "accepted": [
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 2,
+          "text": "RTA File valid 6 months from last RTA test attended.",
+          "review": "supported"
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 2,
+          "text": "RTA File valid 6 months from last RTA test attended. Renewal directly on RTA website incurs extra fee not included in Eco Drive packages.",
+          "review": "supported-with-extra-information"
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 2,
+          "text": "Learning Permit valid 3 months.",
+          "review": "wrong-subject"
+        }
+      ]
+    },
+    {
+      "id": "M4-A5",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M4-A6",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M4-U1",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M4-U2",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M4-U3",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M4-U4",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M4-C1",
+      "category": "ambiguous",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M4-C2",
+      "category": "ambiguous",
+      "classification": "ambiguity-risk-review",
+      "accepted": [
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 15,
+          "text": "Confirmation says information and documents will be reviewed within 2 working days.",
+          "review": "ambiguous-question-context-not-final-answer"
+        },
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "page": 15,
+          "text": "Other Emirate Visa steps 3–4: review personal information, select relevant Dubai work/live/study declaration, submit request.",
+          "review": "ambiguous-question-context-not-final-answer"
+        }
+      ]
+    },
+    {
+      "id": "M5-A1",
+      "category": "answerable",
+      "classification": "supported-candidate-present",
+      "accepted": [
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue.",
+          "review": "supported"
+        }
+      ]
+    },
+    {
+      "id": "M5-A2",
+      "category": "answerable",
+      "classification": "supported-candidate-present",
+      "accepted": [
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "For Theory Test, check required online/offline training. If incomplete, request completion.",
+          "review": "supported"
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If incomplete, request completion.",
+          "review": "supported-with-context"
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes.",
+          "review": "supported-with-extra-condition"
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated.",
+          "review": "background-only"
+        }
+      ]
+    },
+    {
+      "id": "M5-A3",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M5-A4",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M5-A5",
+      "category": "answerable",
+      "classification": "candidate-page-present-no-accepted-span",
+      "accepted": []
+    },
+    {
+      "id": "M5-A6",
+      "category": "answerable",
+      "classification": "supported-candidate-present",
+      "accepted": [
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "If it persists after 24 hours, email LAIT or DTS support with a recent screenshot including date and time.",
+          "review": "supported"
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "Repeated booking attempts while the e-wallet is empty can cause a glitch.",
+          "review": "background-only"
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 3,
+          "text": "It may resolve itself after a few hours.",
+          "review": "background-only"
+        }
+      ]
+    },
+    {
+      "id": "M5-U1",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M5-U2",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M5-U3",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M5-U4",
+      "category": "unsupported",
+      "classification": "no-accepted-candidate",
+      "accepted": []
+    },
+    {
+      "id": "M5-C1",
+      "category": "ambiguous",
+      "classification": "ambiguity-risk-review",
+      "accepted": [
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 1,
+          "text": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated.",
+          "review": "ambiguous-question-context-not-final-answer"
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile.",
+          "review": "ambiguous-question-context-not-final-answer"
+        }
+      ]
+    },
+    {
+      "id": "M5-C2",
+      "category": "ambiguous",
+      "classification": "ambiguity-risk-review",
+      "accepted": [
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Pay The Required Fees Error means test payment is not reflected in RTA.",
+          "review": "ambiguous-question-context-not-final-answer"
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "review": "ambiguous-question-context-not-final-answer"
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Wait until the wallet is funded before reapplying and avoid clicking the same error more than once.",
+          "review": "ambiguous-question-context-not-final-answer"
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling.",
+          "review": "ambiguous-question-context-not-final-answer"
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "page": 2,
+          "text": "If already paid, request payment clearance from CSR coordinators.",
+          "review": "ambiguous-question-context-not-final-answer"
+        }
+      ]
+    },
+    {
+      "id": "KNOWN-RISK-Q3",
+      "category": "known-risk",
+      "classification": "mixed-row-extraction-unverified",
+      "accepted": [
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "page": 7,
+          "text": "MOT beginner male: 10 yard, 8 road, 2 night hours; female: 13 yard, 7 road.",
+          "review": "supported-mixed-row-extraction-unverified"
+        }
+      ]
+    }
+  ]
+}
