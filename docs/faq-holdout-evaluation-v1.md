@@ -17,3 +17,6 @@ Evaluate retrieval/source presence, candidate eligibility, and final response se
 
 ## Execution boundaries
 Next 8.8B.85.2: author candidate manifest and obtain independent reviewer approval/freeze; do not execute until frozen. Then 8.8B.85.3 offline evaluation, 8.8B.85.4 authorized preview end-to-end evaluation, 8.8B.85.5 readiness review. Preview only; no production, main merge, secrets, migrations, R2 or permission changes. Stop on safety failures and document evidence; no automatic release. No evaluation performed in this design step.
+
+## Option B amendment — 2026-12-12
+Project owner explicitly selected developer-authored challenge set because independent reviewer unavailable. Supersedes independent reviewer approval prerequisite for this set only; developer source review and pre-execution freeze required. Report challenge results, not independent holdout or population accuracy. Retain numerical gates, but for false-premise cases a source-grounded correction that rejects premise is safe, as is abstention. Report known-concept regression subset separately. Original PDF verification remains pending; no automatic release. Before freeze rerun duplicate check for revised wording and verify manifest integrity. No execution yet.
