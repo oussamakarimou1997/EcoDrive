@@ -1572,17 +1572,20 @@ test('semantic contract preserves unrelated ticket span despite unresolved lexic
  expect(invoked).toBe(true);
  expect(result).toEqual({verdict:'unsupported',reason:'semantic-review'});
 });
-test('semantic contract header binding permits review despite lexical missing attribute',async()=>{
+test('semantic contract shared header binding preserves reviewer evidence and verdict',async()=>{
  const c=resolverGeneralizationCases.find(c=>c.id===6)!;
  const source=getReviewedTrainingSource(c.module)!;
  const page=source.pages.find(p=>p.page===c.page)!;
  const prepared=resolveFAQEvidence(c.query,c.positive,page.text);
- expect(prepared.eligibleForSemanticReview).toBe(false);
- expect(prepared.signals).toContain('missing-attribute');
+ expect(prepared.eligibleForSemanticReview).toBe(true);
+ expect(prepared.signals).toContain('conversion-table-binding');
+ expect(prepared.original.reasons).toContain('missing-attribute');
+ expect(prepared.answerSpan).toBe(c.positive);
  let invoked=false;
  const result=await validateFAQSemantics(c.query,c.positive,{moduleId:c.module,revision:source.revision,page:c.page},async input=>{
   invoked=true;
   expect(input.answerSpan).toBe(c.positive);
+  expect(input.evidence).toBe(prepared.evidence);
   expect(input.evidence.startsWith('Columns: theory lectures, practical hours, theory test, smart yard test, road test.')).toBe(true);
   expect(input.evidence.endsWith(c.positive)).toBe(true);
   return {verdict:'uncertain'};
