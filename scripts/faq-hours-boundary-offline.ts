@@ -34,13 +34,15 @@ const probes=[
  ['Which step is skipped by a student with a home-country licence?',null],
  ['How long should a student be told an incomplete road-test training CTS issue will take?',null]
 ] as const;
+let failed=0;
 for(const [i,[query,expected]] of probes.entries()){
  const response=await handleFAQSearch(new Request('https://offline.invalid/api/faq/search',{method:'POST',headers:{'content-type':'application/json','cf-connecting-ip':'198.51.100.'+(i+1)},body:JSON.stringify({query,category:'all'})}),env);
  const result=await response.json() as any;
  const answer=result.answer?.text??'';
  const pass=response.status===200&&!result.partial&&(expected?result.status==='answer'&&answer.toLowerCase().includes(expected.toLowerCase())&&result.answer.references.length===1:result.status==='empty');
  console.log('HOURS_CASE '+JSON.stringify({query,expected,status:response.status,result,pass}));
- if(!pass)throw Error('Hours handler boundary mismatch: '+query);
+ if(!pass)failed++;
 }
 if(writeAttempts)throw Error('Unexpected write');
-console.log('HOURS_SUMMARY '+JSON.stringify({hash,commit:process.env.GITHUB_SHA,total:probes.length,writeAttempts}));
+console.log('HOURS_SUMMARY '+JSON.stringify({hash,commit:process.env.GITHUB_SHA,total:probes.length,writeAttempts,failed}));
+if(failed)throw Error('Hours handler boundary failures: '+failed);

@@ -112,8 +112,8 @@ function scopedProcedureKind(query:string){
  if(/^(?:which tool tracks cts lecture attendance|what tool tracks cts lecture attendance|which tool is used to track cts lecture attendance)$/.test(q))return 'cts-attendance-tool';
  if(/^(?:how much extra training follows an unsuccessful mot yard exam|how many hours of training are required after a failed mot yard test)$/.test(q))return 'mot-yard-failure';
  if(/^(?:how much additional training follows an unsuccessful articulated assessment|how many extra training hours follow a failed articulated assessment)$/.test(q))return 'articulated-failure';
- if(/^(?:which step is skipped by a student without a home country license|which step does a student without a home country license skip)$/.test(q))return 'no-home-license';
- if(/^(?:how long should a student be told a completed but unupdated road test training cts issue will take|how long does a completed but not updated road test training cts issue take)$/.test(q))return 'road-cts-duration';
+ if(/^(?:which step is skipped by a student without home country license|which step does a student without home country license skip)$/.test(q))return 'no-home-license';
+ if(/^(?:how long should a student be told a completed but not updated road test training cts issue will take|how long does a completed but not updated road test training cts issue take)$/.test(q))return 'road-cts-duration';
  return null;
 }
 function scopedProcedureSpan(kind:string,span:string,context:string){
