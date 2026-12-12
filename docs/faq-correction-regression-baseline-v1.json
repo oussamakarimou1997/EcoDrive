@@ -1,0 +1,344 @@
+{
+  "run": 48966003437,
+  "job": 150605841035,
+  "summary": {
+    "hash": "8166f5765f889b708ba6da36cbde71c98a123978566e8ec20573b49ab4890f05",
+    "commit": "faee4afaf0da3abea28edfc96654b49b26391855",
+    "total": 28,
+    "structuralPass": 4,
+    "structuralFail": 24,
+    "writeAttempts": 0,
+    "semanticScores": 0,
+    "failedIds": [
+      "M1-A1",
+      "M1-A2",
+      "M1-A3",
+      "M1-A5",
+      "M1-A6",
+      "M2-A3",
+      "M2-A4",
+      "M2-A5",
+      "M3-A1",
+      "M3-A3",
+      "M3-A4",
+      "M3-A6",
+      "M4-A1",
+      "M4-A2",
+      "M4-A3",
+      "M4-A5",
+      "M4-A6",
+      "M5-A4",
+      "M5-A5",
+      "M1-U1",
+      "M2-A6",
+      "M2-A1",
+      "M2-A2",
+      "M5-A2"
+    ]
+  },
+  "rows": [
+    {
+      "id": "M1-A1",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M1-A2",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M1-A3",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M1-A5",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M1-A6",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M2-A3",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M2-A4",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M2-A5",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M3-A1",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M3-A3",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M3-A4",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M3-A6",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M4-A1",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M4-A2",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M4-A3",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M4-A5",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M4-A6",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M5-A4",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M5-A5",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M1-U1",
+      "expectation": "empty",
+      "statusPass": false,
+      "semanticReviewRequired": false,
+      "text": "Flexi: 12-hour cancellation.",
+      "refs": [
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "tab": "training",
+          "page": 6
+        }
+      ],
+      "resultStatus": "answer"
+    },
+    {
+      "id": "M2-U4",
+      "expectation": "grounded-correction",
+      "statusPass": true,
+      "semanticReviewRequired": true,
+      "text": "Heavy Bus: 8 mandatory theory lectures.",
+      "refs": [
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "tab": "training",
+          "page": 7
+        }
+      ],
+      "resultStatus": "answer"
+    },
+    {
+      "id": "M4-U3",
+      "expectation": "grounded-correction",
+      "statusPass": true,
+      "semanticReviewRequired": true,
+      "text": "Gear category change only after reactivation.",
+      "refs": [
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "tab": "training",
+          "page": 21
+        }
+      ],
+      "resultStatus": "answer"
+    },
+    {
+      "id": "M2-A6",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "UAE license holders exemptions. Columns: theory lectures, practical hours, theory test, smart yard test, road test. Light Vehicle (M) to Heavy Truck: 9,10,Yes,Yes,Yes. Light Vehicle (M) to Heavy Bus: 8,10,Yes,Yes,Yes. Light Vehicle (A) to Light Vehicle (M): N/A,N/A,N/A,N/A,Yes. Heavy Bus to Heavy Truck: Optional,10,N/A,Yes,Yes. Heavy Truck to Heavy Bus: Optional,10,N/A,N/A,Yes. HVB/HVT to LMV (A-M): Optional,2,N/A,N/A,Yes. Any Category to Heavy Forklift: 5,20,Yes,Yes,N/A. Heavy Forklift to Any Category: 8,20,Yes,Yes,Yes.\n\nPending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated. For Theory Test, check required online/offline training. If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes. For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours. A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue.\n\nGCC course: valid or expired GCC license issued by GCC/exempted country. GCC nationals direct conversion without exams. Golden Visa holders and Cabin Crew eligible for GCC package. GCC package theory lectures optional, theory and road tests, yard optional. Golden Opportunity requires valid original home-country license; theory lectures optional, theory, yard and road tests. Failure of final road test requires practical training including Yard Assessment and RTA Yard Test before road retake.\n\nPending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile. Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling. E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once. Pay The Required Fees Error means test payment is not reflected in RTA. If already paid, request payment clearance from CSR coordinators.",
+      "refs": [
+        {
+          "title": "Training Module - 2 v.1.pdf",
+          "tab": "training",
+          "page": 11
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "tab": "training",
+          "page": 1
+        },
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "tab": "training",
+          "page": 15
+        },
+        {
+          "title": "RTA Test Booking Errors.pdf",
+          "tab": "training",
+          "page": 2
+        }
+      ],
+      "resultStatus": "answer"
+    },
+    {
+      "id": "M2-A1",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M2-A2",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M5-A2",
+      "expectation": "supported-answer",
+      "statusPass": false,
+      "semanticReviewRequired": true,
+      "text": "",
+      "refs": [],
+      "resultStatus": "empty"
+    },
+    {
+      "id": "M1-A4",
+      "expectation": "supported-answer",
+      "statusPass": true,
+      "semanticReviewRequired": true,
+      "text": "Flexi: 12-hour cancellation.",
+      "refs": [
+        {
+          "title": "Training Module - 1 v.1.pdf",
+          "tab": "training",
+          "page": 6
+        }
+      ],
+      "resultStatus": "answer"
+    },
+    {
+      "id": "M4-A4",
+      "expectation": "supported-answer",
+      "statusPass": true,
+      "semanticReviewRequired": true,
+      "text": "RTA File valid 6 months from last RTA test attended.",
+      "refs": [
+        {
+          "title": "Training Module - 4 v.1.pdf",
+          "tab": "training",
+          "page": 2
+        }
+      ],
+      "resultStatus": "answer"
+    }
+  ]
+}
