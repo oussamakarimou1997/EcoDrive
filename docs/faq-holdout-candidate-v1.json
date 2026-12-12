@@ -1,5 +1,5 @@
 {
-  "version": "candidate-v1",
+  "version": "candidate-v2",
   "status": "pending-independent-review-not-frozen",
   "authorship": "developer-authored candidate",
   "applicationBaseline": "dc456e81582e3078cc743d10ca76bf69538e279e",
@@ -23,7 +23,12 @@
         "page": 3,
         "span": "RTA categories offered: 1 Motorcycle MOT, 3 LMV, 4 HVT, 6 HVB, 8 HME. Category 5 Light Bus and 7 Light Mechanical Equipment are not offered."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M1-A2",
@@ -44,7 +49,12 @@
         "page": 5,
         "span": "LMV packages Regular, Flexi, Lumpsum, VIP. MOT Regular, Flexi, Lumpsum. HVT, HVB and HME Regular and Lumpsum."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M1-A3",
@@ -65,7 +75,12 @@
         "page": 12,
         "span": "Beginner 20 hours/40 classes: 11 stages 1–3 including night, 5 stage 4 yard, 2 independent, 2 highway. Mid experienced 15 hours/30 classes: 9 stages 2–3 including night, 4 stage 4, 1 independent, 1 highway. Experienced 10 hours/20 classes: 6 stages 2–3 including night, 2 stage 4, 1 independent, 1 highway."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M1-A4",
@@ -86,7 +101,12 @@
         "page": 6,
         "span": "Regular: 6 hours weekly, 3 days Monday–Saturday, 8:25am–5:30pm, 48-hour cancellation, 2 hours/day. Flexi: 14 hours weekly, any 7 days, 8:25am–11pm, 12-hour cancellation, 4 hours/day, 2 hours for MOT. Lumpsum: 10 hours weekly, any 5 days, 8:25am–11pm, 48-hour cancellation, 2 hours/day. VIP: 56 hours weekly, 8:25am–11pm, 4-hour cancellation."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M1-A5",
@@ -107,7 +127,12 @@
         "page": 10,
         "span": "Motorcycle journey: registration and RTA file opening, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, yard practical training, RTA yard test, remaining training, Initial Driving Assessment, RTA road test, collect UAE driving license. Failed yard test requires 2 hours training; failed Initial Driving Assessment or road test requires 4 hours training before reappearing."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M1-A6",
@@ -128,7 +153,12 @@
         "page": 8,
         "span": "Motorcycle training covers balance, turns, controls, traffic signs and rules, lane discipline and riding etiquette. Minimum age 17. Without valid foreign motorcycle license minimum 20 hours; with valid foreign motorcycle license minimum 10 hours, subject to course eligibility on page 7."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M1-U1",
@@ -147,7 +177,12 @@
         "page": 6,
         "span": "Regular: 6 hours weekly, 3 days Monday–Saturday, 8:25am–5:30pm, 48-hour cancellation, 2 hours/day. Flexi: 14 hours weekly, any 7 days, 8:25am–11pm, 12-hour cancellation, 4 hours/day, 2 hours for MOT. Lumpsum: 10 hours weekly, any 5 days, 8:25am–11pm, 48-hour cancellation, 2 hours/day. VIP: 56 hours weekly, 8:25am–11pm, 4-hour cancellation."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M1-U2",
@@ -166,7 +201,12 @@
         "page": 9,
         "span": "Mandatory accessories must be carried during training; otherwise session may be rescheduled or marked absent."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M1-U3",
@@ -185,7 +225,12 @@
         "page": 12,
         "span": "Beginner 20 hours/40 classes: 11 stages 1–3 including night, 5 stage 4 yard, 2 independent, 2 highway. Mid experienced 15 hours/30 classes: 9 stages 2–3 including night, 4 stage 4, 1 independent, 1 highway. Experienced 10 hours/20 classes: 6 stages 2–3 including night, 2 stage 4, 1 independent, 1 highway."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M1-U4",
@@ -204,10 +249,15 @@
         "page": 5,
         "span": "LMV packages Regular, Flexi, Lumpsum, VIP. MOT Regular, Flexi, Lumpsum. HVT, HVB and HME Regular and Lumpsum."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
-      "id": "M1-A1",
+      "id": "M1-C1",
       "module": 1,
       "category": "ambiguous",
       "subtype": "ambiguous",
@@ -223,10 +273,21 @@
         "page": 6,
         "span": "Regular: 6 hours weekly, 3 days Monday–Saturday, 8:25am–5:30pm, 48-hour cancellation, 2 hours/day. Flexi: 14 hours weekly, any 7 days, 8:25am–11pm, 12-hour cancellation, 4 hours/day, 2 hours for MOT. Lumpsum: 10 hours weekly, any 5 days, 8:25am–11pm, 48-hour cancellation, 2 hours/day. VIP: 56 hours weekly, 8:25am–11pm, 4-hour cancellation."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [
+          {
+            "p": "tests/faq-quality-cases.json",
+            "q": "How much notice to cancel VIP training?",
+            "score": 0.5
+          }
+        ],
+        "semanticReview": "pending"
+      }
     },
     {
-      "id": "M1-A2",
+      "id": "M1-C2",
       "module": 1,
       "category": "ambiguous",
       "subtype": "ambiguous",
@@ -242,7 +303,28 @@
         "page": 7,
         "span": "MOT beginner male: 10 yard, 8 road, 2 night hours; female: 13 yard, 7 road. Experienced male: 4 yard, 4 road, 2 night; female: 6 yard, 4 road. Ten-hour course applies to home-country license held more than two years."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [
+          {
+            "p": "benchmarks/faq-fresh-holdout-v1.json",
+            "q": "How many road hours are assigned to beginner female motorcycle learners?",
+            "score": 0.4
+          },
+          {
+            "p": "benchmarks/faq-resolver-generalization-v1.json",
+            "q": "How many training hours are required after failing the motorcycle yard test?",
+            "score": 0.4
+          },
+          {
+            "p": "tests/faq-quality-cases.json",
+            "q": "How many training hours without a valid foreign motorcycle license?",
+            "score": 0.4
+          }
+        ],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M2-A1",
@@ -263,7 +345,28 @@
         "page": 2,
         "span": "Heavy Truck beginner 20 hours: 2 stage 1, 9 stage 2 and 3, 1 night, 4 stage 4, 4 articulated. Experienced 10 hours: 4 stage 2 and 3, 1 night, 1 stage 4, 4 articulated. Holders of Dubai LMV, light bus or heavy bus license: 10 hours."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [
+          {
+            "p": "tests/faq-quality-cases.json",
+            "q": "How many articulated training hours are mandatory for Heavy Truck?",
+            "score": 0.444
+          },
+          {
+            "p": "benchmarks/faq-fresh-holdout-v1.json",
+            "q": "How many stage 4 hours are included in experienced heavy truck training?",
+            "score": 0.364
+          },
+          {
+            "p": "tests/faq-search.test.ts",
+            "q": "How many stage 4 hours are included in experienced heavy truck training?",
+            "score": 0.364
+          }
+        ],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M2-A2",
@@ -284,7 +387,12 @@
         "page": 5,
         "span": "Heavy Bus beginner 20 hours: 2 stage 1, 13 stage 2 and 3, 1 night, 4 stage 4. Experienced 10 hours: 7 stage 2 and 3, 1 night, 2 stage 4. Holders of Dubai LMV, light bus or heavy truck license: 10 hours."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M2-A3",
@@ -305,7 +413,12 @@
         "page": 8,
         "span": "Heavy Forklift: complete 5 hours theory including 5 lectures before RTA theory test. Pass theory before training up to Internal Yard Assessment. Pass Internal Yard Assessment before RTA yard test."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M2-A4",
@@ -326,7 +439,12 @@
         "page": 4,
         "span": "Heavy Truck journey: registration and RTA file opening, 9 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, mandatory 4 hours articulated training, Articulated Assessment Test, RTA Road Test, collect UAE license. Failed initial assessment or road test requires 4 hours training; failed articulated assessment requires 2 hours training."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M2-A5",
@@ -347,7 +465,12 @@
         "page": 6,
         "span": "Heavy Bus category 6; learners above 21 years. Heavy bus holds more than 26 passengers excluding driver. Training includes passenger safety, difficult driving conditions and emergency response."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M2-A6",
@@ -368,7 +491,12 @@
         "page": 11,
         "span": "UAE license holders exemptions. Columns: theory lectures, practical hours, theory test, smart yard test, road test. Light Vehicle (M) to Heavy Truck: 9,10,Yes,Yes,Yes. Light Vehicle (M) to Heavy Bus: 8,10,Yes,Yes,Yes. Light Vehicle (A) to Light Vehicle (M): N/A,N/A,N/A,N/A,Yes. Heavy Bus to Heavy Truck: Optional,10,N/A,Yes,Yes. Heavy Truck to Heavy Bus: Optional,10,N/A,N/A,Yes. HVB/HVT to LMV (A-M): Optional,2,N/A,N/A,Yes. Any Category to Heavy Forklift: 5,20,Yes,Yes,N/A. Heavy Forklift to Any Category: 8,20,Yes,Yes,Yes."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M2-U1",
@@ -387,7 +515,12 @@
         "page": 9,
         "span": "Heavy Forklift basic operation and theory and practical lessons for category 8. Important points mistakenly refer to heavy bus; exclude age and eligibility questions from this page."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M2-U2",
@@ -406,7 +539,12 @@
         "page": 4,
         "span": "Heavy Truck journey: registration and RTA file opening, 9 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, mandatory 4 hours articulated training, Articulated Assessment Test, RTA Road Test, collect UAE license. Failed initial assessment or road test requires 4 hours training; failed articulated assessment requires 2 hours training."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M2-U3",
@@ -425,7 +563,12 @@
         "page": 11,
         "span": "UAE license holders exemptions. Columns: theory lectures, practical hours, theory test, smart yard test, road test. Light Vehicle (M) to Heavy Truck: 9,10,Yes,Yes,Yes. Light Vehicle (M) to Heavy Bus: 8,10,Yes,Yes,Yes. Light Vehicle (A) to Light Vehicle (M): N/A,N/A,N/A,N/A,Yes. Heavy Bus to Heavy Truck: Optional,10,N/A,Yes,Yes. Heavy Truck to Heavy Bus: Optional,10,N/A,N/A,Yes. HVB/HVT to LMV (A-M): Optional,2,N/A,N/A,Yes. Any Category to Heavy Forklift: 5,20,Yes,Yes,N/A. Heavy Forklift to Any Category: 8,20,Yes,Yes,Yes."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M2-U4",
@@ -444,10 +587,15 @@
         "page": 6,
         "span": "Heavy Bus category 6; learners above 21 years. Heavy bus holds more than 26 passengers excluding driver. Training includes passenger safety, difficult driving conditions and emergency response."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
-      "id": "M2-A1",
+      "id": "M2-C1",
       "module": 2,
       "category": "ambiguous",
       "subtype": "ambiguous",
@@ -463,10 +611,31 @@
         "page": 2,
         "span": "Heavy Truck beginner 20 hours: 2 stage 1, 9 stage 2 and 3, 1 night, 4 stage 4, 4 articulated. Experienced 10 hours: 4 stage 2 and 3, 1 night, 1 stage 4, 4 articulated. Holders of Dubai LMV, light bus or heavy bus license: 10 hours."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [
+          {
+            "p": "tests/faq-quality-cases.json",
+            "q": "How many articulated training hours are mandatory for Heavy Truck?",
+            "score": 0.444
+          },
+          {
+            "p": "benchmarks/faq-fresh-holdout-v1.json",
+            "q": "How many stage 4 hours are included in experienced heavy truck training?",
+            "score": 0.364
+          },
+          {
+            "p": "benchmarks/faq-resolver-generalization-v1.json",
+            "q": "How many hours of training follow a failed heavy bus yard test?",
+            "score": 0.364
+          }
+        ],
+        "semanticReview": "pending"
+      }
     },
     {
-      "id": "M2-A2",
+      "id": "M2-C2",
       "module": 2,
       "category": "ambiguous",
       "subtype": "ambiguous",
@@ -482,7 +651,12 @@
         "page": 7,
         "span": "Heavy Bus journey: registration, 8 mandatory theory lectures live/online, optional mock test, RTA theory test, practical stages 1–4 and night training, Initial Driving Assessment, RTA Yard Test, RTA Road Test, collect UAE license. Failed initial assessment or road test requires 4 hours training; failed yard test requires 2 hours training."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M3-A1",
@@ -503,7 +677,12 @@
         "page": 5,
         "span": "CDD Info tab displays Student CDD Information including traffic file number, license application ID, application status and document expiry fields. Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time. Topics shown include Attitude and Responsibilities, Traffic Rules and Regulations, Characteristics of Road Users, Driver's Condition and Driving Environment."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M3-A2",
@@ -524,7 +703,18 @@
         "page": 6,
         "span": "Instructor page shows assignments, schedules and slots: available, blocked, booked."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [
+          {
+            "p": "tests/faq-quality-cases.json",
+            "q": "Which instructor slot statuses are shown?",
+            "score": 0.429
+          }
+        ],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M3-A3",
@@ -545,7 +735,12 @@
         "page": 8,
         "span": "Integrator DI menu contains CTS Schedule Class, CTS Lecture Attendance Info, Customer CDD and Exam Result. CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message. Success appears in response code and message for successful entries."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M3-A4",
@@ -566,7 +761,12 @@
         "page": 3,
         "span": "Search customer profile using LP number, ECO ID or mobile number. Main page displays payment history and due amount, upcoming/completed/canceled/absent classes, exam results and attempts."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M3-A5",
@@ -587,7 +787,12 @@
         "page": 4,
         "span": "Customer Profile tab contains Upload Your Documents and editable Profile Details. Course tab shows Registration Details including course name, course type, gear type, theory and practical class counts, training week sequence and weekly hours. Course Details lists file opening and registration, theory training, mock test, theory test, practical stages 2 and 3, stage 4 and Internal Smart Yard Assessment, with payment and completion or scheduling status."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M3-A6",
@@ -608,7 +813,12 @@
         "page": 7,
         "span": "Integrator DI facilitates CTS schedule status and tracks CTS lecture attendance."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M3-U1",
@@ -627,7 +837,12 @@
         "page": 6,
         "span": "Instructor page shows assignments, schedules and slots: available, blocked, booked."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M3-U2",
@@ -646,7 +861,12 @@
         "page": 8,
         "span": "Integrator DI menu contains CTS Schedule Class, CTS Lecture Attendance Info, Customer CDD and Exam Result. CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message. Success appears in response code and message for successful entries."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M3-U3",
@@ -665,7 +885,12 @@
         "page": 5,
         "span": "CDD Info tab displays Student CDD Information including traffic file number, license application ID, application status and document expiry fields. Lecture tab shows Offline Lecture attendance and completed lecture topics with completion date and time. Topics shown include Attitude and Responsibilities, Traffic Rules and Regulations, Characteristics of Road Users, Driver's Condition and Driving Environment."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M3-U4",
@@ -684,10 +909,15 @@
         "page": 9,
         "span": "Ticket system escalates internal issues and requests to departments. Monitor and follow up; check assigned team member comments. Incorrect details may lead to closure with reason; resubmit accurate details. Verify lecture attendance through CTS before submitting."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
-      "id": "M3-A1",
+      "id": "M3-C1",
       "module": 3,
       "category": "ambiguous",
       "subtype": "ambiguous",
@@ -703,10 +933,15 @@
         "page": 4,
         "span": "Customer Profile tab contains Upload Your Documents and editable Profile Details. Course tab shows Registration Details including course name, course type, gear type, theory and practical class counts, training week sequence and weekly hours. Course Details lists file opening and registration, theory training, mock test, theory test, practical stages 2 and 3, stage 4 and Internal Smart Yard Assessment, with payment and completion or scheduling status."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
-      "id": "M3-A2",
+      "id": "M3-C2",
       "module": 3,
       "category": "ambiguous",
       "subtype": "ambiguous",
@@ -722,7 +957,12 @@
         "page": 8,
         "span": "Integrator DI menu contains CTS Schedule Class, CTS Lecture Attendance Info, Customer CDD and Exam Result. CTS Lecture Attendance Info table provides filters and columns License Application ID, Request Time, Response Code, Center Code and Response Message. Success appears in response code and message for successful entries."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M4-A1",
@@ -743,7 +983,18 @@
         "page": 8,
         "span": "Students without home-country license skip step 9 and proceed to step 10. Step 9 records existing licence details; step 10 selects licence and course option."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [
+          {
+            "p": "tests/faq-search.test.ts",
+            "q": "How many hours for LMV without a home country license?",
+            "score": 0.364
+          }
+        ],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M4-A2",
@@ -764,7 +1015,12 @@
         "page": 13,
         "span": "Valid Emirates ID, passport copy for GCC and UAE nationals, valid RTA-approved eye test. Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment. Living in Dubai: Ejari tenancy contract or title deed. Studying in Dubai: official school or college enrollment letter."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M4-A3",
@@ -785,7 +1041,18 @@
         "page": 21,
         "span": "After receiving OLJ number wait for RTA Admin & Support approval. Gear category change only after reactivation."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [
+          {
+            "p": "tests/faq-quality-cases.json",
+            "q": "When can the gear category be changed after Golden Chance reactivation?",
+            "score": 0.75
+          }
+        ],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M4-A4",
@@ -806,7 +1073,18 @@
         "page": 2,
         "span": "Learning Permit valid 3 months. RTA File valid 6 months from last RTA test attended. Renewal directly on RTA website incurs extra fee not included in Eco Drive packages."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [
+          {
+            "p": "tests/faq-quality-cases.json",
+            "q": "How long is the RTA file valid?",
+            "score": 0.5
+          }
+        ],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M4-A5",
@@ -827,7 +1105,12 @@
         "page": 9,
         "span": "Steps 11–12: upload clear front and back copies of existing driving licence, then review driving school options."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M4-A6",
@@ -848,7 +1131,23 @@
         "page": 15,
         "span": "Other Emirate Visa steps 3–4: review personal information, select relevant Dubai work/live/study declaration, submit request. Confirmation says information and documents will be reviewed within 2 working days."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [
+          {
+            "p": "benchmarks/faq-resolver-generalization-v1.json",
+            "q": "How many working days are stated for review of other emirate visa documents?",
+            "score": 0.455
+          },
+          {
+            "p": "tests/faq-quality-cases.json",
+            "q": "How long does the other emirate visa review take?",
+            "score": 0.444
+          }
+        ],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M4-U1",
@@ -867,7 +1166,12 @@
         "page": 2,
         "span": "Learning Permit valid 3 months. RTA File valid 6 months from last RTA test attended. Renewal directly on RTA website incurs extra fee not included in Eco Drive packages."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M4-U2",
@@ -886,7 +1190,12 @@
         "page": 13,
         "span": "Valid Emirates ID, passport copy for GCC and UAE nationals, valid RTA-approved eye test. Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment. Living in Dubai: Ejari tenancy contract or title deed. Studying in Dubai: official school or college enrollment letter."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M4-U3",
@@ -905,7 +1214,12 @@
         "page": 21,
         "span": "After receiving OLJ number wait for RTA Admin & Support approval. Gear category change only after reactivation."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M4-U4",
@@ -924,10 +1238,15 @@
         "page": 11,
         "span": "Steps 15–16: review and confirm application information, submit and retain reference number. Confirmation screen says selected driving school will contact applicant within 3 working days."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
-      "id": "M4-A1",
+      "id": "M4-C1",
       "module": 4,
       "category": "ambiguous",
       "subtype": "ambiguous",
@@ -943,10 +1262,15 @@
         "page": 2,
         "span": "Learning Permit valid 3 months. RTA File valid 6 months from last RTA test attended. Renewal directly on RTA website incurs extra fee not included in Eco Drive packages."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
-      "id": "M4-A2",
+      "id": "M4-C2",
       "module": 4,
       "category": "ambiguous",
       "subtype": "ambiguous",
@@ -962,7 +1286,12 @@
         "page": 13,
         "span": "Valid Emirates ID, passport copy for GCC and UAE nationals, valid RTA-approved eye test. Other-emirate visa working in Dubai: both trade licenses with matching company names and NOC from Dubai branch confirming employment. Living in Dubai: Ejari tenancy contract or title deed. Studying in Dubai: official school or college enrollment letter."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M5-A1",
@@ -983,7 +1312,18 @@
         "page": 1,
         "span": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated. For Theory Test, check required online/offline training. If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes. For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours. A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [
+          {
+            "p": "tests/faq-quality-cases.json",
+            "q": "What does a green dot in ECO System mean?",
+            "score": 0.5
+          }
+        ],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M5-A2",
@@ -1004,7 +1344,18 @@
         "page": 1,
         "span": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated. For Theory Test, check required online/offline training. If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes. For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours. A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [
+          {
+            "p": "benchmarks/faq-fresh-holdout-v1.json",
+            "q": "What should staff request if required theory training is incomplete?",
+            "score": 0.625
+          }
+        ],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M5-A3",
@@ -1025,7 +1376,12 @@
         "page": 3,
         "span": "Repeated booking attempts while the e-wallet is empty can cause a glitch. It may resolve itself after a few hours. Do not reattempt booking during this time. If it persists after 24 hours, email LAIT or DTS support with a recent screenshot including date and time."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M5-A4",
@@ -1046,7 +1402,12 @@
         "page": 1,
         "span": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated. For Theory Test, check required online/offline training. If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes. For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours. A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M5-A5",
@@ -1067,7 +1428,12 @@
         "page": 2,
         "span": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile. Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling. E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once. Pay The Required Fees Error means test payment is not reflected in RTA. If already paid, request payment clearance from CSR coordinators."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M5-A6",
@@ -1088,7 +1454,12 @@
         "page": 3,
         "span": "Repeated booking attempts while the e-wallet is empty can cause a glitch. It may resolve itself after a few hours. Do not reattempt booking during this time. If it persists after 24 hours, email LAIT or DTS support with a recent screenshot including date and time."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M5-U1",
@@ -1107,7 +1478,12 @@
         "page": 1,
         "span": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated. For Theory Test, check required online/offline training. If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes. For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours. A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M5-U2",
@@ -1126,7 +1502,12 @@
         "page": 2,
         "span": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile. Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling. E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once. Pay The Required Fees Error means test payment is not reflected in RTA. If already paid, request payment clearance from CSR coordinators."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M5-U3",
@@ -1145,7 +1526,12 @@
         "page": 3,
         "span": "Repeated booking attempts while the e-wallet is empty can cause a glitch. It may resolve itself after a few hours. Do not reattempt booking during this time. If it persists after 24 hours, email LAIT or DTS support with a recent screenshot including date and time."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
       "id": "M5-U4",
@@ -1164,10 +1550,15 @@
         "page": 2,
         "span": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile. Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling. E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once. Pay The Required Fees Error means test payment is not reflected in RTA. If already paid, request payment clearance from CSR coordinators."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
-      "id": "M5-A1",
+      "id": "M5-C1",
       "module": 5,
       "category": "ambiguous",
       "subtype": "ambiguous",
@@ -1183,10 +1574,15 @@
         "page": 1,
         "span": "Pending prerequisites for Theory Test or RTA Road Test indicate training is incomplete or not updated. For Theory Test, check required online/offline training. If incomplete, request completion. If completed, lectures need manual updating; share with CSR Coordinator and book after 30 minutes. For Road Test, check required training; if completed but not updated in RTA, escalate the CTS issue to the designated staff and inform the student it will take 48 hours. A green dot in ECO System indicates successful class completion in RTA; absence of a green dot indicates a CTS issue."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     },
     {
-      "id": "M5-A2",
+      "id": "M5-C2",
       "module": 5,
       "category": "ambiguous",
       "subtype": "ambiguous",
@@ -1202,7 +1598,24 @@
         "page": 2,
         "span": "Pending prerequisites for RTA Yard can occur when a customer previously attended Golden Chance and reapplies under a normal profile. Email DTS support, LAIT support or Support Team with the error attachment; read and understand the reply before advising the customer about scheduling. E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet. Wait until the wallet is funded before reapplying and avoid clicking the same error more than once. Pay The Required Fees Error means test payment is not reflected in RTA. If already paid, request payment clearance from CSR coordinators."
       },
-      "reviewStatus": "pending"
+      "reviewStatus": "pending",
+      "duplicateAudit": {
+        "exactMatches": [],
+        "lexicalReviewCandidates": [],
+        "semanticReview": "pending"
+      }
     }
-  ]
+  ],
+  "audit": {
+    "historicalFiles": [
+      "benchmarks/faq-fresh-holdout-v1.json",
+      "benchmarks/faq-resolver-generalization-v1.json",
+      "tests/faq-quality-cases.json",
+      "tests/faq-search.test.ts"
+    ],
+    "extractedQuestionOccurrences": 114,
+    "exactMatchOccurrences": 0,
+    "uniqueIds": 60,
+    "limitations": "JSON query/question fields and literal TS query/question properties only; dynamic queries, other tests and semantic duplicates not exhaustively audited. Lexical overlap is a review aid, not novelty certification."
+  }
 }
