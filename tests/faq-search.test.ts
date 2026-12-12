@@ -1724,3 +1724,30 @@ test('resolver clause boundaries survive normalization for ticket and tab scopes
  const valid='Registration tab shows gear type and training week sequence.';
  expect(resolveFAQEvidence(tabQuery,valid,valid).eligibleForSemanticReview).toBe(true);
 });
+
+test('resolver communication action scope distinguishes Q12 procedures',()=>{
+ const c=resolverGeneralizationCases.find(c=>c.id===12)!;
+ const page=getReviewedTrainingSource(c.module)!.pages.find(p=>p.page===c.page)!;
+ const positive=resolveFAQEvidence(c.query,c.positive,page.text);
+ expect(positive.eligibleForSemanticReview).toBe(true);
+ expect(positive.answerSpan).toBe(c.positive);
+ const negative=resolveFAQEvidence(c.query,c.negative,page.text);
+ expect(negative.eligibleForSemanticReview).toBe(false);
+ expect(negative.signals).toContain('missing-communication-action-scope');
+});
+test('resolver communication action scope binds recipient timing and reply handling',()=>{
+ const query='What should staff do with the support reply before informing the customer about scheduling?';
+ const valid='Review the response before informing the customer about booking.';
+ expect(resolveFAQEvidence(query,valid,valid).eligibleForSemanticReview).toBe(true);
+ for(const span of ['Review the reply after informing the customer about scheduling.','Read the reply before advising the instructor about scheduling.','Send the reply before advising the customer about scheduling.','Read the reply. Before advising the customer about scheduling, check the calendar.','Read the reply before advising the customer about payment.']){
+  expect(resolveFAQEvidence(query,span,span).eligibleForSemanticReview).toBe(false);
+ }
+});
+test('resolver communication action scope preserves integrity and unrelated queries',()=>{
+ const query='What should staff do with the support reply before advising the customer about scheduling?';
+ const span='Read and understand the reply before advising the customer about scheduling.';
+ expect(resolveFAQEvidence(query,span,span+' '+span).eligibleForSemanticReview).toBe(false);
+ expect(resolveFAQEvidence(query,span,'Read the reply.').eligibleForSemanticReview).toBe(false);
+ const unrelated='Wait until the wallet is funded before reapplying.';
+ expect(resolveFAQEvidence('What should staff do before reapplying with the wallet?',unrelated,unrelated).eligibleForSemanticReview).toBe(true);
+});

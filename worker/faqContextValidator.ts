@@ -53,11 +53,26 @@ export function assessFAQContext(query:string,span:string,context:string){
  const commentOwner=/\b(?:(?:assigned\s+)?(?:team members?|agents?|staff members?|support staff|ticket owners?|assignees?)\s+comments?|comments?\s+(?:from|by)\s+(?:the\s+)?(?:assigned\s+)?(?:team members?|agents?|staff members?|support staff|ticket owners?|assignees?))\b/;
  const missingTicketCommentScope=ticketCommentLookup&&!answerClauses.some(clause=>
    /\b(?:check|review|read|monitor)\b/.test(clause)&&commentOwner.test(clause));
+ // Bounded communication-action lookup: require reply handling and the
+ // requested communication relationship within one original clause.
+ const communication=/\b(?:advis(?:e|es|ing)|inform(?:s|ing)?|notify|notifying|tell|telling)\b/;
+ const scheduling=/\b(?:scheduling|schedule|booking)\b/;
+ const recipient=intent.normalized.match(/\b(customer|instructor|student)\b/)?.[1];
+ const timing=intent.normalized.match(/\b(before|after)\b/)?.[1];
+ const replyLookup=intent.kind==='action'&&/\b(?:support reply|support response|reply from support|response from support)\b/.test(intent.normalized)&&
+   communication.test(intent.normalized)&&scheduling.test(intent.normalized)&&!!recipient&&!!timing;
+ const missingCommunicationActionScope=replyLookup&&!answerClauses.some(clause=>{
+  const parts=clause.split(/\b(?:before|after)\b/);
+  if(parts.length!==2||!new RegExp('\\b'+timing+'\\b').test(clause))return false;
+  const [handling,notification]=parts;
+  return /\b(?:read|review|check|understand)\b/.test(handling)&&/\b(?:reply|response)\b/.test(handling)&&
+    communication.test(notification)&&new RegExp('\\b'+recipient+'\\b').test(notification)&&scheduling.test(notification);
+ });
  const missingAttributes=intent.attributes.filter(a=>!candidate.attributes.includes(a)&&
    !(scopedDocumentHint&&/^documents?$/.test(a)));
  // Signals are deliberately not an acceptance decision: page inheritance,
  // numeric presence and polarity alone cannot establish answer correctness.
- return {sourceIntegrity,kind:intent.kind,missingSubjects,explicitSubjects,inheritedSubjects,missingConditions,competingSubjects,numericEvidence,polarityEvidence,missingAttributes,missingMedicalGuidanceScope,missingTabFieldScope,missingTicketCommentScope};
+ return {sourceIntegrity,kind:intent.kind,missingSubjects,explicitSubjects,inheritedSubjects,missingConditions,competingSubjects,numericEvidence,polarityEvidence,missingAttributes,missingMedicalGuidanceScope,missingTabFieldScope,missingTicketCommentScope,missingCommunicationActionScope};
 }
 
 export type ContextDecision='reject'|'needs-context'|'candidate';
@@ -84,6 +99,7 @@ export function decideFAQContext(query:string,span:string,context:string):{decis
  if(a.missingMedicalGuidanceScope)unresolved.push('missing-medical-guidance-scope');
  if(a.missingTabFieldScope)unresolved.push('missing-tab-field-scope');
  if(a.missingTicketCommentScope)unresolved.push('missing-ticket-comment-scope');
+ if(a.missingCommunicationActionScope)unresolved.push('missing-communication-action-scope');
  if(a.kind==='quantity'&&!a.numericEvidence)unresolved.push('missing-number');
  if(a.kind==='confirmation'&&!a.polarityEvidence)unresolved.push('missing-polarity');
  if(unresolved.length)return {decision:'needs-context',reasons:unresolved};
@@ -164,7 +180,7 @@ export function resolveFAQEvidence(query:string,span:string,context:string){
  if(recovery.decision.decision==='candidate')return result(recovery.span,true,recovery.recovered?['recovered-subject']:[]);
  const a=assessFAQContext(query,span,context);
  const hints=inspectFAQAnswerRequirements(query,span,context);
- if(a.missingMedicalGuidanceScope||a.missingTabFieldScope||a.missingTicketCommentScope||!scope.hints.length||scope.hints.some(h=>h.status!=='nearby'))return result(span,false,original.reasons);
+ if(a.missingMedicalGuidanceScope||a.missingTabFieldScope||a.missingTicketCommentScope||a.missingCommunicationActionScope||!scope.hints.length||scope.hints.some(h=>h.status!=='nearby'))return result(span,false,original.reasons);
  const allowed=['unverified-subject-inheritance','nearby-subject-evidence'];
  if(hints.documentHint&&a.missingAttributes.every(x=>/^documents?$/.test(x)))allowed.push('missing-attribute');
  if(a.missingConditions.length&&a.missingConditions.every(x=>hints.conditionHints.includes(x)))allowed.push('missing-condition');
