@@ -1,0 +1,22 @@
+name: FAQ path-faithful offline diagnostics
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature-faq]
+    paths: ['.github/workflows/faq-path-faithful-offline.yml', 'scripts/faq-path-faithful-offline.ts']
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.ref == 'refs/heads/feature-faq'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/faq-path-faithful-offline.ts
