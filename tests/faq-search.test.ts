@@ -1553,14 +1553,14 @@ test('semantic Q12 communication timing and recipient remain distinct',()=>{
 });
 
  // Contract tests exercise protocol boundaries, not real reviewer accuracy.
-test('semantic contract preserves unrelated ticket span despite recovered subject',async()=>{
+test('semantic contract preserves unrelated ticket span despite unresolved lexical scope',async()=>{
  const c=resolverGeneralizationCases.find(c=>c.id===8)!;
  const source=getReviewedTrainingSource(c.module)!;
  const page=source.pages.find(p=>p.page===c.page)!;
  const prepared=resolveFAQEvidence(c.query,c.negative,page.text);
- expect(prepared.eligibleForSemanticReview).toBe(true);
- expect(prepared.signals).toContain('recovered-subject');
- expect(prepared.evidence).toContain(c.positive);
+ expect(prepared.eligibleForSemanticReview).toBe(false);
+ expect(prepared.signals).toContain('missing-ticket-comment-scope');
+ expect(prepared.evidence).toBe(c.negative);
  let invoked=false;
  const result=await validateFAQSemantics(c.query,c.negative,{moduleId:c.module,revision:source.revision,page:c.page},async input=>{
   invoked=true;
@@ -1679,4 +1679,35 @@ test('resolver tab field scope preserves integrity and unrelated requirements',(
  expect(resolveFAQEvidence('Which tab shows gear type and payment?',span,span).eligibleForSemanticReview).toBe(false);
  const unrelated='Customer Profile tab contains editable Profile Details.';
  expect(resolveFAQEvidence('Which tab contains editable profile details?',unrelated,unrelated).eligibleForSemanticReview).toBe(true);
+});
+
+test('resolver ticket comment scope permits subject recovery without answer leakage',()=>{
+ const c=resolverGeneralizationCases.find(c=>c.id===8)!;
+ const page=getReviewedTrainingSource(c.module)!.pages.find(p=>p.page===c.page)!;
+ const positive=resolveFAQEvidence(c.query,c.positive,page.text);
+ expect(positive.eligibleForSemanticReview).toBe(true);
+ expect(positive.answerSpan).toBe(c.positive);
+ expect(positive.signals).toContain('recovered-subject');
+ const negative=resolveFAQEvidence(c.query,c.negative,page.text);
+ expect(negative.eligibleForSemanticReview).toBe(false);
+ expect(negative.evidence).toBe(c.negative);
+ expect(negative.signals).toContain('missing-ticket-comment-scope');
+});
+test('resolver ticket comment scope requires owner and action in original clause',()=>{
+ const query='Whose comments should staff review on a ticket?';
+ const span='Review comments from the assigned agent.';
+ const context='Ticket system handles requests. '+span;
+ expect(resolveFAQEvidence(query,span,context).eligibleForSemanticReview).toBe(true);
+ for(const partial of ['Review comments.','Assigned agent comments.','Review details. Assigned agent comments.']){
+  expect(resolveFAQEvidence(query,partial,'Ticket system handles requests. '+partial).eligibleForSemanticReview).toBe(false);
+ }
+});
+test('resolver ticket comment scope preserves integrity and unrelated ticket questions',()=>{
+ const query='Whose comments should staff check on a ticket?';
+ const span='Ticket follow up: check assigned team member comments.';
+ expect(resolveFAQEvidence(query,span,span).eligibleForSemanticReview).toBe(true);
+ expect(resolveFAQEvidence(query,span,span+' '+span).eligibleForSemanticReview).toBe(false);
+ expect(resolveFAQEvidence(query,span,'Ticket system handles requests.').eligibleForSemanticReview).toBe(false);
+ const unrelated='Ticket system escalates internal issues.';
+ expect(resolveFAQEvidence('What does the ticket system do?',unrelated,unrelated).eligibleForSemanticReview).toBe(true);
 });
