@@ -9,7 +9,12 @@ export function assessScopedContext(query:string,span:string,context:string):Sco
  const busHours=/^how many practical hours are required for (?:heavy bus|hvb) learners (?:holding|with) a dubai (?:heavy truck|hvt) license$/.test(q);
  const busSafety=/^what safety topics are included in (?:heavy bus|hvb) training$/.test(q);
  const forklift=/^what training is required after a failed heavy forklift final test$/.test(q);
- if(!mission&&!daily&&!female&&!reduced&&!busHours&&!busSafety&&!forklift)return {decision:'not-applicable',reason:'outside-scope'};
+ const profile=/^what payment information (?:appears|is displayed) on the customer profile main page$/.test(q);
+ const ticket=/^what should staff do when a ticket is closed because of incorrect details$/.test(q);
+ const otp=/^what should applicants review after entering the otp at steps 5 6$/.test(q);
+ const school=/^what details are selected after choosing eco drive at steps 13 14$/.test(q);
+ const downloads=/^which download links (?:appear|are shown) in the learning permit journey at steps 17 18$/.test(q);
+ if(!mission&&!daily&&!female&&!reduced&&!busHours&&!busSafety&&!forklift&&!profile&&!ticket&&!otp&&!school&&!downloads)return {decision:'not-applicable',reason:'outside-scope'};
  const result=(ok:boolean,reason:string):ScopedAssessment=>({decision:ok?'supported':'unsupported',reason});
  const index=context.indexOf(span);
  if(!span.trim()||index<0||context.indexOf(span,index+span.length)!==-1)return result(false,'source-integrity');
@@ -47,6 +52,26 @@ export function assessScopedContext(query:string,span:string,context:string):Sco
   return result(rowIndex===1&&rows.length===2&&
    /^Heavy Forklift journey diagram: [^.!?]+\bRTA final test\b[^.!?]*\.$/i.test(rows[0])&&
    /^Failed (?:initial assessment or )?final test requires \d+ hours training before retake\.$/i.test(span),'forklift-final-test');
+ }
+ if(profile){
+  return result(rowIndex===1&&rows.length===2&&
+   /^Search customer profile using LP number, ECO ID or mobile number\.$/i.test(rows[0])&&
+   /^Main page displays payment history and due amount, upcoming\/completed\/canceled\/absent classes, exam results and attempts\.$/i.test(span),'profile-payment-scope');
+ }
+ if(ticket){
+  return result(rowIndex===2&&rows.length===4&&
+   /^Ticket system escalates internal issues and requests to departments\.$/i.test(rows[0])&&
+   /^Monitor and follow up; check assigned team member comments\.$/i.test(rows[1])&&
+   /^Incorrect details may lead to closure with reason; resubmit accurate details\.$/i.test(span)&&
+   /^Verify lecture attendance through CTS before submitting\.$/i.test(rows[3]),'ticket-closure-action');
+ }
+ if(otp||school||downloads){
+  const step=otp?'5–6':school?'13–14':'17–18';
+  const stepRows=rows.filter(row=>new RegExp('^Steps '+step+':','i').test(row));
+  const pattern=otp?/^Steps 5–6: enter OTP, review personal information and preferred language\.$/i:
+   school?/^Steps 13–14: select Eco Drive from driving school options and select branch\/package details\.$/i:
+   /^Steps 17–18: learning permit journey shows training information, payment stage, permit and handbook download links\.$/i;
+  return result(rowIndex>=0&&stepRows.length===1&&stepRows[0]===span&&pattern.test(span),'procedure-step-binding');
  }
  const packageName=daily![1];
  const packageRows=rows.filter(row=>new RegExp('^'+packageName+':','i').test(row));

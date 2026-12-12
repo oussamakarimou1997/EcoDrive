@@ -1856,3 +1856,51 @@ test('scoped forklift final test requires correct journey and retake action',()=
  expect(validateContextualAnswer(c.query,c.expected,c.expected)).toBe(false);
  expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
 });
+
+test('scoped profile payment requires main page and adjacent customer profile',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===10)!;
+ const page=getReviewedTrainingSource(3)!.pages.find(p=>p.page===3)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ expect(validateContextualAnswer('What payment information is displayed on the customer profile main page?',c.expected,page)).toBe(true);
+ expect(validateContextualAnswer(c.query,c.expected,c.expected)).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page.replace('customer profile','instructor profile'))).toBe(false);
+ const wrong=c.expected.replace('Main page','Course tab');
+ expect(validateContextualAnswer(c.query,wrong,page.replace(c.expected,wrong))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
+});
+test('scoped ticket closure binds incorrect details to resubmission',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===13)!;
+ const page=getReviewedTrainingSource(3)!.pages.find(p=>p.page===9)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ for(const row of page.split(/(?<=[.!?])\s+/).filter(row=>row!==c.expected))
+  expect(validateContextualAnswer(c.query,row,page)).toBe(false);
+ const wrong=c.expected.replace('resubmit accurate details','do not resubmit accurate details');
+ expect(validateContextualAnswer(c.query,wrong,page.replace(c.expected,wrong))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,c.expected)).toBe(false);
+});
+test('scoped OTP procedure preserves step range and action order',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===15)!;
+ const page=getReviewedTrainingSource(4)!.pages.find(p=>p.page===6)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ for(const wrong of [c.expected.replace('5–6','7–8'),c.expected.replace('enter OTP, review personal information and preferred language','review personal information and preferred language, enter OTP')])
+  expect(validateContextualAnswer(c.query,wrong,page.replace(c.expected,wrong))).toBe(false);
+ expect(validateContextualAnswer(c.query,page.split(/(?<=[.!?])\s+/)[0],page)).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
+});
+test('scoped school selection preserves school and branch package sequence',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===16)!;
+ const page=getReviewedTrainingSource(4)!.pages.find(p=>p.page===10)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ for(const wrong of [c.expected.replace('13–14','15–16'),c.expected.replace('Eco Drive','Other School'),c.expected.replace('select Eco Drive from driving school options and select branch/package details','select branch/package details and select Eco Drive from driving school options')])
+  expect(validateContextualAnswer(c.query,wrong,wrong)).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
+});
+test('scoped download links preserve step and requested link scope',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===17)!;
+ const page=getReviewedTrainingSource(4)!.pages.find(p=>p.page===12)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ expect(validateContextualAnswer('Which download links are shown in the learning permit journey at steps 17–18?',c.expected,page)).toBe(true);
+ for(const wrong of [c.expected.replace('17–18','15–16'),c.expected.replace(', permit and handbook download links',''),c.expected.replace('permit and handbook','payment')])
+  expect(validateContextualAnswer(c.query,wrong,wrong)).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
+});
