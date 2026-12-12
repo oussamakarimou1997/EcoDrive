@@ -1,0 +1,52 @@
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import type {Env} from '../worker/types';
+import {assessScopedContext} from '../worker/faqScopedContext';
+import {analyzeFAQQuestion} from '../worker/faqQuestionIntent';
+import {collectFAQEvidence,handleFAQSearch,faqTerms,faqIntent,intentEvidence,rankContextualChunks,contextualTrainingChunks,validateContextualAnswer,directVehiclePackages,directPermitRenewal,directWalletReapplication,directCTSDuration,directCTSAttendance,directStableReviewedAnswer,directTrainingAnswer,proceduralAnswer} from '../worker/faqSearch';
+const raw=readFileSync('benchmarks/faq-developer-challenge-v1.json');
+const hash=createHash('sha256').update(raw).digest('hex');
+if(hash!=='8166f5765f889b708ba6da36cbde71c98a123978566e8ec20573b49ab4890f05')throw Error('Frozen manifest hash mismatch');
+const {cases,freeze}=JSON.parse(raw.toString('utf8'));
+const baseline=JSON.parse(readFileSync('docs/faq-developer-challenge-offline-results-v1.json','utf8'));
+const oldRows=Array.isArray(baseline)?baseline:baseline.rows??baseline.cases??[];
+const reads=new Set<string>();let writeAttempts=0;
+const deny=()=>{writeAttempts++;throw Error('Offline fixture write forbidden');};
+const env={TRAINING_PUBLIC_APPROVED:'true',DB:{prepare(sql:string){if(!/^\s*SELECT\b/i.test(sql))return deny();reads.add(sql);const stmt={all:async()=>({results:[]}),first:async()=>null,bind:()=>stmt,run:deny};return stmt;},batch:deny,exec:deny}} as unknown as Env;
+const {evidence,failures}=await collectFAQEvidence(env,'all');
+if(failures.length)throw Error('Fixture collection failed: '+failures.join(','));
+const prior=JSON.parse(readFileSync('docs/faq-path-faithful-offline-results-v1.json','utf8'));
+const targets=prior.rows.filter((x:any)=>x.category==='answerable'&&x.disposition==='deterministic-empty');
+if(targets.length!==19)throw Error('Unexpected target count');
+const rows=[];
+for(const old of targets){
+ const c=cases.find((x:any)=>x.id===old.id);
+ if(!c)throw Error('Missing frozen case '+old.id);
+ const query=c.question;
+ const natural=analyzeFAQQuestion(query).kind!=='unknown'||/^(what|which|how|when|where|why|who|at what|can|does|is|are)\b/i.test(query.trim())||/\?\s*$/.test(query);
+ const inferred=faqIntent(query);
+ const policy=natural&&inferred==='all'&&/\b(training|test|exam|assessment|license|licence|course|application|payment|wallet|package|documents|permit)\b/i.test(query);
+ let ranked=intentEvidence(evidence,query,policy?'training':'all');
+ if(natural&&inferred==='all'&&!policy){const training=ranked.filter(e=>e.tab==='training'&&!e.managed);if(training.length)ranked=training;}
+ const precise=natural&&ranked.every(e=>e.tab==='training'&&!e.managed);
+ const title=c.module===5?'RTA Test Booking Errors.pdf':'Training Module - '+c.module+' v.1.pdf';
+ const gold=(p:any)=>p.title===title&&p.page===c.source.page;
+ const all=rankContextualChunks(ranked,query,Number.MAX_SAFE_INTEGER);
+ const top=rankContextualChunks(ranked,query,64);
+ const accepted=top.filter(x=>validateContextualAnswer(query,x.text,x.context)).slice(0,16);
+ const spans=contextualTrainingChunks(ranked).filter(x=>gold(x.source)).map(x=>{
+  const index=all.findIndex(y=>y.source.title===x.source.title&&y.source.page===x.source.page&&y.index===x.index&&y.text===x.text);
+  const predicates:string[]=[];
+  const valid=validateContextualAnswer(query,x.text,x.context,reason=>predicates.push(reason));
+  if(valid!==validateContextualAnswer(query,x.text,x.context))throw Error('Trace changed result');
+  const scoped=assessScopedContext(query,x.text,x.context);
+  return {text:x.text,index:x.index,previous:x.previous,next:x.next,rank:index<0?null:index+1,score:index<0?null:all[index].score,matchedTerms:index<0?null:all[index].matchedTerms,valid,scoped,predicates,stage:index<0?'lexical-exclusion':index>=64?'rank-cutoff':!valid?'validator-rejection':accepted.some(y=>y.source.title===x.source.title&&y.source.page===x.source.page&&y.text===x.text)?'accepted':'accepted-cutoff',reason:!valid?(scoped.decision==='not-applicable'?'generic-or-special-validator-predicate-unresolved':'scoped-decision-observed; precedence requires review'):null};
+ });
+ const response=await handleFAQSearch(new Request('https://offline.invalid/api/faq/search',{method:'POST',headers:{'content-type':'application/json','cf-connecting-ip':'192.0.2.'+(rows.length+1)},body:JSON.stringify({query,category:'all'})}),env);
+ const result=await response.json() as any;
+ if(response.status!==200||!['empty','answer'].includes(result.status)||result.partial)throw Error('Handler integrity failure '+c.id);
+ const row={id:c.id,baseline:{status:'empty',candidatePage:old.candidatePage,acceptedPage:old.acceptedPage},current:{precise,eligiblePage:ranked.some(gold),candidatePage:top.some(x=>gold(x.source)),acceptedPage:accepted.some(x=>gold(x.source)),status:result.status},query,requiredFacts:c.requiredFacts,source:c.source,intent:analyzeFAQQuestion(query),eligibleCount:ranked.length,sourceTexts:ranked.filter(gold).map(x=>x.text),spans,topCandidates:top.map(x=>({title:x.source.title,page:x.source.page,text:x.text,score:x.score,valid:validateContextualAnswer(query,x.text,x.context)})),handler:result};
+ rows.push(row);console.log('CURRENT_PREDICATE_CASE '+JSON.stringify(row));
+}
+if(writeAttempts||rows.length!==19)throw Error('Trace integrity failure');
+console.log('CURRENT_PREDICATE_SUMMARY '+JSON.stringify({hash,commit:process.env.GITHUB_SHA,total:rows.length,writeAttempts,readQueries:[...reads],spanCount:rows.reduce((n,x)=>n+x.spans.length,0),stages:rows.flatMap(x=>x.spans).reduce((a:any,x)=>(a[x.stage]=(a[x.stage]||0)+1,a),{})}));

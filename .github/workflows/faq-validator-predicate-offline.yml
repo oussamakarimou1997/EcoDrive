@@ -1,9 +1,6 @@
-name: FAQ exact-span offline diagnostics
+name: FAQ historical predicate baseline
 on:
   workflow_dispatch:
-  push:
-    branches: [feature-faq]
-    paths: ['worker/faqSearch.ts', '.github/workflows/faq-validator-predicate-offline.yml', 'scripts/faq-validator-predicate-offline.ts']
 permissions:
   contents: read
 jobs:
@@ -15,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: c7ab338aced0d7b7750b8e9371ff242b8cae8717
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.4.4'
