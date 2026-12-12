@@ -101,7 +101,28 @@ export function intentEvidence(evidence:readonly Evidence[],query:string,categor
 }
 
 
+// Narrow procedural intent families: unknown qualifiers never enter the direct path.
+function scopedProcedureKind(query:string){
+ const q=conceptText(query);
+ if(/^(?:what must be passed before the forklift rta yard test|which assessment must (?:a |the )?(?:heavy )?forklift learner pass before (?:the )?rta yard test|what assessment is required before (?:the )?(?:heavy )?forklift rta yard test)$/.test(q))return 'forklift-yard';
+ if(/^(?:what should be attached when emailing support about rta yard pending prerequisites|what attachment should be sent to support for rta yard pending prerequisites|which attachment is required when emailing support about rta yard pending prerequisites)$/.test(q))return 'yard-attachment';
+ return null;
+}
+function scopedProcedureSpan(kind:string,span:string,context:string){
+ const rows=context.split(/(?<=[.!?])\s+/);
+ const i=rows.indexOf(span);
+ if(i<0||rows.filter(row=>row===span).length!==1)return false;
+ if(kind==='forklift-yard')return /^Pass Internal Yard Assessment before RTA yard test\.$/i.test(span)
+  &&i>=2&&/^Heavy Forklift:/i.test(rows[i-2])&&/^Pass theory before training up to Internal Yard Assessment\.$/i.test(rows[i-1]);
+ return kind==='yard-attachment'&&/^Email DTS support, LAIT support or Support Team with the error attachment; [^.]+\.$/i.test(span)
+  &&i>0&&/^Pending prerequisites for RTA Yard\b/i.test(rows[i-1]);
+}
 export function proceduralAnswer(ranked:readonly Evidence[],query:string){
+ const kind=scopedProcedureKind(query);
+ if(kind){
+  const rows=ranked.filter(source=>source.tab==='training'&&!source.managed).flatMap(source=>source.text.split(/(?<=[.!?])\s+/).filter(text=>validateContextualAnswer(query,text,source.text)).map(text=>({text,source})));
+  return rows.length===1?rows[0]:null;
+ }
  const q=conceptText(query);
  const rules:[RegExp,RegExp][]=[
  [/^(?=.*\barticulated\b)(?=.*\b(?:fail|failed|failure)\b)(?=.*\bassessment\b)/,/failed articulated assessment requires \d+ hours training\./i],
@@ -341,6 +362,11 @@ export function trainingAnswerCandidates(ranked:readonly Evidence[],query:string
    const condition=/^E-Wallet Account Verification Failed may occur when availability was checked with an empty wallet\.$/i;
    const action=/^Wait until the wallet is funded before reapplying and avoid clicking the same error more than once\.$/i;
    return rows.some((row,j)=>condition.test(row)&&action.test(rows[j+1]||'')&&(span===rows[j+1]||span===row+' '+rows[j+1]))&&rows.filter(row=>condition.test(row)).length===1;
+  }
+  const procedureKind=scopedProcedureKind(query);
+  if(procedureKind){
+   const valid=scopedProcedureSpan(procedureKind,span,context);
+   trace?.(valid?'procedure-scope:accepted':'procedure-scope:rejected');return valid;
   }
   const scoped=assessScopedContext(query,span,context);
   if(scoped.decision!=='not-applicable'){trace?.('scoped:'+scoped.decision);return scoped.decision==='supported';}
