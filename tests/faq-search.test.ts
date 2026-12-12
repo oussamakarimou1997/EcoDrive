@@ -1806,3 +1806,53 @@ test('scoped daily hours binds package and daily unit without weekly substitutio
  expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
  expect(validateContextualAnswer(c.query,'Regular: 9 hours/day.',page)).toBe(false);
 });
+
+test('scoped training roles bind beginner female road allocation',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===3)!;
+ const page=getReviewedTrainingSource(1)!.pages.find(p=>p.page===7)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ for(const row of page.split(/(?<=[.!?])\s+/).filter(row=>row!==c.expected))
+  expect(validateContextualAnswer(c.query,row,page)).toBe(false);
+ for(const row of [c.expected.replace('beginner','experienced'),c.expected.replace('female: 13 yard, 7 road','male: 13 yard, 7 road'),c.expected.replace('7 road','7 night')])
+  expect(validateContextualAnswer(c.query,row,row)).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
+});
+test('scoped reduced LMV document requires contiguous course scope',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===4)!;
+ const page=getReviewedTrainingSource(1)!.pages.find(p=>p.page===11)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ expect(validateContextualAnswer(c.query,c.expected,page.replace('LMV','MOT'))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,c.expected)).toBe(false);
+ const wrong=c.expected.replace('original valid home-country license','passport');
+ expect(validateContextualAnswer(c.query,wrong,page.replace(c.expected,wrong))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
+});
+test('scoped bus practical hours distinguishes target and prerequisite vehicle',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===7)!;
+ const page=getReviewedTrainingSource(2)!.pages.find(p=>p.page===5)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ const reverse=getReviewedTrainingSource(2)!.pages.find(p=>p.page===2)!.text;
+ expect(validateContextualAnswer(c.query,reverse.split(/(?<=[.!?])\s+/).pop()!,reverse)).toBe(false);
+ for(const wrong of [c.expected.replace('Dubai','foreign'),c.expected.replace('heavy truck','heavy bus')])
+  expect(validateContextualAnswer(c.query,wrong,page.replace(c.expected,wrong))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page.replace('Heavy Bus beginner','Heavy Truck beginner'))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,c.expected)).toBe(false);
+});
+test('scoped bus safety binds training topics rather than capacity',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===8)!;
+ const page=getReviewedTrainingSource(2)!.pages.find(p=>p.page===6)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ expect(validateContextualAnswer(c.query,page.split(/(?<=[.!?])\s+/)[1],page)).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page.replace('Heavy Bus category','Heavy Truck category'))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,c.expected)).toBe(false);
+});
+test('scoped forklift final test requires correct journey and retake action',()=>{
+ const c=freshDiagnosticCases.find(c=>c.id===9)!;
+ const page=getReviewedTrainingSource(2)!.pages.find(p=>p.page===10)!.text;
+ expect(validateContextualAnswer(c.query,c.expected,page)).toBe(true);
+ expect(validateContextualAnswer(c.query,c.expected,page.replace('Heavy Forklift journey','Heavy Bus journey'))).toBe(false);
+ for(const wrong of [c.expected.replace('initial assessment or final test','initial assessment'),c.expected.replace('before retake','after retake')])
+  expect(validateContextualAnswer(c.query,wrong,page.replace(c.expected,wrong))).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,c.expected)).toBe(false);
+ expect(validateContextualAnswer(c.query,c.expected,page+' '+c.expected)).toBe(false);
+});

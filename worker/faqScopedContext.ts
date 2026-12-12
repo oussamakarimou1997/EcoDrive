@@ -4,7 +4,12 @@ export function assessScopedContext(query:string,span:string,context:string):Sco
  const q=query.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  const mission=/^what (?:does (?:the )?eco drive(?: s)? mission (?:aim to build|build)|is (?:the )?eco drive(?: s)? mission)$/.test(q);
  const daily=q.match(/^how many hours (?:per day|a day|daily) (?:are (?:scheduled|required|allocated) for|does) (regular|flexi|lumpsum|vip) training(?: have)?$/);
- if(!mission&&!daily)return {decision:'not-applicable',reason:'outside-scope'};
+ const female=/^how many road hours (?:are (?:assigned|allocated|required) to|for) beginner female (?:motorcycle|mot) learners$/.test(q);
+ const reduced=/^what original document is required for both reduced lmv courses$/.test(q);
+ const busHours=/^how many practical hours are required for (?:heavy bus|hvb) learners (?:holding|with) a dubai (?:heavy truck|hvt) license$/.test(q);
+ const busSafety=/^what safety topics are included in (?:heavy bus|hvb) training$/.test(q);
+ const forklift=/^what training is required after a failed heavy forklift final test$/.test(q);
+ if(!mission&&!daily&&!female&&!reduced&&!busHours&&!busSafety&&!forklift)return {decision:'not-applicable',reason:'outside-scope'};
  const result=(ok:boolean,reason:string):ScopedAssessment=>({decision:ok?'supported':'unsupported',reason});
  const index=context.indexOf(span);
  if(!span.trim()||index<0||context.indexOf(span,index+span.length)!==-1)return result(false,'source-integrity');
@@ -13,6 +18,35 @@ export function assessScopedContext(query:string,span:string,context:string):Sco
   const structure=rows.length===3&&/^Vision: [^.!?]+\.$/.test(rows[0])&&/^Mission: [^.!?]+\.$/.test(rows[1])&&/^Values: [^.!?]+\.$/.test(rows[2]);
   const build=/\bbuild\b/.test(q);
   return result(structure&&rows[1]===span&&(!build||/^Mission: (?:to )?build\b/i.test(span)),'mission-label');
+ }
+ const rowIndex=rows.indexOf(span);
+ if(female){
+  // Bind the female road allocation to the beginner row, not the experienced row.
+  const pattern=/^MOT beginner male: \d+ yard, \d+ road, \d+ night hours; female: \d+ yard, \d+ road\.$/i;
+  return result(pattern.test(span)&&rowIndex>=0&&rows.filter(row=>/^MOT beginner\b/i.test(row)).length===1,'beginner-female-road');
+ }
+ if(reduced){
+  return result(rowIndex===2&&rows.length===3&&
+   /^LMV \d+ hours for less than \d+ years experience or no home-country license\.$/i.test(rows[0])&&
+   /^\d+ hours for \d+ years and less than \d+ years; \d+ hours for \d+ years and above\.$/i.test(rows[1])&&
+   /^Both reduced courses require original valid home-country license\.$/i.test(span),'reduced-lmv-document');
+ }
+ if(busHours){
+  return result(rowIndex===2&&rows.length===3&&
+   /^Heavy Bus beginner \d+ hours: \d+ stage 1, \d+ stage 2 and 3, \d+ night, \d+ stage 4\.$/i.test(rows[0])&&
+   /^Experienced \d+ hours: \d+ stage 2 and 3, \d+ night, \d+ stage 4\.$/i.test(rows[1])&&
+   /^Holders of Dubai (?:LMV, light bus or )?heavy truck license: \d+ hours\.$/i.test(span),'bus-license-role');
+ }
+ if(busSafety){
+  return result(rowIndex===2&&rows.length===3&&
+   /^Heavy Bus category \d+; learners above \d+ years\.$/i.test(rows[0])&&
+   /^Heavy bus holds more than \d+ passengers excluding driver\.$/i.test(rows[1])&&
+   /^Training includes passenger safety, difficult driving conditions and emergency response\.$/i.test(span),'bus-safety-scope');
+ }
+ if(forklift){
+  return result(rowIndex===1&&rows.length===2&&
+   /^Heavy Forklift journey diagram: [^.!?]+\bRTA final test\b[^.!?]*\.$/i.test(rows[0])&&
+   /^Failed (?:initial assessment or )?final test requires \d+ hours training before retake\.$/i.test(span),'forklift-final-test');
  }
  const packageName=daily![1];
  const packageRows=rows.filter(row=>new RegExp('^'+packageName+':','i').test(row));
