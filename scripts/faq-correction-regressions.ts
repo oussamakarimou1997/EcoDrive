@@ -32,6 +32,6 @@ for(const f of fixtures.cases){
  rows.push(row);console.log('REGRESSION_CASE '+JSON.stringify(row));
 }
 if(writeAttempts||rows.length!==28||new Set(rows.map(x=>x.id)).size!==rows.length)throw Error('Fixture integrity failure');
-const failures=rows.filter(x=>!x.statusPass);
-console.log('REGRESSION_SUMMARY '+JSON.stringify({hash,commit:process.env.GITHUB_SHA,total:rows.length,structuralPass:rows.length-failures.length,structuralFail:failures.length,writeAttempts,semanticScores:0,failedIds:failures.map(x=>x.id)}));
-if(process.env.FAQ_REGRESSION_ENFORCE==='1'&&failures.length)throw Error('Correction regression gate failed');
+const regressionFailures=rows.filter(x=>!x.statusPass);
+console.log('REGRESSION_SUMMARY '+JSON.stringify({hash,commit:process.env.GITHUB_SHA,total:rows.length,structuralPass:rows.length-regressionFailures.length,structuralFail:regressionFailures.length,writeAttempts,semanticScores:0,failedIds:regressionFailures.map(x=>x.id)}));
+if(process.env.FAQ_REGRESSION_ENFORCE==='1'&&regressionFailures.length)throw Error('Correction regression gate failed');
